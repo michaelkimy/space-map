@@ -50,6 +50,10 @@ export function createObjectsLayer(viewer, orbits, table) {
 
   // ---- Points ----
   const colors = readTypeColors();
+  // Faded versions, used for everything except the selected object.
+  const dimColors = Object.fromEntries(
+    Object.entries(colors).map(([type, color]) => [type, color.withAlpha(config.objects.dimAlpha)]),
+  );
   const points = scene.primitives.add(new PointPrimitiveCollection());
   const pointList = noradIds.map((id, i) =>
     points.add({
@@ -177,10 +181,48 @@ export function createObjectsLayer(viewer, orbits, table) {
     draw(timeMs);
   });
 
-  // ---- Public API (filters, search, and later selection) ----
+  // ---- Selection: highlight one point, fade the rest ----
+  let focused = null;
+
+  function setFocus(index) {
+    if (focused !== null) {
+      // Restore the previously highlighted point.
+      const old = pointList[focused];
+      old.pixelSize = config.objects.pixelSize;
+      old.outlineWidth = 0;
+    }
+    const dim = index !== null;
+    if (dim !== (focused !== null)) {
+      // Entering or leaving focus mode: recolor everything once.
+      for (let i = 0; i < count; i++) {
+        const palette = dim ? dimColors : colors;
+        pointList[i].color = palette[objectTypes[i]] ?? palette.UNKNOWN;
+      }
+    }
+    focused = index;
+    if (index !== null) {
+      const point = pointList[index];
+      point.color = colors[objectTypes[index]] ?? colors.UNKNOWN;
+      point.pixelSize = config.objects.selectedPixelSize;
+      point.outlineColor = Color.WHITE;
+      point.outlineWidth = 2;
+    }
+  }
+
+  // Which object is under a screen position? Picks in a small square
+  // (not a single pixel) because the dots are tiny.
+  function pickIndex(windowPosition) {
+    const picked = scene.pick(windowPosition, config.objects.pickSizePx, config.objects.pickSizePx);
+    if (!picked || picked.collection !== points) return null;
+    return indexById.get(picked.id) ?? null;
+  }
+
+  // ---- Public API (filters, search, selection) ----
   return {
     count,
     indexOf: (noradId) => indexById.get(noradId),
+    setFocus,
+    pickIndex,
     // Apply a whole filter result at once: mask[i] = 1 to show object i.
     // Only points whose visibility actually changes are touched.
     setVisibleMask(mask) {

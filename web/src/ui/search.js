@@ -1,7 +1,7 @@
 // Search box (top bar): type a name or catalog number.
 // - The globe narrows to matching objects as you type.
-// - A results list shows the best matches; picking one shows only that
-//   object and flies the camera to it.
+// - A results list shows the best matches; picking one selects that object
+//   (and clears the search, so the other objects come back, faded).
 import { searchObjects } from "../data/filterObjects.js";
 import { OBJECT_TYPE_LABELS } from "../data/labels.js";
 
@@ -39,10 +39,11 @@ export function setupSearch({ table, state, onChange, onPick }) {
   }
 
   function pick(i) {
-    state.pickedIndex = i;
+    clearTimeout(timer);
     state.query = "";
-    input.value = table.names[i];
+    input.value = "";
     results.hidden = true;
+    input.blur();
     onChange();
     onPick(i);
   }
@@ -50,13 +51,11 @@ export function setupSearch({ table, state, onChange, onPick }) {
   function clear() {
     input.value = "";
     state.query = "";
-    state.pickedIndex = null;
     results.hidden = true;
     onChange();
   }
 
   input.addEventListener("input", () => {
-    state.pickedIndex = null;
     render();
     // "Debounce": wait until typing pauses before re-filtering ~30k points,
     // instead of re-filtering on every single keystroke.

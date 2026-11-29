@@ -28,6 +28,9 @@ export const config = {
   // Tracked objects (points). Colors are CSS tokens: --color-object-*.
   objects: {
     pixelSize: 3,
+    selectedPixelSize: 9,
+    dimAlpha: 0.22, // opacity of other objects while one is selected
+    pickSizePx: 12, // click tolerance around a dot, in screen pixels
     // The worker recomputes all positions about this often (wall-clock time).
     updateIntervalMs: 1000,
     // Longest simulated time between two recomputed positions. At high

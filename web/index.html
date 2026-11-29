@@ -97,16 +97,23 @@
       <!-- ============ Detail card ============ -->
       <aside class="detail-card glass" id="detail-card" aria-label="Details" aria-hidden="true">
         <div class="panel-header">
-          <h2 class="detail-card__title">Details</h2>
-          <button class="icon-button" id="detail-card-close" aria-label="Close details">
+          <div class="detail-card__heading">
+            <h2 class="detail-card__title" id="detail-card-title">Details</h2>
+            <p class="detail-card__subtitle" id="detail-card-subtitle"></p>
+          </div>
+          <button class="icon-button" id="detail-card-close" aria-label="Back to globe">
             <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
         </div>
-        <div class="panel-body">
-          <div class="empty-state">
-            <p class="empty-state__title">Nothing selected</p>
-            <p>Click an object on the globe to see its details.</p>
-          </div>
+        <!-- Filled by src/ui/detailCard.js (details + live telemetry in step 2). -->
+        <div class="panel-body" id="detail-card-body"></div>
+        <div class="detail-card__footer">
+          <label class="check-row">
+            <input class="check-row__input" type="checkbox" id="hide-others" />
+            <span class="check-row__box"></span>
+            <span class="check-row__label">Hide other objects</span>
+          </label>
+          <button class="text-button" id="detail-card-back">Back to globe</button>
         </div>
       </aside>
 

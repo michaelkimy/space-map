@@ -14,7 +14,6 @@ export function createFilterState(table) {
     constellations: new Set(), // narrow: empty = any
     owners: new Set(),
     query: "", // search text
-    pickedIndex: null, // a single object chosen from search results
   };
 }
 
@@ -28,12 +27,6 @@ export function matchesQuery(table, i, query) {
 
 // Fill `mask` (Uint8Array, 1 = show) and return how many objects are shown.
 export function computeMask(table, state, mask) {
-  if (state.pickedIndex !== null) {
-    mask.fill(0);
-    mask[state.pickedIndex] = 1;
-    return 1;
-  }
-
   const query = state.query.trim().toLowerCase();
   const anyConstellation = state.constellations.size === 0;
   const anyOwner = state.owners.size === 0;

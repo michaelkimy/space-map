@@ -34,6 +34,7 @@ import { setupTopBar } from "./ui/topBar.js";
 import { setupLeftPanel } from "./ui/leftPanel.js";
 import { setupDetailCard } from "./ui/detailCard.js";
 import { setupTimeBar } from "./ui/timeBar.js";
+import { setupSelection } from "./ui/selection.js";
 import { isTypingInField } from "./ui/controls.js";
 
 // ---- Globe ----
@@ -53,8 +54,20 @@ setupTopBar({
   onViewModeChange: (mode) => viewMode.setMode(mode),
 });
 setupLeftPanel();
-const detailCard = setupDetailCard();
 setupTimeBar(viewer);
+
+// Set once the data has loaded (see below).
+let selection = null;
+let hideOthers = false; // "Hide other objects" checkbox on the detail card
+let applyFilters = () => {};
+
+const detailCard = setupDetailCard({
+  onClose: () => selection?.clear(), // `?.` = only if selection exists yet
+  onHideOthersChange: (checked) => {
+    hideOthers = checked;
+    applyFilters();
+  },
+});
 
 // ---- Tracked objects, filters, search ----
 // Load the pipeline's JSON, then draw every object and build the filters.
@@ -74,22 +87,45 @@ loadSpaceData()
     // Any change re-computes which points are shown.
     const state = createFilterState(table);
     const mask = new Uint8Array(table.count);
-    const filters = setupFilters(document.getElementById("filters"), table, state, applyFilters);
-    setupSearch({
+    const filters = setupFilters(document.getElementById("filters"), table, state, () => applyFilters());
+
+    // Which points are shown: the filters, then focus mode on top
+    // (the selected object always shows; "Hide other objects" hides the rest).
+    applyFilters = () => {
+      const shown = computeMask(table, state, mask);
+      const selected = selection?.getSelected() ?? null;
+      if (selected !== null) {
+        if (hideOthers) mask.fill(0);
+        mask[selected] = 1;
+      }
+      objects.setVisibleMask(mask);
+      filters.setSummary(shown);
+    };
+
+    selection = setupSelection({
+      viewer,
       table,
-      state,
-      onChange: applyFilters,
-      onPick: (i) => {
-        const position = objects.where(table.ids[i]);
-        if (position) flyToPosition(viewer, position);
+      objects,
+      onChange: (index) => {
+        if (index === null) {
+          detailCard.close();
+        } else {
+          detailCard.show(table, index);
+          // Step 3 replaces this with the camera following the object.
+          const position = objects.where(table.ids[index]);
+          if (position) flyToPosition(viewer, position);
+        }
+        applyFilters();
       },
     });
 
-    function applyFilters() {
-      const shown = computeMask(table, state, mask);
-      objects.setVisibleMask(mask);
-      filters.setSummary(shown);
-    }
+    setupSearch({
+      table,
+      state,
+      onChange: () => applyFilters(),
+      onPick: (i) => selection.select(i),
+    });
+
     applyFilters();
 
     if (import.meta.env.DEV) window.objects = objects;
@@ -107,11 +143,7 @@ if (import.meta.env.DEV) {
   // (e.g. type `viewer.clock.currentTime`).
   window.viewer = viewer;
 
-  // Press "d" to open/close the detail card until selection exists (Phase 3).
   document.addEventListener("keydown", (event) => {
-    if (event.key === "d" && !event.metaKey && !event.ctrlKey && !isTypingInField(event)) {
-      detailCard.toggle();
-    }
     // Press "f" to show/hide Cesium's frames-per-second meter.
     if (event.key === "f" && !event.metaKey && !event.ctrlKey && !isTypingInField(event)) {
       viewer.scene.debugShowFramesPerSecond = !viewer.scene.debugShowFramesPerSecond;
