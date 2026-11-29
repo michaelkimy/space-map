@@ -18,9 +18,14 @@ import {
   Ion,
   LabelStyle,
   Math as CesiumMath,
+  Matrix3,
+  Matrix4,
+  Quaternion,
+  Transforms,
   VerticalOrigin,
   Viewer,
 } from "cesium";
+import { MODEL_AXIS_FIX } from "../src/layers/modelAxes.js";
 
 Ion.defaultAccessToken = import.meta.env.VITE_CESIUM_ION_TOKEN;
 const viewer = new Viewer("globe", {
@@ -86,10 +91,13 @@ east = 10 + GAP_M;
 for (const [id, info] of Object.entries(manifest)) {
   const [sizeX, , sizeZ] = info.size_m;
   const center = east + sizeX / 2;
+  const position = pointAt(center);
+  // Line the model's Blender axes up with east (x), north (y), up (z): the
+  // local east-north-up frame, plus the same axis fix the globe uses.
+  const enu = Matrix4.getMatrix3(Transforms.eastNorthUpToFixedFrame(position), new Matrix3());
   viewer.entities.add({
-    position: pointAt(center),
-    // No orientation given: the model's axes line up with east (x),
-    // north (y), and up (z) at its position.
+    position,
+    orientation: Quaternion.multiply(Quaternion.fromRotationMatrix(enu), MODEL_AXIS_FIX, new Quaternion()),
     model: { uri: `/models/${info.file}`, minimumPixelSize: 0 },
   });
   label(`${id}\n${info.size_m.join(" × ")} m · ${(info.bytes / 1e6).toFixed(2)} MB`, pointAt(center, sizeZ / 2 + 1));

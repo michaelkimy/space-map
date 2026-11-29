@@ -33,6 +33,8 @@ import { setupSearch } from "./ui/search.js";
 import { createTrackingCamera } from "./camera/tracking.js";
 import { createSelectedObjectLayer } from "./layers/selectedObject.js";
 import { makeSatrec, ommOf, orbitSummary } from "./data/orbitMath.js";
+import { loadModelManifest, modelUrl } from "./data/models.js";
+import { config } from "./config.js";
 import { setupTopBar } from "./ui/topBar.js";
 import { setupLeftPanel } from "./ui/leftPanel.js";
 import { setupDetailCard } from "./ui/detailCard.js";
@@ -85,8 +87,9 @@ const detailCard = setupDetailCard({
 
 // ---- Tracked objects, filters, search ----
 // Load the pipeline's JSON, then draw every object and build the filters.
-loadSpaceData()
-  .then(({ orbits, catalog }) => {
+// The model list is tiny; load it alongside the orbit data.
+Promise.all([loadSpaceData(), loadModelManifest()])
+  .then(([{ orbits, catalog }]) => {
     const table = buildObjectTable(orbits, catalog);
     const objects = createObjectsLayer(viewer, orbits, table);
     addDataCredits(viewer, orbits);
@@ -120,6 +123,8 @@ loadSpaceData()
       viewer,
       table,
       objects,
+      // Objects with a 3D model hide their dot up close (the model shows there).
+      focusOptions: (i) => ({ hideWithinM: modelUrl(table.modelIds[i]) ? config.models.showWithinM : 0 }),
       onChange: (index) => {
         if (index === null) {
           detailCard.close();
@@ -129,7 +134,10 @@ loadSpaceData()
         } else {
           detailCard.show(table, orbits, index);
           const omm = ommOf(orbits, index);
-          selectedLayer.show(makeSatrec(omm), orbitSummary(omm).periodMin);
+          selectedLayer.show(makeSatrec(omm), orbitSummary(omm).periodMin, {
+            modelUri: modelUrl(table.modelIds[index]),
+            objectKind: table.types[index] === "ROCKET BODY" ? "rocket_body" : "satellite",
+          });
           trackingCamera.track(selectedLayer.entity); // fly in, then follow
           passesList.setObject(omm, table.orbitClasses[index]);
         }

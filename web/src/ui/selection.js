@@ -24,13 +24,15 @@ function writeSatParam(noradId) {
   history.pushState({ sat: noradId }, "", url);
 }
 
-export function setupSelection({ viewer, table, objects, onChange }) {
+// focusOptions(index) -> { hideWithinM }: lets main.js say when a dot should
+// give way to its 3D model.
+export function setupSelection({ viewer, table, objects, onChange, focusOptions = () => ({ hideWithinM: 0 }) }) {
   let selected = null;
 
   function apply(index, { updateUrl }) {
     if (index === selected) return;
     selected = index;
-    objects.setFocus(index);
+    objects.setFocus(index, { hideWithinM: index !== null ? focusOptions(index).hideWithinM : 0 });
     if (updateUrl) writeSatParam(index === null ? null : table.ids[index]);
     onChange(index);
   }

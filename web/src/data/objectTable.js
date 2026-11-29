@@ -15,6 +15,7 @@ export function buildObjectTable(orbits, catalog) {
     constellation: field("constellation"),
     launchDate: field("launch_date"),
     launchId: field("launch_id"),
+    model: field("model_id"),
   };
   const byId = new Map(catalog.records.map((record) => [record[0], record]));
 
@@ -30,6 +31,7 @@ export function buildObjectTable(orbits, catalog) {
     constellations: new Array(count), // null when not part of one
     launchDates: new Array(count), // "1998-11-20" or null
     launchIds: new Array(count), // "1998-067" or null
+    modelIds: new Array(count), // "iss", "starlink_v2_mini", "generic_payload", ...
     constellationInfo: catalog.constellations ?? {}, // display name/category per constellation
   };
 
@@ -47,6 +49,7 @@ export function buildObjectTable(orbits, catalog) {
     table.constellations[i] = row?.[f.constellation] ?? null;
     table.launchDates[i] = row?.[f.launchDate] ?? null;
     table.launchIds[i] = row?.[f.launchId] ?? null;
+    table.modelIds[i] = row?.[f.model] ?? null;
   });
   return table;
 }

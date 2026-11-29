@@ -16,6 +16,7 @@ import {
   Cartesian3,
   Cartographic,
   Color,
+  DistanceDisplayCondition,
   JulianDate,
   Math as CesiumMath,
   NearFarScalar,
@@ -184,12 +185,15 @@ export function createObjectsLayer(viewer, orbits, table) {
   // ---- Selection: highlight one point, fade the rest ----
   let focused = null;
 
-  function setFocus(index) {
+  // hideWithinM: hide this object's dot when the camera is closer than this
+  // (its 3D model shows there instead).
+  function setFocus(index, { hideWithinM = 0 } = {}) {
     if (focused !== null) {
       // Restore the previously highlighted point.
       const old = pointList[focused];
       old.pixelSize = config.objects.pixelSize;
       old.outlineWidth = 0;
+      old.distanceDisplayCondition = undefined;
     }
     const dim = index !== null;
     if (dim !== (focused !== null)) {
@@ -206,6 +210,7 @@ export function createObjectsLayer(viewer, orbits, table) {
       point.pixelSize = config.objects.selectedPixelSize;
       point.outlineColor = Color.WHITE;
       point.outlineWidth = 2;
+      if (hideWithinM > 0) point.distanceDisplayCondition = new DistanceDisplayCondition(hideWithinM, Number.MAX_VALUE);
     }
   }
 

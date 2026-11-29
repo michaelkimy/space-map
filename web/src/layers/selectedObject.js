@@ -5,6 +5,12 @@
 // "propagate the tracked object on the main thread every frame"), so the
 // camera follows it smoothly at any clock speed.
 //
+// 3D model (if the object has one): oriented every frame from its position
+// and velocity (layers/modelAxes.js). Cesium keeps it at least
+// config.models.minimumPixelSize on screen, so far away it's enlarged and
+// up close it blends to true size. Beyond config.models.showWithinM the
+// plain highlighted dot is shown instead.
+//
 // Orbit path: one full revolution, half behind and half ahead of "now".
 // The points are computed in the TEME frame (fixed to the stars), where an
 // orbit is a closed ellipse. Each frame, a single rotation matrix (Earth's
@@ -14,9 +20,11 @@
 import {
   ArcType,
   CallbackPositionProperty,
+  CallbackProperty,
   Cartesian3,
   Color,
-  ColorGeometryInstanceAttribute,
+  DistanceDisplayCondition,
+  ModelGraphics,
   GeometryInstance,
   JulianDate,
   Matrix3,
@@ -24,10 +32,12 @@ import {
   PolylineColorAppearance,
   PolylineGeometry,
   Primitive,
+  Quaternion,
   ReferenceFrame,
 } from "cesium";
 import { gstime, propagate } from "satellite.js";
 import { stateAt } from "../data/orbitMath.js";
+import { attitude } from "./modelAxes.js";
 import { config } from "../config.js";
 
 function readColor(token) {
@@ -40,20 +50,34 @@ export function createSelectedObjectLayer(viewer) {
   const pathColor = readColor("--color-orbit-path");
 
   let satrec = null;
+  let kind = "satellite"; // or "rocket_body" (affects how the model is pointed)
   let periodMs = 0;
   let path = null; // Cesium Primitive holding the orbit polyline
   let pathBuiltAt = null; // clock time (ms) the path was last computed for
   const scratchRotation = new Matrix3();
 
+  // ---- State, computed once per clock time ----
+  // Position and orientation both need it every frame; SGP4 runs once.
+  let cachedTime = new JulianDate(0, 0);
+  let cachedState = null;
+  function stateFor(time) {
+    if (!JulianDate.equals(time, cachedTime)) {
+      JulianDate.clone(time, cachedTime);
+      cachedState = satrec ? stateAt(satrec, JulianDate.toDate(time)) : null;
+    }
+    return cachedState;
+  }
+  const scratchPosition = new Cartesian3();
+  const scratchVelocity = new Cartesian3();
+
   // ---- The tracked entity ----
-  // CallbackPositionProperty: Cesium calls our function whenever it needs
-  // the position (every frame), passing the clock time.
+  // CallbackPositionProperty / CallbackProperty: Cesium calls our function
+  // whenever it needs the value (every frame), passing the clock time.
   const entity = viewer.entities.add({
     show: false,
     position: new CallbackPositionProperty(
       (time, result) => {
-        if (!satrec) return undefined;
-        const state = stateAt(satrec, JulianDate.toDate(time));
+        const state = stateFor(time);
         if (!state) return undefined;
         const { x, y, z } = state.ecfKm;
         return Cartesian3.fromElements(x * 1000, y * 1000, z * 1000, result);
@@ -61,6 +85,18 @@ export function createSelectedObjectLayer(viewer) {
       false, // not constant: changes with time
       ReferenceFrame.FIXED,
     ),
+    orientation: new CallbackProperty((time, result) => {
+      const state = stateFor(time);
+      if (!state) return undefined;
+      const p = state.ecfKm;
+      const v = state.velocityEcfKms;
+      return attitude(
+        Cartesian3.fromElements(p.x, p.y, p.z, scratchPosition),
+        Cartesian3.fromElements(v.x, v.y, v.z, scratchVelocity),
+        kind,
+        result ?? new Quaternion(),
+      );
+    }, false),
     point: {
       pixelSize: config.objects.selectedPixelSize,
       color: Color.WHITE.withAlpha(0.0),
@@ -68,6 +104,8 @@ export function createSelectedObjectLayer(viewer) {
       outlineWidth: 2,
     },
   });
+  const modelRange = new DistanceDisplayCondition(0, config.models.showWithinM);
+  const pointRange = new DistanceDisplayCondition(config.models.showWithinM, Number.MAX_VALUE);
 
   // ---- Orbit path ----
   function buildPath(nowMs) {
@@ -124,11 +162,23 @@ export function createSelectedObjectLayer(viewer) {
 
   return {
     entity,
-    // Start following a new object.
-    show(newSatrec, periodMinutes) {
+    // Start following a new object. modelUri: its .glb, or null for none.
+    show(newSatrec, periodMinutes, { modelUri = null, objectKind = "satellite" } = {}) {
       satrec = newSatrec;
+      kind = objectKind;
       periodMs = periodMinutes * 60_000;
       pathBuiltAt = null; // rebuild on the next frame
+      cachedTime = new JulianDate(0, 0); // forget the previous object's state
+      entity.model = modelUri
+        ? new ModelGraphics({
+            uri: modelUri,
+            minimumPixelSize: config.models.minimumPixelSize,
+            maximumScale: config.models.maximumScale,
+            distanceDisplayCondition: modelRange,
+          })
+        : undefined;
+      // With a model, the ring only shows from far away; without, always.
+      entity.point.distanceDisplayCondition = modelUri ? pointRange : undefined;
       entity.show = true;
     },
     clear() {

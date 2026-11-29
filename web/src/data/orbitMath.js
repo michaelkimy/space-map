@@ -17,7 +17,8 @@ export function makeSatrec(omm) {
 }
 
 // Where the object is at `date`: geodetic position, Earth-fixed position
-// (km), and speed (km/s, relative to the stars, the usual "orbital speed").
+// (km), speed (km/s, relative to the stars, the usual "orbital speed"),
+// and that velocity expressed in Earth-fixed axes (for pointing models).
 // Returns null if SGP4 can't compute it (e.g. the object has decayed).
 export function stateAt(satrec, date) {
   const result = propagate(satrec, date);
@@ -31,6 +32,9 @@ export function stateAt(satrec, date) {
     altKm: geo.height,
     speedKms: Math.hypot(v.x, v.y, v.z),
     ecfKm: eciToEcf(result.position, gmst),
+    // Same rotation as the position (eciToEcf only rotates), so this is the
+    // velocity relative to the stars, just in Earth-fixed axes.
+    velocityEcfKms: eciToEcf(v, gmst),
   };
 }
 

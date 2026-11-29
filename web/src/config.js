@@ -39,6 +39,13 @@ export const config = {
     maxWindowMs: 600_000,
   },
 
+  // 3D models (selected object and, later, objects near the camera).
+  models: {
+    showWithinM: 5_000_000, // model within 5,000 km of the camera, dot beyond
+    minimumPixelSize: 64, // never smaller than this on screen (enlarged when far)
+    maximumScale: 20_000, // cap on that enlargement
+  },
+
   // Camera when an object is selected ("Orbit view" tracking).
   camera: {
     track: {
