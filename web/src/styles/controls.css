@@ -193,3 +193,52 @@
   background: var(--color-accent);
   box-shadow: 0 0 0 4px var(--color-accent-soft);
 }
+
+/* ---- Link-style button (e.g. "Reset", "Show all") ---- */
+.link-button {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-accent);
+  border-radius: 4px;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+}
+
+/* ---- Search results dropdown ---- */
+.search-results {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: 0;
+  right: 0;
+  padding: var(--space-1);
+  background: var(--color-glass-strong);
+  border-radius: var(--radius-md);
+  z-index: 1;
+}
+
+.search-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+
+.search-result:hover {
+  background: var(--color-hover);
+}
+
+.search-result__name {
+  color: var(--color-text);
+}
+
+.search-result__meta {
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-faint);
+}

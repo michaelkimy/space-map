@@ -1,0 +1,124 @@
+/* Filters tab: summary, groups, checkbox rows, color swatches. */
+
+.filter-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.filter-summary {
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.filter-group + .filter-group {
+  margin-top: var(--space-5);
+}
+
+.filter-group__title {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+.filter-group__hint {
+  font-weight: var(--font-weight-regular);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* Rows past the preview count stay hidden until "Show all". */
+.filter-group__list:not(.is-expanded) .is-extra {
+  display: none;
+}
+
+/* ---- Checkbox row ---- */
+.check-row {
+  position: relative; /* anchors the hidden checkbox inside the row */
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  margin: 0 calc(var(--space-2) * -1);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.check-row:hover {
+  background: var(--color-hover);
+}
+
+/* The real checkbox stays (for keyboard and screen readers) but is
+   invisible; .check-row__box draws our own. */
+.check-row__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.check-row__box {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid var(--color-border-strong);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+/* "+" means "the element right after": style the box when the input is checked. */
+.check-row__input:checked + .check-row__box {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  /* Filled box with an inset ring: reads clearly at this small size. */
+  box-shadow: inset 0 0 0 3px var(--color-glass-strong);
+}
+
+.check-row__input:focus-visible + .check-row__box {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.check-row__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.check-row__count {
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-faint);
+}
+
+/* ---- Object-type color swatches (same tokens as the points) ---- */
+.swatch {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-object-unknown);
+}
+
+.swatch[data-type="PAYLOAD"] {
+  background: var(--color-object-payload);
+}
+
+.swatch[data-type="ROCKET BODY"] {
+  background: var(--color-object-rocket-body);
+}
+
+.swatch[data-type="DEBRIS"] {
+  background: var(--color-object-debris);
+}

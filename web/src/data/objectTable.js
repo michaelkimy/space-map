@@ -1,0 +1,55 @@
+// One table of per-object facts, aligned with orbits.json (index i is the
+// same object everywhere: points, filters, search).
+//
+// Built once from orbits.json + catalog.json. Plain arrays, not objects per
+// row, because loops over ~30k objects run on every filter change.
+import { SEARCH_ALIASES } from "./labels.js";
+
+export function buildObjectTable(orbits, catalog) {
+  const field = (name) => catalog.fields.indexOf(name);
+  const f = {
+    name: field("name"),
+    type: field("object_type"),
+    owner: field("owner"),
+    orbit: field("orbit_class"),
+    constellation: field("constellation"),
+  };
+  const byId = new Map(catalog.records.map((record) => [record[0], record]));
+
+  const count = orbits.records.length;
+  const table = {
+    count,
+    ids: new Array(count),
+    names: new Array(count),
+    searchNames: new Array(count), // lowercase, for fast case-insensitive search
+    types: new Array(count),
+    owners: new Array(count),
+    orbitClasses: new Array(count),
+    constellations: new Array(count), // null when not part of one
+    constellationInfo: catalog.constellations ?? {}, // display name/category per constellation
+  };
+
+  orbits.records.forEach((orbit, i) => {
+    const id = orbit[0];
+    const row = byId.get(id);
+    table.ids[i] = id;
+    table.names[i] = row?.[f.name] ?? orbit[1] ?? String(id);
+    // Search text: the name plus any alias ("hubble" finds HST).
+    const alias = SEARCH_ALIASES[id];
+    table.searchNames[i] = alias ? `${table.names[i].toLowerCase()} ${alias}` : table.names[i].toLowerCase();
+    table.types[i] = row?.[f.type] ?? "UNKNOWN";
+    table.owners[i] = row?.[f.owner] ?? null;
+    table.orbitClasses[i] = row?.[f.orbit] ?? null;
+    table.constellations[i] = row?.[f.constellation] ?? null;
+  });
+  return table;
+}
+
+// Count how many objects have each value, e.g. { LEO: 16132, GEO: 576 }.
+export function countBy(values) {
+  const counts = new Map();
+  for (const value of values) {
+    if (value != null) counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  return counts;
+}

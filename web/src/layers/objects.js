@@ -42,16 +42,11 @@ function readTypeColors() {
   return colors;
 }
 
-export function createObjectsLayer(viewer, orbits, catalog) {
+// `table` comes from data/objectTable.js (same object order as orbits.json).
+export function createObjectsLayer(viewer, orbits, table) {
   const { clock, scene } = viewer;
-  const count = orbits.records.length;
-  const noradIds = orbits.records.map((record) => record[0]);
+  const { count, ids: noradIds, types: objectTypes } = table;
   const indexById = new Map(noradIds.map((id, i) => [id, i]));
-
-  // Catalog record per object (looked up by catalog number, in orbit order).
-  const typeField = catalog.fields.indexOf("object_type");
-  const catalogById = new Map(catalog.records.map((record) => [record[0], record]));
-  const objectTypes = noradIds.map((id) => catalogById.get(id)?.[typeField] ?? "UNKNOWN");
 
   // ---- Points ----
   const colors = readTypeColors();
@@ -182,14 +177,18 @@ export function createObjectsLayer(viewer, orbits, catalog) {
     draw(timeMs);
   });
 
-  // ---- Public API (filters in step 5, selection in Phase 3) ----
+  // ---- Public API (filters, search, and later selection) ----
   return {
     count,
-    noradIds,
-    objectTypes,
-    setVisible(index, show) {
-      visible[index] = show ? 1 : 0;
-      pointList[index].show = show && valid[index] === 1;
+    indexOf: (noradId) => indexById.get(noradId),
+    // Apply a whole filter result at once: mask[i] = 1 to show object i.
+    // Only points whose visibility actually changes are touched.
+    setVisibleMask(mask) {
+      for (let i = 0; i < count; i++) {
+        if (mask[i] === visible[i]) continue;
+        visible[i] = mask[i];
+        pointList[i].show = mask[i] === 1 && valid[i] === 1;
+      }
     },
     // Current latitude, longitude (degrees) and altitude (km) of one object.
     where(noradId) {

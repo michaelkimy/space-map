@@ -15,6 +15,7 @@ import "./styles/reset.css";
 import "./styles/base.css";
 import "./styles/controls.css";
 import "./styles/panels.css";
+import "./styles/filters.css";
 
 import { createViewer } from "./globe/viewer.js";
 import { setupLighting } from "./globe/lighting.js";
@@ -22,6 +23,11 @@ import { addNightLights } from "./globe/imagery.js";
 import { createViewMode } from "./globe/viewMode.js";
 import { loadSpaceData } from "./data/loadData.js";
 import { createObjectsLayer } from "./layers/objects.js";
+import { buildObjectTable } from "./data/objectTable.js";
+import { computeMask, createFilterState } from "./data/filterObjects.js";
+import { setupFilters } from "./ui/filters.js";
+import { setupSearch } from "./ui/search.js";
+import { flyToPosition } from "./camera/flyTo.js";
 import { setupTopBar } from "./ui/topBar.js";
 import { setupLeftPanel } from "./ui/leftPanel.js";
 import { setupDetailCard } from "./ui/detailCard.js";
@@ -48,16 +54,43 @@ setupLeftPanel();
 const detailCard = setupDetailCard();
 setupTimeBar(viewer);
 
-// ---- Tracked objects ----
-// Load the pipeline's JSON, then draw every object. `objects` stays null
-// until the data arrives (filters and selection will use it).
-let objects = null;
+// ---- Tracked objects, filters, search ----
+// Load the pipeline's JSON, then draw every object and build the filters.
 loadSpaceData()
   .then(({ orbits, catalog }) => {
-    objects = createObjectsLayer(viewer, orbits, catalog);
+    const table = buildObjectTable(orbits, catalog);
+    const objects = createObjectsLayer(viewer, orbits, table);
+
+    // One filter state shared by the Filters panel and the search box.
+    // Any change re-computes which points are shown.
+    const state = createFilterState(table);
+    const mask = new Uint8Array(table.count);
+    const filters = setupFilters(document.getElementById("filters"), table, state, applyFilters);
+    setupSearch({
+      table,
+      state,
+      onChange: applyFilters,
+      onPick: (i) => {
+        const position = objects.where(table.ids[i]);
+        if (position) flyToPosition(viewer, position);
+      },
+    });
+
+    function applyFilters() {
+      const shown = computeMask(table, state, mask);
+      objects.setVisibleMask(mask);
+      filters.setSummary(shown);
+    }
+    applyFilters();
+
     if (import.meta.env.DEV) window.objects = objects;
   })
-  .catch((error) => console.error(error.message));
+  .catch((error) => {
+    console.error(error.message);
+    const status = document.getElementById("filters-status");
+    status.querySelector(".empty-state__title").textContent = "Couldn't load objects";
+    status.querySelector("p:last-child").textContent = "The orbit data is missing or failed to download.";
+  });
 
 // ---- Dev-only helpers (not included in the built site) ----
 if (import.meta.env.DEV) {

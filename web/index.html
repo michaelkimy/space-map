@@ -41,7 +41,7 @@
 
         <div class="top-bar__spacer"></div>
 
-        <label class="search">
+        <div class="search">
           <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
           <input
             class="search__input"
@@ -52,7 +52,9 @@
             autocomplete="off"
           />
           <span class="kbd" aria-hidden="true">/</span>
-        </label>
+          <!-- Filled by src/ui/search.js as you type. -->
+          <div class="search-results glass" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+        </div>
 
         <div class="segmented" role="group" aria-label="Globe style" id="view-mode-toggle">
           <button class="segmented__option" aria-pressed="true" data-value="photoreal">Photoreal</button>
@@ -75,9 +77,12 @@
         </div>
 
         <section class="panel-body" role="tabpanel" data-panel="filters">
-          <div class="empty-state">
-            <p class="empty-state__title">No objects loaded yet</p>
-            <p>Filters by type, orbit, country, and constellation will appear here.</p>
+          <!-- Replaced by src/ui/filters.js once the data has loaded. -->
+          <div id="filters">
+            <div class="empty-state" id="filters-status">
+              <p class="empty-state__title">Loading objects…</p>
+              <p>Fetching the latest orbits.</p>
+            </div>
           </div>
         </section>
 
