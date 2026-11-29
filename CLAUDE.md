@@ -12,7 +12,7 @@ A full-screen 3D Earth (CesiumJS) showing every tracked object in orbit, past la
 - Work in small steps. After each step, tell me how to run and check it.
 
 ## Current phase
-Phase 2 (live orbits + pipeline): steps 1–6 built (Space-Track full catalog live locally); next is step 7 (scheduled refresh). Phase 1's deploy still waits for the hosting decision. See `PLAN.md` §9. Update this line as steps and phases complete.
+Phases 1–3 built (globe shell; live orbits + pipeline with a 2-hourly GitHub Actions refresh; selection, detail card, tracking, visible passes). Next: Phase 4 (model pipeline), starting with its checklist. Deploying waits for the hosting decision; browser checks for Phase 3 and the ~32k-object frame rate are still open. See `PLAN.md` §9. Update this line as steps and phases complete.
 
 ## Stack
 - **Front end:** plain JavaScript (ES modules) + Vite. No framework for v1.

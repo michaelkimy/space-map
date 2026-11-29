@@ -2,7 +2,7 @@
 
 A full-screen 3D Earth showing every tracked object in orbit, past launches with modeled replays, and upcoming launches. Built with [CesiumJS](https://cesium.com/platform/cesiumjs/).
 
-**Status:** early development. The globe shell (Phase 1) works; live satellite data is next. See [`PLAN.md`](PLAN.md) for the full plan.
+**Status:** early development. Every tracked object (~32k) moves live on the globe, with filters, search, a detail card with live telemetry, a tracking camera, and visible-pass predictions. 3D spacecraft models are next. See [`PLAN.md`](PLAN.md) for the full plan.
 
 ## Run locally
 Requires Node.js 20+ and a free [Cesium ion](https://ion.cesium.com) access token.

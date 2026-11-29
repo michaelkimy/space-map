@@ -5,7 +5,7 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 **Owner:** Michael Kim
 **Purpose:** Personal project and Claude Code learning. Professional look and feel.
 **Platform:** Desktop browser first. Mobile is out of scope for v1.
-**Status:** Phase 1 done locally (deploy waits for the hosting decision). Phase 2 in progress: steps 1–6 of 7 built.
+**Status:** Phases 1–3 built (Phase 2's refresh runs on GitHub Actions every 2 hours). Deploying waits for the hosting decision. Browser checks still open: frame rate at ~32k objects, and the Phase 3 checks below. Next: Phase 4 (model pipeline).
 
 ---
 
@@ -115,7 +115,7 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 - Toggle between them on the detail card. Works with time-bar speed-up.
 
 ### Detail card contents
-- **Satellites:** name, catalog number, operator/country, launch date, purpose, orbit type, constellation/version.
+- **Satellites:** name, catalog number, operator/country, launch date, orbit type, constellation/version, orbit shape (perigee, apogee, period, inclination), orbit data age, source. *Purpose isn't in our sources; revisit with the Phase 5 catalog work.*
   - **Live telemetry**, updating about once per second: latitude, longitude, altitude, speed.
   - **Visible passes over the user's location:** next visible passes, with times, max elevation, and direction. A pass counts as visible when the satellite is sunlit and the observer's sky is dark. Location comes from a typed city or browser location; never stored.
   - Camera toggle (Orbit / Chase).
@@ -301,7 +301,7 @@ Steps:
 - [x] **4. Objects on the globe:** Web Worker propagation, Hermite interpolation, points colored by type. *Frame rate at full size not yet measured in the browser.*
 - [x] **5. Filters and search:** type, orbit, constellation, owner; "Showing X of Y"; search by name/catalog number with fly-to.
 - [x] **6. Space-Track:** full catalog (32,607 objects on 2026-11-29: 19,766 payloads, 10,097 debris, 2,220 rocket bodies, 524 unknown), CelesTrak fallback, on-screen data credit, `CREDITS.md`.
-- [ ] **7. Scheduled refresh:** GitHub Actions every 2 hours; decide where last-good data lives between runs; site reloads data after 2 hours.
+- [x] **7. Scheduled refresh:** `.github/workflows/deploy.yml` every 2 hours (minute 17 UTC), state in the Actions cache, Space-Track secrets; first run 2026-11-29 succeeded (32,602 objects). Site offers a Reload when newer data appears. Publishing waits for a host.
 
 ### Phase 3: Selection, detail card, tracking
 - Click to select → focus mode, fly-to, orbit path, URL update.
@@ -309,6 +309,14 @@ Steps:
 - Visible passes over a typed city or browser location.
 - Tracking camera (Orbit view).
 - **Done when:** you can click the ISS, follow it, and see its next visible pass over San Francisco.
+
+Steps:
+- [x] **1. Click to select:** focus mode (highlight + fade, "Hide other objects"), `?sat=` URL with Back/Forward, Esc / Back to globe.
+- [x] **2. Detail card:** live telemetry every second (follows the clock), details, km/mi toggle.
+- [x] **3. Tracking camera + orbit path:** per-frame position on the main thread, fly-in then `trackedEntity` (Orbit view), orbit ring (TEME rotated by GMST), solid ahead / fading behind.
+- [x] **4. Your location:** offline GeoNames city search (`cities.json`, CC BY 4.0) or browser geolocation, in memory only; marker on the globe.
+- [x] **5. Visible passes:** worker search over 5 days (sunlit + dark sky + ≥10°), local times, max elevation, directions, "Watch" button.
+- [x] **6. Wrap-up:** logic checked in Node (ISS over San Francisco: 6 visible passes in 5 days, e.g. 82° max on Dec 1). *Not yet confirmed in the browser: fly-in/tracking feel, orbit ring, and the pass list on the card.*
 
 ### Phase 4: Model pipeline (can start alongside Phase 2)
 - Blender script setup: shared helpers (boxes, cylinders, panels, dishes, materials), export to `.glb`, thumbnail render.
