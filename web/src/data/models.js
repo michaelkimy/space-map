@@ -13,6 +13,12 @@ export async function loadModelManifest() {
   return manifest;
 }
 
+// A model's largest dimension in meters (e.g. 109 for the ISS), or null.
+export function modelSizeM(modelId) {
+  const entry = modelId && manifest[modelId];
+  return entry ? Math.max(...entry.size_m) : null;
+}
+
 // URL of a model's .glb, or null if there's no model with that id (e.g.
 // "generic_payload" until generic models exist).
 export function modelUrl(modelId) {

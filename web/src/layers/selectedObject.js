@@ -131,6 +131,7 @@ export function createSelectedObjectLayer(viewer) {
 
   return {
     entity,
+    stateFor, // SGP4 state at a clock time (the Chase camera needs the velocity)
     // Start following a new object. modelUri: its .glb, or null for none.
     show(newSatrec, periodMinutes, { modelUri = null, objectKind = "satellite" } = {}) {
       satrec = newSatrec;

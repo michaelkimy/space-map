@@ -106,6 +106,15 @@
           </button>
         </div>
         <div class="panel-body" id="detail-card-body">
+          <!-- Camera mode for the selected object (src/camera/tracking.js). -->
+          <div class="camera-mode">
+            <span class="camera-mode__label">Camera</span>
+            <div class="segmented" role="group" aria-label="Camera view" id="camera-mode-toggle">
+              <button class="segmented__option" aria-pressed="true" data-value="orbit">Orbit</button>
+              <button class="segmented__option" aria-pressed="false" data-value="chase">Chase</button>
+            </div>
+          </div>
+
           <!-- Filled by src/ui/detailCard.js for the selected object. -->
           <div id="detail-card-content"></div>
 

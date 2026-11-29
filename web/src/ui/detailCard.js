@@ -7,6 +7,7 @@ import { JulianDate } from "cesium";
 import { OBJECT_TYPE_LABELS, ORBIT_CLASS_LABELS, ownerLabel } from "../data/labels.js";
 import { makeSatrec, ommOf, orbitSummary, stateAt } from "../data/orbitMath.js";
 import { formatDistance, formatSpeed, onUnitsChange } from "../data/units.js";
+import { setupSegmented } from "./controls.js";
 
 const TELEMETRY_INTERVAL_MS = 1000;
 
@@ -31,7 +32,7 @@ function formatAge(ms) {
   return `${Math.round(hours / 24)} days old`;
 }
 
-export function setupDetailCard({ viewer, onClose, onHideOthersChange }) {
+export function setupDetailCard({ viewer, onClose, onHideOthersChange, onCameraModeChange = () => {} }) {
   const card = document.getElementById("detail-card");
   const title = document.getElementById("detail-card-title");
   const subtitle = document.getElementById("detail-card-subtitle");
@@ -52,6 +53,8 @@ export function setupDetailCard({ viewer, onClose, onHideOthersChange }) {
   document.getElementById("detail-card-close").addEventListener("click", onClose);
   document.getElementById("detail-card-back").addEventListener("click", onClose);
   hideOthers.addEventListener("change", () => onHideOthersChange(hideOthers.checked));
+  // Orbit | Chase: kept across selections (it's a viewing preference).
+  setupSegmented(document.getElementById("camera-mode-toggle"), onCameraModeChange);
 
   // ---- Telemetry tiles ----
   function tile(label) {

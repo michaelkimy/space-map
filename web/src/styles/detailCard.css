@@ -178,3 +178,15 @@
 .sunlight[data-state="edge"]::before {
   background: linear-gradient(90deg, var(--color-sunlit) 50%, var(--color-shadow) 50%);
 }
+
+/* ---- Camera mode toggle (Orbit | Chase) ---- */
+.camera-mode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.camera-mode__label {
+  color: var(--color-text-muted);
+}

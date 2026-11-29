@@ -63,6 +63,14 @@ export const config = {
       pitchDeg: -35, // looking down at it from the south
     },
     flyDurationSec: 1.8,
+    // Chase view: behind the object, facing its direction of travel.
+    chase: {
+      distanceFactor: 4, // camera distance = 4 x the model's size...
+      minDistanceM: 60, // ...but at least 60 m (and 60 m for objects without a model)
+      maxDistanceM: 50_000, // scroll limit
+      heightFactor: 0.25, // camera height above the object, as a share of the distance
+      blendSec: 1.5, // glide-in time when switching to chase
+    },
   },
 
   // Selected object's orbit path: one revolution, solid ahead, fading behind.

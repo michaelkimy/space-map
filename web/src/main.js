@@ -35,7 +35,7 @@ import { createSelectedObjectLayer } from "./layers/selectedObject.js";
 import { createNearbyModels } from "./layers/nearbyModels.js";
 import { kindOf } from "./layers/spacecraftModel.js";
 import { makeSatrec, ommOf, orbitSummary } from "./data/orbitMath.js";
-import { loadModelManifest, modelUrl } from "./data/models.js";
+import { loadModelManifest, modelSizeM, modelUrl } from "./data/models.js";
 import { config } from "./config.js";
 import { setupTopBar } from "./ui/topBar.js";
 import { setupLeftPanel } from "./ui/leftPanel.js";
@@ -85,6 +85,7 @@ const detailCard = setupDetailCard({
     hideOthers = checked;
     applyFilters();
   },
+  onCameraModeChange: (mode) => trackingCamera.setMode(mode),
 });
 
 // ---- Tracked objects, filters, search ----
@@ -130,7 +131,7 @@ Promise.all([loadSpaceData(), loadModelManifest()])
       onChange: (index) => {
         if (index === null) {
           detailCard.close();
-          trackingCamera.release(selectedLayer.entity); // pull back to the globe
+          trackingCamera.release(); // pull back to the globe
           selectedLayer.clear();
           passesList.setObject(null);
         } else {
@@ -140,7 +141,12 @@ Promise.all([loadSpaceData(), loadModelManifest()])
             modelUri: modelUrl(table.modelIds[index]),
             objectKind: kindOf(table.types[index]),
           });
-          trackingCamera.track(selectedLayer.entity); // fly in, then follow
+          // Fly in, then follow (Orbit or Chase, per the card's toggle).
+          trackingCamera.track({
+            entity: selectedLayer.entity,
+            stateFor: selectedLayer.stateFor,
+            sizeM: modelSizeM(table.modelIds[index]),
+          });
           passesList.setObject(omm, table.orbitClasses[index]);
         }
         applyFilters();
