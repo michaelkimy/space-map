@@ -18,3 +18,9 @@ __pycache__/
 
 # Pipeline secrets (Space-Track login)
 pipeline/.env
+
+# Dev-only models (names starting with _) and downloaded model sources
+web/public/models/_*
+web/public/models/manifest.dev.json
+web/public/thumbs/_*
+models/cache/

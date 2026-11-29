@@ -72,6 +72,8 @@ Fill these in as they're created:
 - Pipeline tests: `cd pipeline && .venv/bin/python -m pytest`
 - Scheduled refresh: `.github/workflows/deploy.yml` (every 2 h). Manual run: `gh workflow run deploy.yml`, then `gh run watch`
 - Build one model: `blender --background --python models/build_<model_id>.py`
+- Model viewer (dev only, not in the build): with `npm run dev` running, open http://localhost:5173/dev/models.html (every model in `web/public/models/manifest.json` next to a 10 m bar)
+- Note: `blender` is a wrapper script in `/usr/local/bin` that runs `/Applications/Blender.app/Contents/MacOS/Blender`. A plain symlink breaks Blender's bundled Python.
 
 ## Data source rules (important)
 - **Orbit format:** always request **OMM CSV** (`FORMAT=csv`), never TLE. 5-digit catalog numbers ran out on 2026-07-11, so newer objects are missing from TLE data. CSV carries the same OMM fields as JSON at about a third of the size. (The site itself still loads our own JSON.)
