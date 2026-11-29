@@ -12,11 +12,11 @@ A full-screen 3D Earth (CesiumJS) showing every tracked object in orbit, past la
 - Work in small steps. After each step, tell me how to run and check it.
 
 ## Current phase
-Phase 1: Globe shell (see `PLAN.md` §9). Update this line as phases complete.
+Phase 1: Globe shell (see `PLAN.md` §9 for the step checklist). Step 1 (app scaffold) done; next is step 2 (photoreal globe). Update this line as steps and phases complete.
 
 ## Stack
 - **Front end:** plain JavaScript (ES modules) + Vite. No framework for v1.
-- **3D globe:** CesiumJS (npm `cesium`).
+- **3D globe:** CesiumJS (npm `cesium`). `vite-plugin-static-copy` copies Cesium's runtime files to `/cesiumStatic/` (see `web/vite.config.js`).
 - **Orbit math:** satellite.js (SGP4), run in a Web Worker.
 - **Pipeline:** Python 3.12+, `requests`, `pandas`.
 - **Models:** Blender, driven by Python scripts, run headless (`blender --background --python ...`).
@@ -62,8 +62,10 @@ Generated data (`web/public/data/`, `pipeline/out/`) is **not committed**. Add i
 
 ## Commands
 Fill these in as they're created:
-- Dev server: `cd web && npm run dev`
-- Build: `cd web && npm run build`
+- First-time setup: `cd web && npm install && cp .env.example .env`, then paste the Cesium ion token into `web/.env`
+- Dev server: `cd web && npm run dev` (http://localhost:5173)
+- Build: `cd web && npm run build` (output in `web/dist/`)
+- Preview the build: `cd web && npm run preview` (http://localhost:4173)
 - Pipeline (all steps): `cd pipeline && python -m pip install -r requirements.txt && python build_all.py`
 - Pipeline tests: `cd pipeline && python -m pytest`
 - Build one model: `blender --background --python models/build_<model_id>.py`

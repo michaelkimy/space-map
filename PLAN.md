@@ -5,7 +5,7 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 **Owner:** Michael Kim
 **Purpose:** Personal project and Claude Code learning. Professional look and feel.
 **Platform:** Desktop browser first. Mobile is out of scope for v1.
-**Status:** Planning complete. Next: Phase 1.
+**Status:** Phase 1 in progress (step 1 of 6 done).
 
 ---
 
@@ -271,7 +271,15 @@ Each phase ends with something working and deployed.
 - Data view toggle (dark base layer).
 - Empty overlay panels (top bar, left panel, detail card, time bar) in the final visual style.
 - Time bar wired to Cesium's clock.
-- **Done when:** the live site shows a photoreal globe with a working toggle and time bar, and panels open/close.
+- **Done when:** the live site shows a photoreal globe with a working toggle and time bar, and panels open/close. Until a host is chosen, "done" means it works locally and the production build passes; the deploy follows.
+
+Steps (each ends with a small commit and a "how to check it" note):
+- [x] **1. App scaffold:** Vite app in `web/`, Cesium static files copied to `/cesiumStatic/`, token read from `web/.env`.
+- [ ] **2. Photoreal globe:** remove default Cesium widgets; ion World Imagery; NASA "Earth at Night" lights on the dark side; sun lighting; atmosphere, stars, sun, moon; clock starts at now.
+- [ ] **3. Design system + empty panels:** CSS variables, glass panels, top bar, collapsible left panel (Filters/Spacecraft tabs), sliding detail card, time bar layout.
+- [ ] **4. Photoreal/Data toggle:** in the top bar; Data view = plain dark globe, no imagery or atmosphere (borders/coastlines later).
+- [ ] **5. Time bar wired to the clock:** play/pause, 1×–1000×, ±7-day scrubber (clamped), "Back to live", UTC readout.
+- [ ] **6. Production build check:** `npm run build` + `npm run preview`, docs updated, commits pushed. Deploy waits for the hosting decision.
 
 ### Phase 2: Live orbits + pipeline
 - Pipeline steps 1, 1b, 2 → `orbits.json`, `catalog.json` (version lookup can start as generic fallbacks only).

@@ -1,0 +1,20 @@
+# Space Map
+
+A full-screen 3D Earth showing every tracked object in orbit, past launches with modeled replays, and upcoming launches. Built with [CesiumJS](https://cesium.com/platform/cesiumjs/).
+
+**Status:** early development (Phase 1: globe shell). See [`PLAN.md`](PLAN.md) for the full plan.
+
+## Run locally
+Requires Node.js 20+ and a free [Cesium ion](https://ion.cesium.com) access token.
+
+```sh
+cd web
+npm install
+cp .env.example .env   # then paste your token into web/.env
+npm run dev            # http://localhost:5173
+```
+
+Production build: `npm run build`, then `npm run preview`.
+
+## Data and credits
+The site loads static JSON built by a Python pipeline from CelesTrak and Launch Library 2 (coming in Phase 2). Third-party models, data, and imagery will be credited in `CREDITS.md` as they are added.
