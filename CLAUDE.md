@@ -12,14 +12,14 @@ A full-screen 3D Earth (CesiumJS) showing every tracked object in orbit, past la
 - Work in small steps. After each step, tell me how to run and check it.
 
 ## Current phase
-Phases 1–4 built (globe shell; live orbits + pipeline with a 2-hourly GitHub Actions refresh; selection, detail card, tracking, visible passes; Blender model pipeline with the first 5 models). Next: Phase 5 (realism + catalog), starting with its checklist. Deploying waits for the hosting decision; browser checks for Phases 3–4 and the ~32k-object frame rate are still open. See `PLAN.md` §9. Update this line as steps and phases complete.
+Phases 1–5 built (globe shell; live orbits + pipeline with a 2-hourly GitHub Actions refresh; selection, detail card, tracking, visible passes; Blender model pipeline; 3D models in orbit with shadow, Chase view, GCAT version rules, Spacecraft catalog). Next: Phase 6 (launches), starting with its checklist. Deploying waits for the hosting decision; browser checks for Phases 3–5 and the ~32k-object frame rate are still open. See `PLAN.md` §9. Update this line as steps and phases complete.
 
 ## Stack
 - **Front end:** plain JavaScript (ES modules) + Vite. No framework for v1.
 - **3D globe:** CesiumJS (npm `cesium`). `vite-plugin-static-copy` copies Cesium's runtime files to `/cesiumStatic/` (see `web/vite.config.js`). Import Cesium classes from `"cesium"`, never from `@cesium/engine` (its math/time exports are deprecated since 1.146 and removed in 1.150).
 - **Font:** Inter, bundled via `@fontsource/inter`.
 - **Orbit math:** satellite.js (SGP4), run in a Web Worker.
-- **Pipeline:** Python 3.12+, `requests`, `pandas`.
+- **Pipeline:** Python 3.12+, `requests`, `pandas`. Sources: Space-Track, CelesTrak (Supplemental GP, SATCAT), GCAT (bus/names for version rules), GeoNames (cities).
 - **Models:** Blender, driven by Python scripts, run headless (`blender --background --python ...`).
 - **Hosting:** **undecided.** It's a static site, so any static host works. Options: GitHub Pages (the original plan), Vercel, Netlify, Cloudflare Pages, or a host I already use for another project. The repo stays public on GitHub, and the scheduled pipeline runs in GitHub Actions whatever the host. See `PLAN.md` §8. Don't write host-specific config until I choose.
 

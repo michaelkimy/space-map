@@ -5,7 +5,7 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 **Owner:** Michael Kim
 **Purpose:** Personal project and Claude Code learning. Professional look and feel.
 **Platform:** Desktop browser first. Mobile is out of scope for v1.
-**Status:** Phases 1–4 built (Phase 2's refresh runs on GitHub Actions every 2 hours). Deploying waits for the hosting decision. Browser checks still open: frame rate at ~32k objects, the Phase 3 checks, and the Phase 4 model viewer (scale and orientation). Next: Phase 5 (realism + catalog).
+**Status:** Phases 1–5 built (Phase 2's refresh runs on GitHub Actions every 2 hours). Deploying waits for the hosting decision. Browser checks still open: frame rate at ~32k objects, and click-throughs for Phases 3–5 (incl. the model viewer). Next: Phase 6 (launches).
 
 ---
 
@@ -89,7 +89,7 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 ### Constellations (two levels)
 - **Constellation → version**, e.g. Starlink → v1.0 / v1.5 / v2 Mini; GPS → IIR / IIF / III.
 - A constellation card shows version chips: **All · v1.0 · v1.5 · v2 Mini**.
-  - Click a **version** → highlight only that version's satellites and orbits.
+  - Click a **version** → highlight only that version's satellites. *(Orbits aren't drawn for whole versions, up to ~7,400 satellites; selecting any member shows its orbit. A "show orbits" option for small groups could come later.)*
   - Click **All** → highlight the whole constellation, each version in its own color, with a legend showing counts per version.
 - From a highlighted group, clicking any single member → focus mode on that satellite.
 - One-of-a-kind spacecraft (e.g. Hubble) skip the chips and go straight to focus mode.
@@ -341,6 +341,15 @@ Steps:
 - Spacecraft catalog tab, constellation version chips, "All" with color legend.
 - Full version lookup (step 4) with coverage report.
 - **Done when:** clicking Starlink → All shows every version color-coded, and any member can be tracked as a 3D model.
+
+Steps:
+- [x] **1. Model for the selected object:** `MODEL_AXIS_FIX` (Cesium turns glTF models 90°; found by running Cesium's own axis-correction matrices), attitude from position + velocity (satellites −Z to Earth, +X along travel; stages nose forward), `minimumPixelSize` 64 → true scale up close, dot beyond 5,000 km.
+- [x] **2. Shadow darkening:** model light and ambient fill scaled by the sunlit fraction (satellite.js `shadowFraction`), smooth through the penumbra; "In sunlight / In Earth's shadow" on the card.
+- [x] **3. Models near the camera:** up to 12 closest visible modeled objects within 300 km; shared spacecraft-model helpers.
+- [x] **4. Chase view:** Orbit | Chase toggle; camera behind the object along its direction of travel, scroll for distance, glide-in.
+- [x] **5. Version rules from GCAT** (CC BY 4.0, `fetch_gcat.py`): bus and payload names → Starlink v1.0/v1.5/v2 Mini/v2 Mini DTC/V3, GPS I–III, Galileo, GLONASS, BeiDou, Iridium; new `bus_regex` column; new `starlink_v1` model.
+- [x] **6. Spacecraft catalog tab:** cards by category, version chips (oldest first), "All" color legend, search; one-of-a-kind cards select.
+- [x] **7. Wrap-up.** *Known gap: the 52 Starlink V3 satellites have no model yet (too little published detail), so "any member" holds for every other Starlink. Not yet confirmed in the browser.*
 
 ### Phase 6: Launches
 - Pipeline step 3 (full history cached).
