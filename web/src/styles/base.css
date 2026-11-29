@@ -1,0 +1,17 @@
+/* Page basics: remove browser default margins and make the globe fill the window.
+   Full design tokens (colors, spacing, fonts) arrive in Phase 1 step 4. */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+#globe {
+  position: absolute;
+  inset: 0;
+}
