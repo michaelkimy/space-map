@@ -24,6 +24,7 @@ import { createViewMode } from "./globe/viewMode.js";
 import { loadSpaceData } from "./data/loadData.js";
 import { createObjectsLayer } from "./layers/objects.js";
 import { buildObjectTable } from "./data/objectTable.js";
+import { addDataCredits } from "./data/credits.js";
 import { computeMask, createFilterState } from "./data/filterObjects.js";
 import { setupFilters } from "./ui/filters.js";
 import { setupSearch } from "./ui/search.js";
@@ -60,6 +61,7 @@ loadSpaceData()
   .then(({ orbits, catalog }) => {
     const table = buildObjectTable(orbits, catalog);
     const objects = createObjectsLayer(viewer, orbits, table);
+    addDataCredits(viewer, orbits);
 
     // One filter state shared by the Filters panel and the search box.
     // Any change re-computes which points are shown.

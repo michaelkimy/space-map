@@ -1,8 +1,9 @@
 """Fetch orbital elements (OMM CSV) and write web/public/data/orbits.json.
 
 Sources (CLAUDE.md "Data source rules"):
-- Standard GP: CelesTrak GROUP=active for now (~10k+ working satellites).
-  Phase 2 step 6 swaps this for Space-Track's full catalog (~30k objects).
+- Standard GP: Space-Track's full catalog (~30k objects: payloads, rocket
+  bodies, debris). Falls back to CelesTrak GROUP=active (~17k working
+  satellites) if there's no Space-Track login or Space-Track fails.
 - Supplemental GP: operator-provided orbits for Starlink, OneWeb, Kuiper, and
   Planet. Preferred over standard GP for the same object.
 
@@ -21,11 +22,13 @@ from pathlib import Path
 import pandas as pd
 
 import common
+import spacetrack
 
 log = common.get_logger("orbits")
 
 CELESTRAK = "https://celestrak.org/NORAD/elements"
-STANDARD_SOURCE = ("celestrak_gp_active.csv", f"{CELESTRAK}/gp.php?GROUP=active&FORMAT=csv")
+CELESTRAK_ACTIVE = ("celestrak_gp_active.csv", f"{CELESTRAK}/gp.php?GROUP=active&FORMAT=csv")
+SPACETRACK_CACHE = "spacetrack_gp.csv"
 SUPPLEMENTAL_FILES = ["starlink", "oneweb", "kuiper", "planet"]
 
 OUTPUT = common.WEB_DATA_DIR / "orbits.json"
@@ -141,14 +144,30 @@ def to_payload(df: pd.DataFrame, sources: list[str]) -> dict:
     }
 
 
+def load_standard() -> tuple[pd.DataFrame, str]:
+    """Full catalog from Space-Track, or CelesTrak's active group as a fallback."""
+    if spacetrack.has_credentials():
+        try:
+            with spacetrack.SpaceTrackSession() as session:
+                path = common.fetch_cached(spacetrack.GP_URL, SPACETRACK_CACHE, session=session)
+            return read_omm_csv(path, "spacetrack"), spacetrack.GP_URL
+        except (common.SourceError, ValueError) as error:
+            log.warning("Space-Track unavailable (%s); falling back to CelesTrak active", error)
+    else:
+        log.warning("No Space-Track login (SPACETRACK_USER/PASS); using CelesTrak active only")
+
+    name, url = CELESTRAK_ACTIVE
+    return read_omm_csv(common.fetch_cached(url, name), "gp"), url
+
+
 def main() -> int:
-    standard_name, standard_url = STANDARD_SOURCE
+    common.load_env()  # Space-Track login from pipeline/.env (CI uses secrets)
     try:
-        standard = read_omm_csv(common.fetch_cached(standard_url, standard_name), "gp")
+        standard, standard_url = load_standard()
     except (common.SourceError, ValueError) as error:
         log.warning("Standard GP unavailable (%s); keeping last good %s", error, OUTPUT.name)
         return 0 if OUTPUT.exists() else 1
-    log.info("standard GP: %d objects", len(standard))
+    log.info("standard GP: %d objects from %s", len(standard), standard["SOURCE"].iat[0])
 
     supplemental, sources = [], [standard_url]
     for file in SUPPLEMENTAL_FILES:

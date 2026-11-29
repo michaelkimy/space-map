@@ -5,7 +5,7 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 **Owner:** Michael Kim
 **Purpose:** Personal project and Claude Code learning. Professional look and feel.
 **Platform:** Desktop browser first. Mobile is out of scope for v1.
-**Status:** Phase 1 built and verified locally (all 6 steps). Deploy waits for the hosting decision. Next: Phase 2.
+**Status:** Phase 1 done locally (deploy waits for the hosting decision). Phase 2 in progress: steps 1–6 of 7 built.
 
 ---
 
@@ -293,6 +293,15 @@ Steps (each ends with a small commit and a "how to check it" note):
 - Filters and search working, with live counts.
 - Scheduled refresh running.
 - **Done when:** ~30k objects move smoothly at 60 fps, filters work, and data refreshes on its own.
+
+Steps:
+- [x] **1. Pipeline groundwork:** `common.py` (2-hour cache, no retry on 403/429, last-good fallback, output guard), tests.
+- [x] **2. Orbits:** `fetch_orbits.py` → `orbits.json` (supplemental preferred unless >1 day staler).
+- [x] **3. Catalog:** SATCAT, orbit classes, version lookup from `variants.csv`, coverage report, `unmatched.csv`, `build_all.py`.
+- [x] **4. Objects on the globe:** Web Worker propagation, Hermite interpolation, points colored by type. *Frame rate at full size not yet measured in the browser.*
+- [x] **5. Filters and search:** type, orbit, constellation, owner; "Showing X of Y"; search by name/catalog number with fly-to.
+- [x] **6. Space-Track:** full catalog (32,607 objects on 2026-11-29: 19,766 payloads, 10,097 debris, 2,220 rocket bodies, 524 unknown), CelesTrak fallback, on-screen data credit, `CREDITS.md`.
+- [ ] **7. Scheduled refresh:** GitHub Actions every 2 hours; decide where last-good data lives between runs; site reloads data after 2 hours.
 
 ### Phase 3: Selection, detail card, tracking
 - Click to select → focus mode, fly-to, orbit path, URL update.

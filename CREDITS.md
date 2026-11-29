@@ -1,0 +1,31 @@
+# Credits
+
+Third-party data, imagery, models, and software used by Space Map.
+Every source must be listed here before it is committed (see `CLAUDE.md`).
+
+## Data
+
+| Source | Used for | Terms |
+|---|---|---|
+| [Space-Track.org](https://www.space-track.org) (U.S. Space Force, 18th/19th Space Defense Squadrons) | Orbital elements (GP / OMM) for the full catalog | Redistribution of basic SSA data has "express blanket approval… conditioned on appropriate citation." Credited on screen. To confirm with SPOC.SPACE.DataSharing@spaceforce.mil before the site goes public. |
+| [CelesTrak](https://celestrak.org) (Dr. T.S. Kelso) | Supplemental GP (operator orbits: Starlink, OneWeb, Kuiper, Planet), SATCAT, fallback GP | Free to use; follow the [usage policy](https://celestrak.org/usage-policy.php). Credited on screen. |
+
+## Imagery
+
+| Source | Used for | Terms |
+|---|---|---|
+| [Cesium ion](https://cesium.com/platform/cesium-ion/) World Imagery (Bing Maps aerial) | Daytime globe | Cesium ion terms; credits shown on screen by Cesium. |
+| NASA Earth at Night (Black Marble), via Cesium ion | Night-side city lights | NASA imagery; credits shown on screen by Cesium. |
+
+## Software
+
+| Library | License |
+|---|---|
+| [CesiumJS](https://github.com/CesiumGS/cesium) | Apache 2.0 |
+| [satellite.js](https://github.com/shashwatak/satellite-js) | MIT |
+| [Vite](https://vite.dev) | MIT |
+| [Inter](https://rsms.me/inter/) via Fontsource | SIL Open Font License 1.1 |
+
+## 3D models
+
+None yet (Phase 4).
