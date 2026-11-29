@@ -77,6 +77,12 @@
   bottom: calc(var(--timebar-height) + var(--panel-gap) * 2 + var(--credits-height));
 }
 
+/* Launches mode: the launch list replaces the Filters/Spacecraft tabs. */
+.left-panel.is-launches > .panel-header,
+.left-panel.is-launches > [role="tabpanel"] {
+  display: none;
+}
+
 /* Collapsed: slide off the left edge and fade out. */
 .left-panel.is-collapsed {
   transform: translateX(calc(-100% - var(--panel-gap) * 2));

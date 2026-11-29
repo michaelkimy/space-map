@@ -26,7 +26,17 @@ function writeSatParam(noradId) {
 
 // focusOptions(index) -> { hideWithinM }: lets main.js say when a dot should
 // give way to its 3D model.
-export function setupSelection({ viewer, table, objects, onChange, focusOptions = () => ({ hideWithinM: 0 }) }) {
+// clickFirst(position) -> true if something else (e.g. a launch pad) handled
+// the click; hoverFirst(position) -> true if something else is under the mouse.
+export function setupSelection({
+  viewer,
+  table,
+  objects,
+  onChange,
+  focusOptions = () => ({ hideWithinM: 0 }),
+  clickFirst = () => false,
+  hoverFirst = () => false,
+}) {
   let selected = null;
 
   function apply(index, { updateUrl }) {
@@ -45,6 +55,7 @@ export function setupSelection({ viewer, table, objects, onChange, focusOptions 
   // on the 3D canvas (like addEventListener, but it knows about the scene).
   const handler = new ScreenSpaceEventHandler(viewer.scene.canvas);
   handler.setInputAction((click) => {
+    if (clickFirst(click.position)) return;
     const index = objects.pickIndex(click.position);
     if (index !== null) select(index);
     // Clicking empty space keeps the selection (easy to do by accident
@@ -65,7 +76,7 @@ export function setupSelection({ viewer, table, objects, onChange, focusOptions 
     if (hoverTimer) return;
     hoverTimer = setTimeout(() => {
       hoverTimer = null;
-      viewer.container.classList.toggle("is-pointing", objects.pickIndex(lastMove) !== null);
+      viewer.container.classList.toggle("is-pointing", hoverFirst(lastMove) || objects.pickIndex(lastMove) !== null);
     }, HOVER_CHECK_MS);
   }, ScreenSpaceEventType.MOUSE_MOVE);
 

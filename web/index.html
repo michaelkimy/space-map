@@ -86,6 +86,9 @@
           </div>
         </section>
 
+        <!-- Launches mode replaces the tabs with this (src/ui/launchesPanel.js). -->
+        <section class="panel-body" id="launches-panel" hidden></section>
+
         <section class="panel-body" role="tabpanel" data-panel="spacecraft" hidden>
           <!-- Replaced by src/ui/catalog.js once the data has loaded. -->
           <div id="catalog">
@@ -153,6 +156,20 @@
           </label>
           <button class="text-button" id="detail-card-back">Back to globe</button>
         </div>
+      </aside>
+
+      <!-- ============ Launch card (Launches mode, src/ui/launchCard.js) ============ -->
+      <aside class="detail-card glass" id="launch-card" aria-label="Launch details" aria-hidden="true">
+        <div class="panel-header">
+          <div class="detail-card__heading">
+            <h2 class="detail-card__title" id="launch-card-title">Launch</h2>
+            <p class="detail-card__subtitle" id="launch-card-subtitle"></p>
+          </div>
+          <button class="icon-button" id="launch-card-close" aria-label="Close launch details">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="panel-body" id="launch-card-body"></div>
       </aside>
 
       <!-- ============ New-data notice (src/data/freshness.js) ============ -->

@@ -49,6 +49,16 @@
   --color-version-5: #c6f26b;
   --color-version-6: #ff9a52;
 
+  /* Launches mode: pads and launch outcome badges. */
+  --color-pad: #ffb547;
+  --color-pad-selected: #ffffff;
+  --color-status-success: #5fd68a;
+  --color-status-success-soft: rgba(95, 214, 138, 0.15);
+  --color-status-failure: #ff6b6b;
+  --color-status-failure-soft: rgba(255, 107, 107, 0.15);
+  --color-status-partial: #ffc35c;
+  --color-status-partial-soft: rgba(255, 195, 92, 0.15);
+
   /* Interaction overlays (hover, pressed, selected). */
   --color-hover: rgba(255, 255, 255, 0.06);
   --color-active: rgba(255, 255, 255, 0.1);

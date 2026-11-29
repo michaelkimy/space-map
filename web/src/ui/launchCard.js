@@ -1,0 +1,76 @@
+// Launch details card (Launches mode): slides in on the right, like the
+// object detail card. Shows the launch, and the objects it put in orbit
+// that are still there (click one to select it).
+import { OBJECT_TYPE_LABELS } from "../data/labels.js";
+import { statusKind } from "./launchesPanel.js";
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+const dateTimeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+const OBJECT_LIST_LIMIT = 50;
+
+export function setupLaunchCard({ onClose, onObjectClick }) {
+  const card = document.getElementById("launch-card");
+  const title = document.getElementById("launch-card-title");
+  const subtitle = document.getElementById("launch-card-subtitle");
+  const body = document.getElementById("launch-card-body");
+
+  function setOpen(open) {
+    card.classList.toggle("is-open", open);
+    card.setAttribute("aria-hidden", String(!open));
+    card.inert = !open;
+  }
+  document.getElementById("launch-card-close").addEventListener("click", onClose);
+  setOpen(false);
+
+  return {
+    // launch: from data/launches.js; pad: its pad; objects: object indices.
+    show(launch, pad, objects, table) {
+      title.textContent = launch.mission ?? launch.name;
+      subtitle.textContent = launch.rocket ?? "";
+
+      const badge = el("span", "badge", launch.statusName ?? launch.status ?? "Unknown");
+      badge.dataset.kind = statusKind(launch.status);
+
+      const details = el("dl", "details");
+      const rows = [
+        ["Date", dateTimeFormat.format(new Date(launch.net))],
+        ["Provider", launch.provider],
+        ["Pad", pad ? `${pad.name}, ${pad.location}` : null],
+        ["Mission type", launch.missionType],
+        ["Target orbit", launch.orbitName],
+        ["COSPAR ID", launch.designator],
+      ];
+      for (const [label, value] of rows) {
+        if (!value) continue;
+        details.append(el("dt", "details__label", label), el("dd", "details__value", value));
+      }
+
+      const objectsTitle = el("h3", "section-title", `In orbit from this launch (${objects.length})`);
+      const list = el("div", "launch-list");
+      if (objects.length === 0) {
+        list.append(el("p", "passes__message", "None of its objects are in orbit now (or they're classified, or not yet cataloged)."));
+      }
+      for (const i of objects.slice(0, OBJECT_LIST_LIMIT)) {
+        const row = el("button", "launch-row");
+        const text = el("span", "launch-row__text");
+        text.append(el("span", "launch-row__title", table.names[i]), el("span", "launch-row__meta", `#${table.ids[i]} · ${OBJECT_TYPE_LABELS[table.types[i]] ?? ""}`));
+        row.append(text);
+        row.addEventListener("click", () => onObjectClick(i));
+        list.append(row);
+      }
+      if (objects.length > OBJECT_LIST_LIMIT) {
+        list.append(el("p", "passes__message", `…and ${objects.length - OBJECT_LIST_LIMIT} more.`));
+      }
+
+      body.replaceChildren(badge, details, objectsTitle, list);
+      setOpen(true);
+    },
+    close: () => setOpen(false),
+  };
+}

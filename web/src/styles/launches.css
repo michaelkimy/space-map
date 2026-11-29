@@ -1,0 +1,103 @@
+/* Launches mode: pad and launch lists, status badges. */
+
+.panel-hint {
+  margin: var(--space-1) 0 var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-faint);
+}
+
+.launch-pad__name {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.launch-pad__location {
+  margin: 2px 0 var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* ---- List rows (pads, launches, objects) ---- */
+.launch-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.launch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2);
+  margin: 0 calc(var(--space-2) * -1);
+  width: calc(100% + var(--space-2) * 2);
+  border-radius: var(--radius-sm);
+  text-align: left;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.launch-row:hover {
+  background: var(--color-hover);
+}
+
+.launch-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.launch-row__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.launch-row__meta {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.launch-row__count {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Status badges ---- */
+.badge {
+  flex: none;
+  display: inline-block;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  background: var(--color-active);
+  color: var(--color-text-muted);
+}
+
+.badge[data-kind="success"] {
+  background: var(--color-status-success-soft);
+  color: var(--color-status-success);
+}
+
+.badge[data-kind="failure"] {
+  background: var(--color-status-failure-soft);
+  color: var(--color-status-failure);
+}
+
+.badge[data-kind="partial"] {
+  background: var(--color-status-partial-soft);
+  color: var(--color-status-partial);
+}
+
+#launch-card-body .badge {
+  margin-bottom: var(--space-4);
+}
+
+/* The launch card reuses .detail-card positioning (panels.css). */

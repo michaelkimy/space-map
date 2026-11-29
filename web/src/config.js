@@ -56,6 +56,15 @@ export const config = {
     minimumPixelSize: 24,
   },
 
+  // Launch pads (Launches mode): point size grows with the square root of
+  // the launch count.
+  pads: {
+    minPx: 5,
+    maxPx: 30,
+    pxPerSqrtLaunch: 1.1,
+    flyToHeightM: 2_500_000, // camera height when flying to a pad
+  },
+
   // Camera when an object is selected ("Orbit view" tracking).
   camera: {
     track: {
