@@ -5,7 +5,7 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 **Owner:** Michael Kim
 **Purpose:** Personal project and Claude Code learning. Professional look and feel.
 **Platform:** Desktop browser first. Mobile is out of scope for v1.
-**Status:** Phase 1 in progress (steps 1–4 of 6 done).
+**Status:** Phase 1 built and verified locally (all 6 steps). Deploy waits for the hosting decision. Next: Phase 2.
 
 ---
 
@@ -255,7 +255,7 @@ The site is fully static (HTML, JS, models, JSON), so any static host works. Wha
 
 | Option | Notes |
 |---|---|
-| GitHub Pages | Free, no extra accounts; site at `<user>.github.io/<repo>/` (Vite `base` must match) |
+| GitHub Pages | Free, no extra accounts; site at `<user>.github.io/<repo>/` (build with `--base=/<repo>/`; Cesium's file path follows automatically, tested) |
 | Vercel / Netlify / Cloudflare Pages | Good free plans with monthly build/bandwidth limits; deploy from Actions via their CLI |
 | A host already used for another project | One dashboard for everything; keep it a separate project |
 
@@ -278,8 +278,8 @@ Steps (each ends with a small commit and a "how to check it" note):
 - [x] **2. Photoreal globe:** remove default Cesium widgets; ion World Imagery; NASA "Earth at Night" lights on the dark side; sun lighting; atmosphere, stars, sun, moon; clock starts at now.
 - [x] **3. Design system + empty panels:** CSS variables, glass panels, top bar, collapsible left panel (Filters/Spacecraft tabs), sliding detail card, time bar layout.
 - [x] **4. Photoreal/Data toggle:** in the top bar; Data view = plain dark globe, no imagery or atmosphere (borders/coastlines later).
-- [ ] **5. Time bar wired to the clock:** play/pause, 1×–1000×, ±7-day scrubber (clamped), "Back to live", UTC readout.
-- [ ] **6. Production build check:** `npm run build` + `npm run preview`, docs updated, commits pushed. Deploy waits for the hosting decision.
+- [x] **5. Time bar wired to the clock:** play/pause, 1×–1000×, ±7-day scrubber (clamped), "Back to live", UTC readout.
+- [x] **6. Production build check:** `npm run build` + `npm run preview`, docs updated, commits pushed. Deploy waits for the hosting decision.
 
 ### Phase 2: Live orbits + pipeline
 - Pipeline steps 1, 1b, 2 → `orbits.json`, `catalog.json` (version lookup can start as generic fallbacks only).
