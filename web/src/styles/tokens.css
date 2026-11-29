@@ -34,6 +34,10 @@
   /* Marker at the user's location (read by layers/observer.js). */
   --color-observer: #ffe08a;
 
+  /* Sunlight status dot on the detail card. */
+  --color-sunlit: #ffd36b;
+  --color-shadow: #1a2230;
+
   /* Interaction overlays (hover, pressed, selected). */
   --color-hover: rgba(255, 255, 255, 0.06);
   --color-active: rgba(255, 255, 255, 0.1);

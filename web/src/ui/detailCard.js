@@ -68,8 +68,12 @@ export function setupDetailCard({ viewer, onClose, onHideOthersChange }) {
     const t = current.telemetry;
     if (!state) {
       for (const key of ["lat", "lon", "alt", "speed"]) t[key].value.textContent = "—";
+      current.sunlight.textContent = "";
       return;
     }
+    const sunlit = state.sunlit;
+    current.sunlight.textContent = sunlit > 0.99 ? "In sunlight" : sunlit < 0.01 ? "In Earth's shadow" : "Entering or leaving Earth's shadow";
+    current.sunlight.dataset.state = sunlit > 0.99 ? "sun" : sunlit < 0.01 ? "shadow" : "edge";
     t.lat.value.textContent = formatLat(state.latDeg);
     t.lon.value.textContent = formatLon(state.lonDeg);
     t.alt.value.textContent = formatDistance(state.altKm);
@@ -107,6 +111,7 @@ export function setupDetailCard({ viewer, onClose, onHideOthersChange }) {
       const telemetry = { lat: tile("Latitude"), lon: tile("Longitude"), alt: tile("Altitude"), speed: tile("Speed") };
       const grid = el("div", "stat-grid");
       grid.append(...Object.values(telemetry).map((t) => t.box));
+      const sunlight = el("p", "sunlight");
 
       const constellation = table.constellations[i];
       const launched = [table.launchDates[i], table.launchIds[i]].filter(Boolean).join(" · ");
@@ -128,11 +133,12 @@ export function setupDetailCard({ viewer, onClose, onHideOthersChange }) {
       content.replaceChildren(
         el("h3", "section-title", "Live position"),
         grid,
+        sunlight,
         el("h3", "section-title", "Details"),
         detailsList,
       );
 
-      current = { satrec: makeSatrec(omm), summary, telemetry, detailsList, detailRows };
+      current = { satrec: makeSatrec(omm), summary, telemetry, sunlight, detailsList, detailRows };
       updateTelemetry();
       clearInterval(timer);
       timer = setInterval(updateTelemetry, TELEMETRY_INTERVAL_MS);

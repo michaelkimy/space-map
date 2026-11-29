@@ -11,6 +11,11 @@
 // up close it blends to true size. Beyond config.models.showWithinM the
 // plain highlighted dot is shown instead.
 //
+// Earth's shadow: Cesium lights models by the Sun even behind the Earth, so
+// the model's direct light and ambient fill are scaled every frame by how
+// much of the Sun it can see (state.sunlit), with a small floor (sunlight
+// reflected off Earth keeps eclipsed objects faintly visible).
+//
 // Orbit path: one full revolution, half behind and half ahead of "now".
 // The points are computed in the TEME frame (fixed to the stars), where an
 // orbit is a closed ellipse. Each frame, a single rotation matrix (Earth's
@@ -21,6 +26,7 @@ import {
   ArcType,
   CallbackPositionProperty,
   CallbackProperty,
+  Cartesian2,
   Cartesian3,
   Color,
   DistanceDisplayCondition,
@@ -104,6 +110,22 @@ export function createSelectedObjectLayer(viewer) {
       outlineWidth: 2,
     },
   });
+  // Light on the model, from how sunlit it is right now.
+  const { sunIntensity, eclipseFloor } = config.models;
+  const brightness = (time) => {
+    const state = stateFor(time);
+    const sunlit = state ? state.sunlit : 1;
+    return eclipseFloor + (1 - eclipseFloor) * sunlit;
+  };
+  const lightColor = new CallbackProperty((time, result) => {
+    const level = brightness(time) * sunIntensity;
+    return Cartesian3.fromElements(level, level, level, result);
+  }, false);
+  const ambientLight = new CallbackProperty((time, result) => {
+    const level = brightness(time);
+    return Cartesian2.fromElements(level, level, result); // (diffuse, specular) fill
+  }, false);
+
   const modelRange = new DistanceDisplayCondition(0, config.models.showWithinM);
   const pointRange = new DistanceDisplayCondition(config.models.showWithinM, Number.MAX_VALUE);
 
@@ -175,6 +197,8 @@ export function createSelectedObjectLayer(viewer) {
             minimumPixelSize: config.models.minimumPixelSize,
             maximumScale: config.models.maximumScale,
             distanceDisplayCondition: modelRange,
+            lightColor,
+            imageBasedLightingFactor: ambientLight,
           })
         : undefined;
       // With a model, the ring only shows from far away; without, always.

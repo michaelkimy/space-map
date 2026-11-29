@@ -1,7 +1,7 @@
 // Orbit math for ONE object on the main thread (the selected one).
 // The Web Worker handles all ~30k objects; this is for the detail card's
 // telemetry and, in step 3, the tracking camera.
-import { eciToEcf, eciToGeodetic, gstime, json2satrec, propagate } from "satellite.js";
+import { eciToEcf, eciToGeodetic, gstime, jday, json2satrec, propagate, shadowFraction, sunPos } from "satellite.js";
 
 const EARTH_RADIUS_KM = 6378.137;
 const MU_KM3_S2 = 398_600.4418; // Earth's gravitational parameter
@@ -35,6 +35,9 @@ export function stateAt(satrec, date) {
     // Same rotation as the position (eciToEcf only rotates), so this is the
     // velocity relative to the stars, just in Earth-fixed axes.
     velocityEcfKms: eciToEcf(v, gmst),
+    // How much of the Sun the object can see: 1 = full sunlight, 0 = inside
+    // Earth's full shadow (umbra), in between = the soft edge (penumbra).
+    sunlit: 1 - shadowFraction(sunPos(jday(date)).rsun, result.position),
   };
 }
 

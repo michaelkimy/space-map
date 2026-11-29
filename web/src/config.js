@@ -44,6 +44,8 @@ export const config = {
     showWithinM: 5_000_000, // model within 5,000 km of the camera, dot beyond
     minimumPixelSize: 64, // never smaller than this on screen (enlarged when far)
     maximumScale: 20_000, // cap on that enlargement
+    sunIntensity: 2.0, // matches Cesium's default sunlight strength
+    eclipseFloor: 0.06, // brightness left in Earth's shadow (earthshine)
   },
 
   // Camera when an object is selected ("Orbit view" tracking).
