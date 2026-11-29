@@ -44,7 +44,7 @@ setupTopBar({
 });
 setupLeftPanel();
 const detailCard = setupDetailCard();
-setupTimeBar();
+setupTimeBar(viewer);
 
 // ---- Dev-only helpers (not included in the built site) ----
 if (import.meta.env.DEV) {

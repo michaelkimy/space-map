@@ -19,6 +19,12 @@ export const config = {
     fadeMs: 600,
   },
 
+  // Time bar.
+  time: {
+    rangeDays: 7, // scrubber covers now ± this many days (orbit accuracy limit)
+    liveToleranceSeconds: 2, // within this of real time at 1x counts as "live"
+  },
+
   // Where the camera starts: looking at the whole Earth from far away.
   // Longitude/latitude in degrees, height in meters above the surface.
   initialView: {
