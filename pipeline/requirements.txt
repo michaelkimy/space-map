@@ -1,0 +1,6 @@
+# Data pipeline dependencies (install into pipeline/.venv)
+requests>=2.32
+pandas>=2.2
+
+# Tests
+pytest>=8

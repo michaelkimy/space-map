@@ -67,8 +67,9 @@ Fill these in as they're created:
 - Dev server: `cd web && npm run dev` (http://localhost:5173)
 - Build: `cd web && npm run build` (output in `web/dist/`)
 - Preview the build: `cd web && npm run preview` (http://localhost:4173)
-- Pipeline (all steps): `cd pipeline && python -m pip install -r requirements.txt && python build_all.py`
-- Pipeline tests: `cd pipeline && python -m pytest`
+- Pipeline setup (once): `cd pipeline && python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt`
+- Pipeline (all steps): `cd pipeline && .venv/bin/python build_all.py` (or `source .venv/bin/activate` first, then plain `python`)
+- Pipeline tests: `cd pipeline && .venv/bin/python -m pytest`
 - Build one model: `blender --background --python models/build_<model_id>.py`
 
 ## Data source rules (important)
