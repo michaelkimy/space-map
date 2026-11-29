@@ -177,16 +177,18 @@ Python, run by GitHub Actions on a schedule. It writes static JSON that the site
 
 | Step | Source | Refresh | Output |
 |---|---|---|---|
-| 1. Orbits | CelesTrak GP in JSON/OMM format | Every 2 hours | `orbits.json` |
-| 1b. Operator orbits | CelesTrak Supplemental GP (Starlink, OneWeb, Kuiper, Planet) | Every 2 hours | merged into `orbits.json` (preferred when present) |
+| 1. Orbits | Space-Track GP (full catalog), OMM CSV | Every 2 hours | `orbits.json` |
+| 1b. Operator orbits | CelesTrak Supplemental GP (Starlink, OneWeb, Kuiper, Planet), OMM CSV | Every 2 hours | merged into `orbits.json` (preferred when present) |
 | 2. Satellite catalog | CelesTrak SATCAT (+ GCAT where useful) | Daily | type, owner, launch date, launch ID |
 | 3. Launches | Launch Library 2 | Full history once; upcoming hourly; past daily | `launches.json`, `upcoming.json` |
 | 4. Version lookup | `variants.csv` + steps 2–3 | Daily | `catalog.json` |
 
 ### Rules for the data sources
-- **CelesTrak:** use the JSON/OMM format, never the TLE format. 5-digit catalog numbers ran out on 2026-07-11, and newer objects (6-digit numbers) aren't available as TLEs. Data updates every 2 hours; don't re-download anything less than 2 hours old.
+- **Format:** OMM CSV everywhere, never TLE. 5-digit catalog numbers ran out on 2026-07-11, and newer objects (6-digit numbers) aren't available as TLEs. CSV has the same OMM fields as JSON at about a third of the size.
+- **Space-Track:** the full catalog (decided 2026-11-29, since CelesTrak only offers ~10k active satellites plus a few debris groups). Free account; login stored as GitHub Actions secrets. GP data at most once per hour at a random minute; API limit 30 requests/minute and 300/hour. Redistributing basic data (GP/OMM, SATCAT) has "express blanket approval… conditioned on appropriate citation", so the site must credit Space-Track. **Before going public:** confirm with SPOC.SPACE.DataSharing@spaceforce.mil, because the user agreement's wording on sharing data is stricter.
+- **CelesTrak:** one download per update (every 2 hours); repeat requests get HTTP 403. More than 50 HTTP errors in 2 hours or more than 100 MB/day can get the IP blocked. Used for Supplemental GP and SATCAT, and as the temporary orbit source (GROUP=active) until the Space-Track account is ready.
 - **Launch Library 2:** 15 calls per hour per IP without an API key. Download the full history once and cache it; then fetch only upcoming launches and recent results.
-- **Open question for Phase 2:** confirm whether CelesTrak offers the full catalog including debris and rocket bodies, or only selected groups. If it doesn't, use Space-Track's GP data (free account) for the full catalog.
+- **Still open (decide during Phase 2):** where the pipeline keeps the last good output and caches between scheduled runs, since each GitHub Actions run starts empty and generated data isn't committed. Options: an Actions cache, a release asset overwritten each run, or re-downloading the live site's JSON.
 
 ### Step 4: version lookup
 Every object gets a constellation, version, and model. Rules apply in priority order:

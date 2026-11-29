@@ -46,7 +46,7 @@ space-map/
 │       ├── models/          # <model_id>.glb
 │       └── thumbs/          # <model_id>.png
 ├── pipeline/
-│   ├── fetch_orbits.py      # CelesTrak GP + Supplemental GP → orbits.json
+│   ├── fetch_orbits.py      # Space-Track GP + CelesTrak Supplemental GP → orbits.json
 │   ├── fetch_catalog.py     # SATCAT (+ GCAT) → raw catalog
 │   ├── fetch_launches.py    # Launch Library 2 → launches.json, upcoming.json
 │   ├── build_catalog.py     # version lookup → catalog.json + coverage report
@@ -72,10 +72,13 @@ Fill these in as they're created:
 - Build one model: `blender --background --python models/build_<model_id>.py`
 
 ## Data source rules (important)
-- **CelesTrak:** always request **JSON/OMM** (`FORMAT=json`), never TLE. 5-digit catalog numbers ran out on 2026-07-11, so newer objects are missing from TLE data. Never download the same data more than once per 2 hours. Use `https://celestrak.org` (not other domains or legacy URLs).
-- **CelesTrak Supplemental GP:** prefer it over standard GP for Starlink, OneWeb, Kuiper, and Planet when both exist.
+- **Orbit format:** always request **OMM CSV** (`FORMAT=csv`), never TLE. 5-digit catalog numbers ran out on 2026-07-11, so newer objects are missing from TLE data. CSV carries the same OMM fields as JSON at about a third of the size. (The site itself still loads our own JSON.)
+- **Space-Track (full catalog):** source of orbits for every object in orbit (payloads, rocket bodies, debris). Use the GP class query for objects not yet decayed (`/class/gp/decay_date/null-val/epoch/%3Enow-10/`), in OMM CSV. At most once per hour, at a random minute that isn't :00 or :30. Stay under 30 requests/minute and 300/hour; batch catalog numbers into comma-separated lists, never one request per object. Login comes from `SPACETRACK_USER` / `SPACETRACK_PASS` environment variables. Credit Space-Track as the source wherever the data is shown (required for redistribution).
+- **CelesTrak:** use `https://celestrak.org` only (not other domains or legacy URLs). One download per data update (every 2 hours); a repeat request before the next update returns HTTP 403. More than 50 HTTP errors (301/403/404) in 2 hours or more than 100 MB/day can get the IP firewalled, so never retry 403s, and keep track of the last download time.
+- **CelesTrak Supplemental GP:** operator data for Starlink, OneWeb, Kuiper, and Planet (`sup-gp.php?FILE=<name>&FORMAT=csv`). Prefer it over Space-Track/standard GP for those objects when both exist.
+- **CelesTrak SATCAT:** object type, owner, launch date, and launch ID, daily.
 - **Launch Library 2:** 15 calls per hour per IP without a key. Cache the full launch history; only fetch upcoming launches and recent results on schedule. Handle HTTP 429 by backing off, never by retrying in a loop.
-- The browser **never** calls CelesTrak or Launch Library directly; it only loads our static JSON.
+- The browser **never** calls Space-Track, CelesTrak, or Launch Library directly; it only loads our static JSON.
 - During local development, cache raw downloads in `pipeline/out/cache/` and reuse them, so testing doesn't hit the sources repeatedly.
 
 ## Front-end conventions
@@ -89,7 +92,8 @@ Fill these in as they're created:
 - **URL state:** selection is reflected in the URL (`?sat=<norad_id>`, `?launch=<id>`) so views can be shared.
 - **Styling:** all colors, spacing, radii, and fonts are CSS variables in `styles/`. Dark, semi-transparent "glass" panels. No inline styles. No default browser styling visible.
 - **User location:** typed city or browser geolocation; keep it in memory only. Never store it or send it anywhere.
-- **Secrets:** the Cesium ion token is public by design (unrestricted is OK during local development; restrict it to `http://localhost:5173` and the live site URL before the first deploy). Put it in `web/.env` as `VITE_CESIUM_ION_TOKEN` and in a GitHub Actions secret, not in source. No other secrets belong in this repo.
+- **Secrets:** the Cesium ion token is public by design (unrestricted is OK during local development; restrict it to `http://localhost:5173` and the live site URL before the first deploy). Put it in `web/.env` as `VITE_CESIUM_ION_TOKEN` and in a GitHub Actions secret, not in source.
+- **Space-Track login:** `SPACETRACK_USER` / `SPACETRACK_PASS`. Locally in `pipeline/.env` (git-ignored); in CI as GitHub Actions secrets. Never in source, logs, or output files. No other secrets belong in this repo.
 
 ## Pipeline conventions
 - Each script runs on its own and as part of `build_all.py`.
