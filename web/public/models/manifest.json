@@ -29,6 +29,16 @@
       13.2
     ]
   },
+  "iss": {
+    "file": "iss.glb",
+    "bytes": 1651680,
+    "triangles": 119943,
+    "size_m": [
+      80.53,
+      109.0,
+      31.87
+    ]
+  },
   "starlink_v2_mini": {
     "file": "starlink_v2_mini.glb",
     "bytes": 21144,

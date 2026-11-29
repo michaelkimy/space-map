@@ -38,7 +38,14 @@ def center_on(point):
 
 
 def triangle_count(objects):
-    return sum(sum(len(p.vertices) - 2 for p in obj.data.polygons) for obj in objects)
+    """Triangles as exported, i.e. after modifiers such as Decimate."""
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    total = 0
+    for obj in objects:
+        mesh = obj.evaluated_get(depsgraph).to_mesh()
+        total += sum(len(p.vertices) - 2 for p in mesh.polygons)
+        obj.evaluated_get(depsgraph).to_mesh_clear()
+    return total
 
 
 def export_glb(model_id, center_of_mass=None, image_format="AUTO", log=print):
@@ -67,6 +74,11 @@ def export_glb(model_id, center_of_mass=None, image_format="AUTO", log=print):
         export_lights=False,
         export_draco_mesh_compression_enable=True,
         export_draco_mesh_compression_level=7,
+        # Precision Draco keeps (bits). 12-bit positions = model size / 4096:
+        # 2.7 cm on the 109 m ISS, under 1 cm on everything else; plenty.
+        export_draco_position_quantization=12,
+        export_draco_normal_quantization=8,
+        export_draco_texcoord_quantization=10,
         export_image_format=image_format,
     )
 
