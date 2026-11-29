@@ -9,6 +9,135 @@
     <!-- Cesium draws the globe inside this element. -->
     <div id="globe"></div>
 
+    <!-- Overlay UI. Panels float above the globe; see styles/panels.css.
+         Behavior (clicks, keys) is attached in src/ui/*.js. -->
+    <div class="ui">
+      <!-- ============ Top bar ============ -->
+      <header class="top-bar glass">
+        <button
+          class="icon-button"
+          id="left-panel-toggle"
+          aria-label="Toggle side panel"
+          aria-controls="left-panel"
+          aria-expanded="true"
+        >
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+
+        <div class="top-bar__brand">
+          <!-- Placeholder logo mark: a planet with an orbit ring. -->
+          <svg class="top-bar__logo icon" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5" />
+            <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-20 12 12)" />
+          </svg>
+          Space Map
+        </div>
+
+        <nav class="tabs" role="tablist" aria-label="Mode" id="mode-tabs">
+          <button class="tab" role="tab" aria-selected="true" data-tab="live">Live</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="launches">Launches</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="upcoming">Upcoming</button>
+        </nav>
+
+        <div class="top-bar__spacer"></div>
+
+        <label class="search">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+          <input
+            class="search__input"
+            id="search-input"
+            type="search"
+            placeholder="Search satellites, launches, pads…"
+            aria-label="Search"
+            autocomplete="off"
+          />
+          <span class="kbd" aria-hidden="true">/</span>
+        </label>
+
+        <div class="segmented" role="group" aria-label="Globe style" id="view-mode-toggle">
+          <button class="segmented__option" aria-pressed="true" data-value="photoreal">Photoreal</button>
+          <button class="segmented__option" aria-pressed="false" data-value="data">Data</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Units" id="units-toggle">
+          <button class="segmented__option" aria-pressed="true" data-value="km">km</button>
+          <button class="segmented__option" aria-pressed="false" data-value="mi">mi</button>
+        </div>
+      </header>
+
+      <!-- ============ Left panel ============ -->
+      <aside class="left-panel glass" id="left-panel" aria-label="Side panel">
+        <div class="panel-header">
+          <div class="tabs" role="tablist" aria-label="Side panel sections" id="left-panel-tabs">
+            <button class="tab" role="tab" aria-selected="true" data-tab="filters">Filters</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="spacecraft">Spacecraft</button>
+          </div>
+        </div>
+
+        <section class="panel-body" role="tabpanel" data-panel="filters">
+          <div class="empty-state">
+            <p class="empty-state__title">No objects loaded yet</p>
+            <p>Filters by type, orbit, country, and constellation will appear here.</p>
+          </div>
+        </section>
+
+        <section class="panel-body" role="tabpanel" data-panel="spacecraft" hidden>
+          <div class="empty-state">
+            <p class="empty-state__title">Spacecraft catalog</p>
+            <p>Modeled spacecraft and constellations will appear here.</p>
+          </div>
+        </section>
+      </aside>
+
+      <!-- ============ Detail card ============ -->
+      <aside class="detail-card glass" id="detail-card" aria-label="Details" aria-hidden="true">
+        <div class="panel-header">
+          <h2 class="detail-card__title">Details</h2>
+          <button class="icon-button" id="detail-card-close" aria-label="Close details">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="panel-body">
+          <div class="empty-state">
+            <p class="empty-state__title">Nothing selected</p>
+            <p>Click an object on the globe to see its details.</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ============ Time bar ============ -->
+      <footer class="time-bar glass">
+        <button class="icon-button" id="play-pause" aria-label="Pause">
+          <!-- Pause icon; step 5 swaps it with a play icon when paused. -->
+          <svg class="icon icon--filled" viewBox="0 0 24 24">
+            <rect x="6" y="5" width="4" height="14" rx="1" />
+            <rect x="14" y="5" width="4" height="14" rx="1" />
+          </svg>
+        </button>
+
+        <div class="segmented" role="group" aria-label="Playback speed" id="speed-toggle">
+          <button class="segmented__option" aria-pressed="true" data-value="1">1×</button>
+          <button class="segmented__option" aria-pressed="false" data-value="10">10×</button>
+          <button class="segmented__option" aria-pressed="false" data-value="100">100×</button>
+          <button class="segmented__option" aria-pressed="false" data-value="1000">1000×</button>
+        </div>
+
+        <input
+          class="slider time-bar__scrubber"
+          id="time-scrubber"
+          type="range"
+          min="0"
+          max="1000"
+          value="500"
+          aria-label="Time (±7 days from now)"
+        />
+
+        <button class="text-button" id="back-to-live" disabled>Back to live</button>
+
+        <output class="time-bar__clock" id="utc-clock">----/--/-- --:--:-- UTC</output>
+      </footer>
+    </div>
+
     <!-- type="module" lets main.js use `import` (ES modules). Vite serves and bundles it. -->
     <script type="module" src="/src/main.js"></script>
   </body>

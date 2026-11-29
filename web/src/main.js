@@ -5,14 +5,27 @@
 // a file, so it's set in its own tiny module that we import first.
 import "./globe/cesiumBaseUrl.js";
 
-// Cesium's own CSS (needed for its canvas and credits area to size correctly).
+// Styles, in order: Cesium's own CSS, then ours (later files win ties).
 import "cesium/Build/Cesium/Widgets/widgets.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "./styles/tokens.css";
+import "./styles/reset.css";
 import "./styles/base.css";
+import "./styles/controls.css";
+import "./styles/panels.css";
 
 import { createViewer } from "./globe/viewer.js";
 import { setupLighting } from "./globe/lighting.js";
 import { addNightLights } from "./globe/imagery.js";
+import { setupTopBar } from "./ui/topBar.js";
+import { setupLeftPanel } from "./ui/leftPanel.js";
+import { setupDetailCard } from "./ui/detailCard.js";
+import { setupTimeBar } from "./ui/timeBar.js";
+import { isTypingInField } from "./ui/controls.js";
 
+// ---- Globe ----
 const viewer = createViewer("globe");
 setupLighting(viewer);
 
@@ -20,8 +33,22 @@ setupLighting(viewer);
 // city lights fade in when they arrive. No `await` needed here.
 addNightLights(viewer);
 
-// Handy while developing: lets you poke at the viewer in the browser console
-// (e.g. type `viewer.clock.currentTime`). Only in dev, not in the built site.
+// ---- UI panels ----
+setupTopBar();
+setupLeftPanel();
+const detailCard = setupDetailCard();
+setupTimeBar();
+
+// ---- Dev-only helpers (not included in the built site) ----
 if (import.meta.env.DEV) {
+  // Lets you poke at the viewer in the browser console
+  // (e.g. type `viewer.clock.currentTime`).
   window.viewer = viewer;
+
+  // Press "d" to open/close the detail card until selection exists (Phase 3).
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "d" && !event.metaKey && !event.ctrlKey && !isTypingInField(event)) {
+      detailCard.toggle();
+    }
+  });
 }

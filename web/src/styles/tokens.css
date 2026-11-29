@@ -1,0 +1,70 @@
+/* Design tokens: every color, size, font, and timing the UI uses.
+   Change the look here, not in component styles. `var(--name)` reads a token.
+   :root means "the whole page", so these are available everywhere. */
+
+:root {
+  /* ---- Color ---- */
+  /* Glass panels: dark and semi-transparent so the globe shows through. */
+  --color-glass: rgba(10, 14, 22, 0.62);
+  --color-glass-strong: rgba(10, 14, 22, 0.8);
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.16);
+
+  --color-text: #e6eaf0;
+  --color-text-muted: #8f99a8;
+  --color-text-faint: #5c6676;
+
+  /* Accent: placeholder until the theme is decided (PLAN.md §11). */
+  --color-accent: #4da3ff;
+  --color-accent-soft: rgba(77, 163, 255, 0.16);
+  --color-accent-text: #0a0e16;
+
+  /* Interaction overlays (hover, pressed, selected). */
+  --color-hover: rgba(255, 255, 255, 0.06);
+  --color-active: rgba(255, 255, 255, 0.1);
+  --color-focus-ring: rgba(77, 163, 255, 0.6);
+
+  /* ---- Glass effect ---- */
+  --glass-blur: 18px;
+  --shadow-panel: 0 8px 32px rgba(0, 0, 0, 0.45);
+
+  /* ---- Spacing scale (4px steps) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* ---- Corner radius ---- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* ---- Type ---- */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-size-xs: 11px;
+  --font-size-sm: 12px;
+  --font-size-md: 13px;
+  --font-size-lg: 15px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --letter-spacing-caps: 0.06em;
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration-normal: 240ms;
+
+  /* ---- Layout ---- */
+  --panel-gap: 12px; /* distance between panels and the window edge */
+  --topbar-height: 52px;
+  --timebar-height: 56px;
+  --credits-height: 28px; /* room kept free for Cesium's required credits line */
+  --left-panel-width: 320px;
+  --detail-card-width: 360px;
+  --control-height: 32px; /* buttons, inputs, segmented controls */
+}

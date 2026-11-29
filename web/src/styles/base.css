@@ -1,17 +1,44 @@
-/* Page basics: remove browser default margins and make the globe fill the window.
-   Full design tokens (colors, spacing, fonts) arrive in Phase 1 step 4. */
+/* Page-level styles: full-screen globe, base font, Cesium overrides. */
 
 html,
 body {
-  margin: 0;
-  padding: 0;
   width: 100%;
   height: 100%;
   overflow: hidden;
   background: #000;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-md);
+  -webkit-font-smoothing: antialiased;
 }
 
 #globe {
   position: absolute;
   inset: 0;
+}
+
+/* Cesium's credits line (required attribution). Lift it above the time bar
+   so our panels never cover it, and tone it down to match the UI. */
+.cesium-viewer-bottom {
+  left: var(--panel-gap);
+  bottom: calc(var(--timebar-height) + var(--panel-gap) * 2);
+  opacity: 0.7;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-xs);
+}
+
+/* Small helper for icon-sized SVGs inside buttons. */
+.icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon--filled {
+  fill: currentColor;
+  stroke: none;
 }

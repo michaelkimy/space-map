@@ -1,0 +1,195 @@
+/* Reusable controls: icon buttons, tabs, segmented toggles, search, slider. */
+
+/* ---- Icon button (square, e.g. menu, close, play) ---- */
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.icon-button:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.icon-button:active {
+  background: var(--color-active);
+}
+
+/* ---- Text button (e.g. "Back to live") ---- */
+.text-button {
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+}
+
+.text-button:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
+.text-button:disabled {
+  opacity: 0.4;
+}
+
+/* ---- Tabs (underline style) ---- */
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.tab {
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.tab:hover {
+  color: var(--color-text);
+  background: var(--color-hover);
+}
+
+/* aria-selected="true" marks the active tab (also read by screen readers). */
+.tab[aria-selected="true"] {
+  color: var(--color-text);
+  background: var(--color-active);
+}
+
+/* ---- Segmented control (e.g. Photoreal | Data, km | mi, 1x | 10x) ---- */
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--color-border);
+}
+
+.segmented__option {
+  height: calc(var(--control-height) - 6px);
+  padding: 0 var(--space-2);
+  border-radius: calc(var(--radius-sm) - 2px);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.segmented__option:hover {
+  color: var(--color-text);
+}
+
+.segmented__option[aria-pressed="true"] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+/* ---- Search box ---- */
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 280px;
+  height: var(--control-height);
+  padding: 0 var(--space-2);
+  gap: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-faint);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+/* :focus-within = "something inside me has focus" (the input). */
+.search:focus-within {
+  border-color: var(--color-focus-ring);
+}
+
+.search__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  color: var(--color-text);
+}
+
+.search__input::placeholder {
+  color: var(--color-text-faint);
+}
+
+/* Hide the browser's built-in "x" clear button in search inputs. */
+.search__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.kbd {
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--color-border-strong);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-faint);
+}
+
+/* ---- Range slider (time scrubber) ----
+   Browsers draw sliders very differently, so we style the track and the
+   thumb (the draggable knob) separately for WebKit (Chrome/Safari/Edge)
+   and Firefox. */
+.slider {
+  width: 100%;
+  height: var(--control-height);
+  background: transparent;
+  cursor: pointer;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+}
+
+.slider::-moz-range-track {
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+}
+
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px; /* centers the thumb on the 4px track */
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 4px var(--color-accent-soft);
+}
+
+.slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 4px var(--color-accent-soft);
+}

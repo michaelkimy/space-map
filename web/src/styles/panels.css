@@ -1,0 +1,170 @@
+/* Overlay layout and the four panels: top bar, left panel, detail card, time bar. */
+
+/* The overlay covers the whole window but lets mouse events pass through to
+   the globe (pointer-events: none). Each panel turns pointer events back on,
+   so you can still drag the globe anywhere outside the panels. */
+.ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ---- Shared glass panel look ---- */
+.glass {
+  pointer-events: auto;
+  background: var(--color-glass);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+}
+
+/* ---- Top bar ---- */
+.top-bar {
+  position: absolute;
+  top: var(--panel-gap);
+  left: var(--panel-gap);
+  right: var(--panel-gap);
+  height: var(--topbar-height);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-2);
+}
+
+.top-bar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-right: var(--space-2);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.top-bar__logo {
+  width: 20px;
+  height: 20px;
+  color: var(--color-accent);
+}
+
+/* Pushes everything after it to the right edge. */
+.top-bar__spacer {
+  flex: 1;
+}
+
+/* ---- Panels below the top bar ---- */
+/* Vertical room between the top bar and the time bar. */
+.left-panel,
+.detail-card {
+  position: absolute;
+  top: calc(var(--panel-gap) * 2 + var(--topbar-height));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition:
+    transform var(--duration-normal) var(--ease-out),
+    opacity var(--duration-normal) var(--ease-out);
+}
+
+/* ---- Left panel ---- */
+.left-panel {
+  left: var(--panel-gap);
+  width: var(--left-panel-width);
+  /* Stops above the credits line, which sits just above the time bar. */
+  bottom: calc(var(--timebar-height) + var(--panel-gap) * 2 + var(--credits-height));
+}
+
+/* Collapsed: slide off the left edge and fade out. */
+.left-panel.is-collapsed {
+  transform: translateX(calc(-100% - var(--panel-gap) * 2));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4);
+}
+
+/* Placeholder message for panels with nothing in them yet. */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 100%;
+  min-height: 160px;
+  text-align: center;
+  color: var(--color-text-faint);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.empty-state__title {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+}
+
+/* ---- Detail card ---- */
+.detail-card {
+  right: var(--panel-gap);
+  width: var(--detail-card-width);
+  bottom: calc(var(--timebar-height) + var(--panel-gap) * 2);
+}
+
+/* Closed by default: parked off the right edge. Opening removes this class. */
+.detail-card:not(.is-open) {
+  transform: translateX(calc(100% + var(--panel-gap) * 2));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.detail-card__title {
+  padding-left: var(--space-2);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ---- Time bar ---- */
+.time-bar {
+  position: absolute;
+  left: var(--panel-gap);
+  right: var(--panel-gap);
+  bottom: var(--panel-gap);
+  height: var(--timebar-height);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
+}
+
+.time-bar__scrubber {
+  flex: 1;
+  min-width: 120px;
+}
+
+.time-bar__clock {
+  min-width: 180px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  /* Same-width digits, so the clock doesn't jitter as numbers change. */
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
