@@ -184,9 +184,11 @@ def to_payload(df: pd.DataFrame, rules: pd.DataFrame) -> dict:
         [int(r[0])] + [v if v != "" else None for v in r[1:]]
         for r in df[cols].itertuples(index=False, name=None)
     ]
-    # Display info per constellation (name, category, color) for the UI.
+    # Display info per constellation (name, category, color) for the UI,
+    # from the constellation-wide rows (no version), e.g. "Starlink" rather
+    # than "Starlink v2 Mini".
     groups = (
-        rules[rules["constellation"] != ""]
+        rules[(rules["constellation"] != "") & (rules["version"] == "")]
         .drop_duplicates("constellation")
         .set_index("constellation")[["display_name", "category", "color"]]
         .to_dict("index")

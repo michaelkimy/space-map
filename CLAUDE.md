@@ -12,7 +12,7 @@ A full-screen 3D Earth (CesiumJS) showing every tracked object in orbit, past la
 - Work in small steps. After each step, tell me how to run and check it.
 
 ## Current phase
-Phases 1–3 built (globe shell; live orbits + pipeline with a 2-hourly GitHub Actions refresh; selection, detail card, tracking, visible passes). Next: Phase 4 (model pipeline), starting with its checklist. Deploying waits for the hosting decision; browser checks for Phase 3 and the ~32k-object frame rate are still open. See `PLAN.md` §9. Update this line as steps and phases complete.
+Phases 1–4 built (globe shell; live orbits + pipeline with a 2-hourly GitHub Actions refresh; selection, detail card, tracking, visible passes; Blender model pipeline with the first 5 models). Next: Phase 5 (realism + catalog), starting with its checklist. Deploying waits for the hosting decision; browser checks for Phases 3–4 and the ~32k-object frame rate are still open. See `PLAN.md` §9. Update this line as steps and phases complete.
 
 ## Stack
 - **Front end:** plain JavaScript (ES modules) + Vite. No framework for v1.
@@ -72,6 +72,7 @@ Fill these in as they're created:
 - Pipeline tests: `cd pipeline && .venv/bin/python -m pytest`
 - Scheduled refresh: `.github/workflows/deploy.yml` (every 2 h). Manual run: `gh workflow run deploy.yml`, then `gh run watch`
 - Build one model: `blender --background --python models/build_<model_id>.py`
+- Rebuild all models: `sh models/build_all.sh` (NASA sources download once into `models/cache/`, git-ignored)
 - Model viewer (dev only, not in the build): with `npm run dev` running, open http://localhost:5173/dev/models.html (every model in `web/public/models/manifest.json` next to a 10 m bar)
 - Note: `blender` is a wrapper script in `/usr/local/bin` that runs `/Applications/Blender.app/Contents/MacOS/Blender`. A plain symlink breaks Blender's bundled Python.
 

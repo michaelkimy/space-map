@@ -1,7 +1,7 @@
 {
   "falcon9_s2": {
     "file": "falcon9_s2.glb",
-    "bytes": 20268,
+    "bytes": 18420,
     "triangles": 3164,
     "size_m": [
       4.11,
@@ -11,7 +11,7 @@
   },
   "gps_iii": {
     "file": "gps_iii.glb",
-    "bytes": 23312,
+    "bytes": 22580,
     "triangles": 828,
     "size_m": [
       1.96,
@@ -21,7 +21,7 @@
   },
   "hubble": {
     "file": "hubble.glb",
-    "bytes": 329884,
+    "bytes": 296900,
     "triangles": 7672,
     "size_m": [
       11.51,
@@ -41,7 +41,7 @@
   },
   "starlink_v2_mini": {
     "file": "starlink_v2_mini.glb",
-    "bytes": 21144,
+    "bytes": 20708,
     "triangles": 444,
     "size_m": [
       4.58,

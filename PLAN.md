@@ -5,7 +5,7 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 **Owner:** Michael Kim
 **Purpose:** Personal project and Claude Code learning. Professional look and feel.
 **Platform:** Desktop browser first. Mobile is out of scope for v1.
-**Status:** Phases 1–3 built (Phase 2's refresh runs on GitHub Actions every 2 hours). Deploying waits for the hosting decision. Browser checks still open: frame rate at ~32k objects, and the Phase 3 checks below. Next: Phase 4 (model pipeline).
+**Status:** Phases 1–4 built (Phase 2's refresh runs on GitHub Actions every 2 hours). Deploying waits for the hosting decision. Browser checks still open: frame rate at ~32k objects, the Phase 3 checks, and the Phase 4 model viewer (scale and orientation). Next: Phase 5 (realism + catalog).
 
 ---
 
@@ -323,6 +323,15 @@ Steps:
 - First 5 models: ISS (NASA), Hubble (NASA), Starlink v2 Mini, GPS III, Falcon 9 second stage.
 - Then work through §5 toward ~60–80.
 - **Done when:** first 5 models load in Cesium at correct scale with thumbnails.
+
+Steps:
+- [x] **1. Blender groundwork:** `models/lib/` (scene, PBR materials, shapes, Draco export + `manifest.json`, thumbnails), calibration model, dev viewer `web/dev/models.html`.
+- [x] **2. Falcon 9 second stage** (procedural, bell nozzle): 0.02 MB.
+- [x] **3. GPS III** (procedural): 0.02 MB, 18 m span.
+- [x] **4. Starlink v2 Mini** (procedural): 0.02 MB, 31 m span.
+- [x] **5. Hubble** (NASA 3D Resources, scaled to 13.2 m, JPEG textures): 0.30 MB.
+- [x] **6. ISS** (NASA's detailed IGOAL model, 96 MB reduced to 1.65 MB): 109 m truss.
+- [x] **7. Wrap-up:** `variants.csv` rows (ISS and Hubble by catalog number; Starlink v2 Mini by launch date ≥ 2023-02-27, approximate until Phase 5; GPS III ≥ 2018-12; Falcon 9 R/B), `CREDITS.md`, `models/build_all.sh`. *Not yet confirmed in the browser: models' scale and orientation in the dev viewer.*
 
 ### Phase 5: Realism + catalog
 - Models appear on zoom; scale blending; shadow darkening.

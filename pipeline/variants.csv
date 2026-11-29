@@ -1,4 +1,9 @@
 model_id,constellation,version,match_type,match_value,object_type,launch_date_from,launch_date_to,glb_path,thumb_path,color,display_name,category
+iss,,,norad_id,25544,,,,models/iss.glb,thumbs/iss.png,,International Space Station,crewed
+hubble,,,norad_id,20580,,,,models/hubble.glb,thumbs/hubble.png,,Hubble Space Telescope,science
+starlink_v2_mini,Starlink,v2 Mini,name_regex,^STARLINK,PAYLOAD,2023-02-27,,models/starlink_v2_mini.glb,thumbs/starlink_v2_mini.png,,Starlink v2 Mini,constellation
+gps_iii,GPS,III,name_regex,^(GPS |NAVSTAR),PAYLOAD,2018-12-01,,models/gps_iii.glb,thumbs/gps_iii.png,,GPS III,navigation
+falcon9_s2,,,name_regex,^FALCON 9 R/B,ROCKET BODY,,,models/falcon9_s2.glb,thumbs/falcon9_s2.png,,Falcon 9 second stage,rocket_body
 generic_payload,Starlink,,name_regex,^STARLINK,PAYLOAD,,,,,,Starlink,constellation
 generic_payload,OneWeb,,name_regex,^ONEWEB,PAYLOAD,,,,,,OneWeb,constellation
 generic_payload,Kuiper,,name_regex,^(KUIPER|AMAZON LEO),PAYLOAD,,,,,,Amazon Kuiper,constellation

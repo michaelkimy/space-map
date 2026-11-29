@@ -136,3 +136,16 @@ def test_real_variants_csv_loads_and_has_generic_fallbacks():
     table = bc.load_variants()
     fallbacks = set(table.loc[table["match_type"] == "object_type", "match_value"])
     assert fallbacks == {"PAYLOAD", "ROCKET BODY", "DEBRIS", "UNKNOWN"}
+
+
+def test_constellation_display_name_comes_from_versionless_row():
+    table = rules(
+        "starlink_v2_mini,Starlink,v2 Mini,name_regex,^STARLINK,PAYLOAD,2023-02-27,,,,,Starlink v2 Mini,constellation",
+        "generic_payload,Starlink,,name_regex,^STARLINK,PAYLOAD,,,,,,Starlink,constellation",
+        *GENERIC,
+    )
+    df = bc.assign_variants(pd.DataFrame([obj(1, "STARLINK-1")]), table)
+    for col, value in {"NAME": "STARLINK-1", "OWNER": "", "ORBIT_CLASS": "LEO"}.items():
+        df[col] = value
+    payload = bc.to_payload(df, table)
+    assert payload["constellations"]["Starlink"]["display_name"] == "Starlink"
