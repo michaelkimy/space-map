@@ -41,6 +41,7 @@ import { setupSelection } from "./ui/selection.js";
 import { setUnits } from "./data/units.js";
 import { setupLocationPicker } from "./ui/locationPicker.js";
 import { createObserverMarker } from "./layers/observer.js";
+import { setupPassesList } from "./ui/passesList.js";
 import { isTypingInField } from "./ui/controls.js";
 
 // ---- Globe ----
@@ -66,6 +67,7 @@ setupTopBar({
 setupLeftPanel();
 setupTimeBar(viewer);
 setupLocationPicker();
+const passesList = setupPassesList(viewer);
 
 // Set once the data has loaded (see below).
 let selection = null;
@@ -123,11 +125,13 @@ loadSpaceData()
           detailCard.close();
           trackingCamera.release(selectedLayer.entity); // pull back to the globe
           selectedLayer.clear();
+          passesList.setObject(null);
         } else {
           detailCard.show(table, orbits, index);
           const omm = ommOf(orbits, index);
           selectedLayer.show(makeSatrec(omm), orbitSummary(omm).periodMin);
           trackingCamera.track(selectedLayer.entity); // fly in, then follow
+          passesList.setObject(omm, table.orbitClasses[index]);
         }
         applyFilters();
       },

@@ -56,6 +56,16 @@ export const config = {
     rebuildsPerOrbit: 120, // recompute as the object moves (~every 45 s for the ISS)
   },
 
+  // Visible pass predictions (detail card).
+  passes: {
+    days: 5, // look this far ahead (low-orbit accuracy fades after a few days)
+    stepSec: 20, // time step of the search
+    minElevationDeg: 10, // ignore the part of a pass lower than this
+    maxSunElevationDeg: -6, // sky counts as dark once the Sun is 6° below the horizon
+    maxShown: 5,
+    watchLeadSec: 60, // "Watch" starts the clock this long before the pass
+  },
+
   // Data refresh: the pipeline republishes every 2 hours; check for it this often.
   data: {
     checkIntervalMs: 30 * 60 * 1000, // 30 minutes
