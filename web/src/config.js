@@ -36,6 +36,11 @@ export const config = {
     maxWindowMs: 600_000,
   },
 
+  // Data refresh: the pipeline republishes every 2 hours; check for it this often.
+  data: {
+    checkIntervalMs: 30 * 60 * 1000, // 30 minutes
+  },
+
   // Where the camera starts: looking at the whole Earth from far away.
   // Longitude/latitude in degrees, height in meters above the surface.
   initialView: {

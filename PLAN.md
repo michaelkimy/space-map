@@ -188,7 +188,7 @@ Python, run by GitHub Actions on a schedule. It writes static JSON that the site
 - **Space-Track:** the full catalog (decided 2026-11-29, since CelesTrak only offers active satellites (~17k as of 2026-11-29) plus a few debris groups). Free account; login stored as GitHub Actions secrets. GP data at most once per hour at a random minute; API limit 30 requests/minute and 300/hour. Redistributing basic data (GP/OMM, SATCAT) has "express blanket approval… conditioned on appropriate citation", so the site must credit Space-Track. **Before going public:** confirm with SPOC.SPACE.DataSharing@spaceforce.mil, because the user agreement's wording on sharing data is stricter.
 - **CelesTrak:** one download per update (every 2 hours); repeat requests get HTTP 403. More than 50 HTTP errors in 2 hours or more than 100 MB/day can get the IP blocked. Used for Supplemental GP and SATCAT, and as the temporary orbit source (GROUP=active) until the Space-Track account is ready.
 - **Launch Library 2:** 15 calls per hour per IP without an API key. Download the full history once and cache it; then fetch only upcoming launches and recent results.
-- **Still open (decide during Phase 2):** where the pipeline keeps the last good output and caches between scheduled runs, since each GitHub Actions run starts empty and generated data isn't committed. Options: an Actions cache, a release asset overwritten each run, or re-downloading the live site's JSON.
+- **Between scheduled runs** (decided 2026-11-29): the GitHub Actions cache keeps `pipeline/out/` (raw downloads + fetch times) and `web/public/data/` (last good output). Each run restores the newest copy and saves a new one, so the 2-hour reuse and back-off rules hold across runs. Space-Track login is stored as the `SPACETRACK_USER` / `SPACETRACK_PASS` repository secrets.
 
 ### Step 4: version lookup
 Every object gets a constellation, version, and model. Rules apply in priority order:
@@ -226,7 +226,7 @@ The script prints a **coverage report** after each run (e.g. "Starlink: 98% tagg
 
 ## 7. Positions and freshness
 
-- **Orbit data:** refreshed every 2 hours. The site re-downloads if left open more than 2 hours.
+- **Orbit data:** refreshed every 2 hours by the scheduled workflow (`.github/workflows/deploy.yml`, minute 17 of every 2nd hour UTC). If the page is left open, it checks the tiny `data/version.json` every 30 minutes and offers a **Reload** when newer data is published (simpler and more reliable than swapping 30k objects mid-session).
 - **Tracked object:** position calculated every frame (~60/sec) for smooth camera tracking.
 - **Telemetry readout:** about once per second.
 - **All objects:** recalculated about once per second in a Web Worker, with motion smoothed in between.

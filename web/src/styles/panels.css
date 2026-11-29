@@ -168,3 +168,19 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* ---- Notice (e.g. "Newer orbit data is available") ---- */
+/* Centered just above the time bar. */
+.notice {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--timebar-height) + var(--panel-gap) * 2);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}

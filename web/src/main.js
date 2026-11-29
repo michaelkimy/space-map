@@ -25,6 +25,7 @@ import { loadSpaceData } from "./data/loadData.js";
 import { createObjectsLayer } from "./layers/objects.js";
 import { buildObjectTable } from "./data/objectTable.js";
 import { addDataCredits } from "./data/credits.js";
+import { watchForNewData } from "./data/freshness.js";
 import { computeMask, createFilterState } from "./data/filterObjects.js";
 import { setupFilters } from "./ui/filters.js";
 import { setupSearch } from "./ui/search.js";
@@ -62,6 +63,12 @@ loadSpaceData()
     const table = buildObjectTable(orbits, catalog);
     const objects = createObjectsLayer(viewer, orbits, table);
     addDataCredits(viewer, orbits);
+
+    // Left open for hours? Offer a reload when the pipeline publishes newer data.
+    watchForNewData(orbits.generated, () => {
+      document.getElementById("new-data-notice").hidden = false;
+    });
+    document.getElementById("new-data-reload").addEventListener("click", () => location.reload());
 
     // One filter state shared by the Filters panel and the search box.
     // Any change re-computes which points are shown.

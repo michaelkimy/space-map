@@ -7,6 +7,7 @@ Exit code is non-zero only if a step had no usable output at all.
     .venv/bin/python build_all.py
 """
 
+import json
 import sys
 
 import build_catalog
@@ -30,11 +31,22 @@ def main() -> int:
         log.info("=== %s ===", name)
         if step() != 0:
             failed.append(name)
+    write_version()
     if failed:
         log.warning("finished with no usable output for: %s", ", ".join(failed))
         return 1
     log.info("pipeline finished OK")
     return 0
+
+
+def write_version() -> None:
+    """Write data/version.json: a tiny file the site polls to spot new data."""
+    version = {}
+    for key, path in (("orbits_generated", fetch_orbits.OUTPUT), ("catalog_generated", build_catalog.OUTPUT)):
+        if path.exists():
+            version[key] = json.loads(path.read_text())["generated"]
+    if version:
+        common.atomic_write_bytes(common.WEB_DATA_DIR / "version.json", json.dumps(version).encode())
 
 
 if __name__ == "__main__":
