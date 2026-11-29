@@ -32,6 +32,8 @@ import { setupFilters } from "./ui/filters.js";
 import { setupSearch } from "./ui/search.js";
 import { createTrackingCamera } from "./camera/tracking.js";
 import { createSelectedObjectLayer } from "./layers/selectedObject.js";
+import { createNearbyModels } from "./layers/nearbyModels.js";
+import { kindOf } from "./layers/spacecraftModel.js";
 import { makeSatrec, ommOf, orbitSummary } from "./data/orbitMath.js";
 import { loadModelManifest, modelUrl } from "./data/models.js";
 import { config } from "./config.js";
@@ -136,7 +138,7 @@ Promise.all([loadSpaceData(), loadModelManifest()])
           const omm = ommOf(orbits, index);
           selectedLayer.show(makeSatrec(omm), orbitSummary(omm).periodMin, {
             modelUri: modelUrl(table.modelIds[index]),
-            objectKind: table.types[index] === "ROCKET BODY" ? "rocket_body" : "satellite",
+            objectKind: kindOf(table.types[index]),
           });
           trackingCamera.track(selectedLayer.entity); // fly in, then follow
           passesList.setObject(omm, table.orbitClasses[index]);
@@ -144,6 +146,9 @@ Promise.all([loadSpaceData(), loadModelManifest()])
         applyFilters();
       },
     });
+
+    // Models for other objects close to the camera.
+    createNearbyModels(viewer, { orbits, table, objects, getSelected: () => selection.getSelected() });
 
     setupSearch({
       table,

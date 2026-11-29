@@ -24,26 +24,20 @@
 // orbit into a spiral.
 import {
   ArcType,
-  CallbackPositionProperty,
-  CallbackProperty,
-  Cartesian2,
   Cartesian3,
   Color,
   DistanceDisplayCondition,
-  ModelGraphics,
   GeometryInstance,
   JulianDate,
   Matrix3,
   Matrix4,
+  ModelGraphics,
   PolylineColorAppearance,
   PolylineGeometry,
   Primitive,
-  Quaternion,
-  ReferenceFrame,
 } from "cesium";
 import { gstime, propagate } from "satellite.js";
-import { stateAt } from "../data/orbitMath.js";
-import { attitude } from "./modelAxes.js";
+import { createStateCache, spacecraftProperties } from "./spacecraftModel.js";
 import { config } from "../config.js";
 
 function readColor(token) {
@@ -62,47 +56,15 @@ export function createSelectedObjectLayer(viewer) {
   let pathBuiltAt = null; // clock time (ms) the path was last computed for
   const scratchRotation = new Matrix3();
 
-  // ---- State, computed once per clock time ----
-  // Position and orientation both need it every frame; SGP4 runs once.
-  let cachedTime = new JulianDate(0, 0);
-  let cachedState = null;
-  function stateFor(time) {
-    if (!JulianDate.equals(time, cachedTime)) {
-      JulianDate.clone(time, cachedTime);
-      cachedState = satrec ? stateAt(satrec, JulianDate.toDate(time)) : null;
-    }
-    return cachedState;
-  }
-  const scratchPosition = new Cartesian3();
-  const scratchVelocity = new Cartesian3();
-
   // ---- The tracked entity ----
-  // CallbackPositionProperty / CallbackProperty: Cesium calls our function
-  // whenever it needs the value (every frame), passing the clock time.
+  // Position, orientation, and shadow lighting come from the shared
+  // spacecraft helpers (layers/spacecraftModel.js), computed every frame.
+  const stateFor = createStateCache(() => satrec);
+  const properties = spacecraftProperties(stateFor, () => kind);
   const entity = viewer.entities.add({
     show: false,
-    position: new CallbackPositionProperty(
-      (time, result) => {
-        const state = stateFor(time);
-        if (!state) return undefined;
-        const { x, y, z } = state.ecfKm;
-        return Cartesian3.fromElements(x * 1000, y * 1000, z * 1000, result);
-      },
-      false, // not constant: changes with time
-      ReferenceFrame.FIXED,
-    ),
-    orientation: new CallbackProperty((time, result) => {
-      const state = stateFor(time);
-      if (!state) return undefined;
-      const p = state.ecfKm;
-      const v = state.velocityEcfKms;
-      return attitude(
-        Cartesian3.fromElements(p.x, p.y, p.z, scratchPosition),
-        Cartesian3.fromElements(v.x, v.y, v.z, scratchVelocity),
-        kind,
-        result ?? new Quaternion(),
-      );
-    }, false),
+    position: properties.position,
+    orientation: properties.orientation,
     point: {
       pixelSize: config.objects.selectedPixelSize,
       color: Color.WHITE.withAlpha(0.0),
@@ -110,21 +72,6 @@ export function createSelectedObjectLayer(viewer) {
       outlineWidth: 2,
     },
   });
-  // Light on the model, from how sunlit it is right now.
-  const { sunIntensity, eclipseFloor } = config.models;
-  const brightness = (time) => {
-    const state = stateFor(time);
-    const sunlit = state ? state.sunlit : 1;
-    return eclipseFloor + (1 - eclipseFloor) * sunlit;
-  };
-  const lightColor = new CallbackProperty((time, result) => {
-    const level = brightness(time) * sunIntensity;
-    return Cartesian3.fromElements(level, level, level, result);
-  }, false);
-  const ambientLight = new CallbackProperty((time, result) => {
-    const level = brightness(time);
-    return Cartesian2.fromElements(level, level, result); // (diffuse, specular) fill
-  }, false);
 
   const modelRange = new DistanceDisplayCondition(0, config.models.showWithinM);
   const pointRange = new DistanceDisplayCondition(config.models.showWithinM, Number.MAX_VALUE);
@@ -190,15 +137,14 @@ export function createSelectedObjectLayer(viewer) {
       kind = objectKind;
       periodMs = periodMinutes * 60_000;
       pathBuiltAt = null; // rebuild on the next frame
-      cachedTime = new JulianDate(0, 0); // forget the previous object's state
       entity.model = modelUri
         ? new ModelGraphics({
             uri: modelUri,
             minimumPixelSize: config.models.minimumPixelSize,
             maximumScale: config.models.maximumScale,
             distanceDisplayCondition: modelRange,
-            lightColor,
-            imageBasedLightingFactor: ambientLight,
+            lightColor: properties.lightColor,
+            imageBasedLightingFactor: properties.imageBasedLightingFactor,
           })
         : undefined;
       // With a model, the ring only shows from far away; without, always.

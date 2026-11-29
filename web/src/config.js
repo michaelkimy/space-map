@@ -48,6 +48,14 @@ export const config = {
     eclipseFloor: 0.06, // brightness left in Earth's shadow (earthshine)
   },
 
+  // Models for objects near the camera (besides the selected one).
+  nearbyModels: {
+    rangeM: 300_000, // within 300 km of the camera
+    maxModels: 12,
+    refreshMs: 500, // re-check which objects are nearby twice a second
+    minimumPixelSize: 24,
+  },
+
   // Camera when an object is selected ("Orbit view" tracking).
   camera: {
     track: {

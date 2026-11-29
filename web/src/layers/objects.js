@@ -222,12 +222,28 @@ export function createObjectsLayer(viewer, orbits, table) {
     return indexById.get(picked.id) ?? null;
   }
 
+  // Up to `limit` visible objects within maxDistanceM of `position`
+  // (Cartesian3, Earth-fixed), closest first, for which accept(i) is true.
+  // A plain scan of ~30k points: about a millisecond, fine twice a second.
+  function nearest(position, maxDistanceM, limit, accept) {
+    const maxSquared = maxDistanceM * maxDistanceM;
+    const found = [];
+    for (let i = 0; i < count; i++) {
+      if (!valid[i] || !visible[i] || !accept(i)) continue;
+      const d2 = Cartesian3.distanceSquared(pointList[i].position, position);
+      if (d2 < maxSquared) found.push([d2, i]);
+    }
+    found.sort((a, b) => a[0] - b[0]);
+    return found.slice(0, limit).map(([, i]) => i);
+  }
+
   // ---- Public API (filters, search, selection) ----
   return {
     count,
     indexOf: (noradId) => indexById.get(noradId),
     setFocus,
     pickIndex,
+    nearest,
     // Apply a whole filter result at once: mask[i] = 1 to show object i.
     // Only points whose visibility actually changes are touched.
     setVisibleMask(mask) {
