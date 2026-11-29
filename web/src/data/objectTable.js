@@ -13,6 +13,8 @@ export function buildObjectTable(orbits, catalog) {
     owner: field("owner"),
     orbit: field("orbit_class"),
     constellation: field("constellation"),
+    launchDate: field("launch_date"),
+    launchId: field("launch_id"),
   };
   const byId = new Map(catalog.records.map((record) => [record[0], record]));
 
@@ -26,6 +28,8 @@ export function buildObjectTable(orbits, catalog) {
     owners: new Array(count),
     orbitClasses: new Array(count),
     constellations: new Array(count), // null when not part of one
+    launchDates: new Array(count), // "1998-11-20" or null
+    launchIds: new Array(count), // "1998-067" or null
     constellationInfo: catalog.constellations ?? {}, // display name/category per constellation
   };
 
@@ -41,6 +45,8 @@ export function buildObjectTable(orbits, catalog) {
     table.owners[i] = row?.[f.owner] ?? null;
     table.orbitClasses[i] = row?.[f.orbit] ?? null;
     table.constellations[i] = row?.[f.constellation] ?? null;
+    table.launchDates[i] = row?.[f.launchDate] ?? null;
+    table.launchIds[i] = row?.[f.launchId] ?? null;
   });
   return table;
 }

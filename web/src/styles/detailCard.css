@@ -1,0 +1,61 @@
+/* Detail card contents: section titles, telemetry tiles, details list. */
+
+.section-title {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+.section-title:first-child {
+  margin-top: 0;
+}
+
+/* ---- Telemetry: 2 x 2 grid of tiles ---- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--color-border);
+}
+
+.stat__label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-faint);
+}
+
+.stat__value {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  /* Same-width digits, so values don't jiggle as they update each second. */
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Details: label / value rows ---- */
+.details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.details__label {
+  color: var(--color-text-muted);
+}
+
+.details__value {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

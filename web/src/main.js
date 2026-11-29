@@ -16,6 +16,7 @@ import "./styles/base.css";
 import "./styles/controls.css";
 import "./styles/panels.css";
 import "./styles/filters.css";
+import "./styles/detailCard.css";
 
 import { createViewer } from "./globe/viewer.js";
 import { setupLighting } from "./globe/lighting.js";
@@ -35,6 +36,7 @@ import { setupLeftPanel } from "./ui/leftPanel.js";
 import { setupDetailCard } from "./ui/detailCard.js";
 import { setupTimeBar } from "./ui/timeBar.js";
 import { setupSelection } from "./ui/selection.js";
+import { setUnits } from "./data/units.js";
 import { isTypingInField } from "./ui/controls.js";
 
 // ---- Globe ----
@@ -52,6 +54,7 @@ addNightLights(viewer).then((layer) => {
 // ---- UI panels ----
 setupTopBar({
   onViewModeChange: (mode) => viewMode.setMode(mode),
+  onUnitsChange: (units) => setUnits(units), // km | mi, display only
 });
 setupLeftPanel();
 setupTimeBar(viewer);
@@ -62,6 +65,7 @@ let hideOthers = false; // "Hide other objects" checkbox on the detail card
 let applyFilters = () => {};
 
 const detailCard = setupDetailCard({
+  viewer,
   onClose: () => selection?.clear(), // `?.` = only if selection exists yet
   onHideOthersChange: (checked) => {
     hideOthers = checked;
@@ -110,7 +114,7 @@ loadSpaceData()
         if (index === null) {
           detailCard.close();
         } else {
-          detailCard.show(table, index);
+          detailCard.show(table, orbits, index);
           // Step 3 replaces this with the camera following the object.
           const position = objects.where(table.ids[index]);
           if (position) flyToPosition(viewer, position);
