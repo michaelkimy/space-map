@@ -182,36 +182,54 @@ export function createObjectsLayer(viewer, orbits, table) {
     draw(timeMs);
   });
 
-  // ---- Selection: highlight one point, fade the rest ----
+  // ---- Coloring: selection focus and group highlights ----
+  // One rule decides every dot's color, in this order:
+  //   1. an object is selected: it keeps its color, everything else fades
+  //   2. a group is highlighted (Spacecraft catalog): members get the
+  //      group's colors, everything else fades
+  //   3. otherwise: the normal color for its type
   let focused = null;
+  let highlight = null; // Map: object index -> Color, or null
+
+  const typeColor = (i) => colors[objectTypes[i]] ?? colors.UNKNOWN;
+  const dimColor = (i) => dimColors[objectTypes[i]] ?? dimColors.UNKNOWN;
+
+  function colorOf(i) {
+    if (focused !== null) return i === focused ? (highlight?.get(i) ?? typeColor(i)) : dimColor(i);
+    if (highlight) return highlight.get(i) ?? dimColor(i);
+    return typeColor(i);
+  }
+
+  function recolor() {
+    for (let i = 0; i < count; i++) pointList[i].color = colorOf(i);
+  }
 
   // hideWithinM: hide this object's dot when the camera is closer than this
   // (its 3D model shows there instead).
   function setFocus(index, { hideWithinM = 0 } = {}) {
     if (focused !== null) {
-      // Restore the previously highlighted point.
+      // Restore the previously highlighted point's size.
       const old = pointList[focused];
       old.pixelSize = config.objects.pixelSize;
       old.outlineWidth = 0;
       old.distanceDisplayCondition = undefined;
     }
-    const dim = index !== null;
-    if (dim !== (focused !== null)) {
-      // Entering or leaving focus mode: recolor everything once.
-      for (let i = 0; i < count; i++) {
-        const palette = dim ? dimColors : colors;
-        pointList[i].color = palette[objectTypes[i]] ?? palette.UNKNOWN;
-      }
-    }
     focused = index;
     if (index !== null) {
       const point = pointList[index];
-      point.color = colors[objectTypes[index]] ?? colors.UNKNOWN;
       point.pixelSize = config.objects.selectedPixelSize;
       point.outlineColor = Color.WHITE;
       point.outlineWidth = 2;
       if (hideWithinM > 0) point.distanceDisplayCondition = new DistanceDisplayCondition(hideWithinM, Number.MAX_VALUE);
     }
+    recolor();
+  }
+
+  // Highlight a group: colorsByIndex is a Map (object index -> Color), or
+  // null to clear. Everything not in the map fades.
+  function setHighlight(colorsByIndex) {
+    highlight = colorsByIndex;
+    recolor();
   }
 
   // Which object is under a screen position? Picks in a small square
@@ -242,6 +260,7 @@ export function createObjectsLayer(viewer, orbits, table) {
     count,
     indexOf: (noradId) => indexById.get(noradId),
     setFocus,
+    setHighlight,
     pickIndex,
     nearest,
     // Apply a whole filter result at once: mask[i] = 1 to show object i.

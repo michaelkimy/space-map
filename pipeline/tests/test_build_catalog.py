@@ -192,3 +192,13 @@ def test_real_variants_csv_has_bus_column_and_versions():
     assert "bus_regex" in table.columns
     starlink = set(table.loc[table["constellation"] == "Starlink", "version"])
     assert {"v1.0", "v1.5", "v2 Mini"} <= starlink
+
+
+def test_catalog_groups_from_real_variants():
+    groups = bc.catalog_groups(bc.load_variants())
+    by_id = {g["id"]: g for g in groups}
+    assert by_id["Starlink"]["kind"] == "constellation"
+    assert [v["version"] for v in by_id["Starlink"]["versions"]][:3] == ["v1.0", "v1.5", "v2 Mini"]
+    assert by_id["iss"]["kind"] == "model" and by_id["iss"]["category"] == "crewed"
+    assert "OneWeb" not in by_id  # no modeled version yet
+    assert groups[0]["category"] == "crewed"  # sorted by category

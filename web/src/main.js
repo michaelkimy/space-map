@@ -17,6 +17,7 @@ import "./styles/controls.css";
 import "./styles/panels.css";
 import "./styles/filters.css";
 import "./styles/detailCard.css";
+import "./styles/catalog.css";
 
 import { createViewer } from "./globe/viewer.js";
 import { setupLighting } from "./globe/lighting.js";
@@ -30,6 +31,7 @@ import { watchForNewData } from "./data/freshness.js";
 import { computeMask, createFilterState } from "./data/filterObjects.js";
 import { setupFilters } from "./ui/filters.js";
 import { setupSearch } from "./ui/search.js";
+import { setupCatalog } from "./ui/catalog.js";
 import { createTrackingCamera } from "./camera/tracking.js";
 import { createSelectedObjectLayer } from "./layers/selectedObject.js";
 import { createNearbyModels } from "./layers/nearbyModels.js";
@@ -151,6 +153,21 @@ Promise.all([loadSpaceData(), loadModelManifest()])
         }
         applyFilters();
       },
+    });
+
+    // Spacecraft catalog tab: cards for modeled spacecraft, version chips.
+    const catalogTab = setupCatalog({
+      container: document.getElementById("catalog"),
+      table,
+      groups: catalog.catalog_groups ?? [],
+      objects,
+      onSelect: (i) => selection.select(i),
+    });
+    // Esc with nothing selected ends a catalog highlight.
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && selection.getSelected() === null && !isTypingInField(event)) {
+        catalogTab.clearHighlight();
+      }
     });
 
     // Models for other objects close to the camera.

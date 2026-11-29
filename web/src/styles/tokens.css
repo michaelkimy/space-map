@@ -38,6 +38,17 @@
   --color-sunlit: #ffd36b;
   --color-shadow: #1a2230;
 
+  /* Spacecraft catalog highlights (read by ui/catalog.js): one color for a
+     single group or version, and a palette for "All" versions. Chosen to
+     stay distinct from each other and from the object-type colors. */
+  --color-highlight: #f4f7ff;
+  --color-version-1: #b691ff;
+  --color-version-2: #45e0bd;
+  --color-version-3: #ffd166;
+  --color-version-4: #ff8fb8;
+  --color-version-5: #c6f26b;
+  --color-version-6: #ff9a52;
+
   /* Interaction overlays (hover, pressed, selected). */
   --color-hover: rgba(255, 255, 255, 0.06);
   --color-active: rgba(255, 255, 255, 0.1);

@@ -1,0 +1,159 @@
+/* Spacecraft catalog tab: search, category sections, cards, chips, legend. */
+
+.text-input {
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--color-border);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.text-input:focus {
+  border-color: var(--color-focus-ring);
+}
+
+.text-input::placeholder {
+  color: var(--color-text-faint);
+}
+
+.text-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.catalog__search {
+  margin-bottom: var(--space-4);
+}
+
+.catalog__section + .catalog__section {
+  margin-top: var(--space-5);
+}
+
+/* ---- Card ---- */
+.catalog-card {
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.catalog-card + .catalog-card {
+  margin-top: var(--space-1);
+}
+
+.catalog-card:hover {
+  background: var(--color-hover);
+}
+
+.catalog-card.is-active {
+  background: var(--color-active);
+  border-color: var(--color-border-strong);
+}
+
+.catalog-card__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2);
+  text-align: left;
+}
+
+.catalog-card__thumb {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+}
+
+.catalog-card__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.catalog-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.catalog-card__name {
+  font-weight: var(--font-weight-medium);
+}
+
+.catalog-card__meta {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-card__detail {
+  padding: 0 var(--space-2) var(--space-3);
+}
+
+/* ---- Version chips ---- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.chip {
+  height: 26px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.chip:hover {
+  color: var(--color-text);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* ---- Legend ---- */
+.legend {
+  margin-bottom: var(--space-2);
+}
+
+.legend__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 24px;
+  font-size: var(--font-size-sm);
+}
+
+.legend__label {
+  flex: 1;
+}
+
+.legend__count {
+  color: var(--color-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Version colors (same tokens the globe reads in ui/catalog.js). */
+.swatch[data-version-color="1"] { background: var(--color-version-1); }
+.swatch[data-version-color="2"] { background: var(--color-version-2); }
+.swatch[data-version-color="3"] { background: var(--color-version-3); }
+.swatch[data-version-color="4"] { background: var(--color-version-4); }
+.swatch[data-version-color="5"] { background: var(--color-version-5); }
+.swatch[data-version-color="6"] { background: var(--color-version-6); }
+.swatch[data-version-color="highlight"] { background: var(--color-highlight); }

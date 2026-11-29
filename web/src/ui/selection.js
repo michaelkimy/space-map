@@ -71,7 +71,12 @@ export function setupSelection({ viewer, table, objects, onChange, focusOptions 
 
   // ---- Keyboard and browser history ----
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && selected !== null && !isTypingInField(event)) clear();
+    if (event.key === "Escape" && selected !== null && !isTypingInField(event)) {
+      clear();
+      // One Esc does one thing: stop later Esc handlers (e.g. the catalog's
+      // "clear highlight") from also running for this key press.
+      event.stopImmediatePropagation();
+    }
   });
 
   // Back/Forward buttons: follow whatever the URL now says.

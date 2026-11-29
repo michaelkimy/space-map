@@ -215,8 +215,50 @@ def to_payload(df: pd.DataFrame, rules: pd.DataFrame) -> dict:
         "generated": common.utc_now().isoformat(timespec="seconds"),
         "fields": [name for name, _ in CATALOG_FIELDS],
         "constellations": groups,
+        "catalog_groups": catalog_groups(rules),
         "records": records,
     }
+
+
+CATEGORY_ORDER = ["crewed", "constellation", "navigation", "science", "rocket_body"]
+
+
+def catalog_groups(rules: pd.DataFrame) -> list[dict]:
+    """Cards for the site's Spacecraft catalog: modeled spacecraft only.
+
+    - a constellation with at least one modeled version, with all its
+      versions in variants.csv order (the version chips)
+    - every other modeled spacecraft (ISS, Hubble, Falcon 9 second stage)
+    Member counts are computed in the browser from the records.
+    """
+    modeled = rules[rules["glb_path"] != ""]
+    groups = []
+    for name in modeled.loc[modeled["constellation"] != "", "constellation"].drop_duplicates():
+        rows = rules[rules["constellation"] == name]
+        catch_all = rows[rows["version"] == ""]
+        versions = rows[rows["version"] != ""].drop_duplicates("version")
+        groups.append({
+            "kind": "constellation",
+            "id": name,
+            "name": catch_all["display_name"].iloc[0] if len(catch_all) else name,
+            "category": rows["category"].iloc[0],
+            # The browser orders versions by launch date and shows the newest
+            # modeled version's thumbnail on the card.
+            "versions": [
+                {"version": r.version, "name": r.display_name, "model_id": r.model_id, "thumb": r.thumb_path or None}
+                for r in versions.itertuples(index=False)
+            ],
+        })
+    for r in modeled[modeled["constellation"] == ""].drop_duplicates("model_id").itertuples(index=False):
+        groups.append({
+            "kind": "model",
+            "id": r.model_id,
+            "name": r.display_name,
+            "category": r.category,
+            "thumb": r.thumb_path or None,
+        })
+    rank = {c: i for i, c in enumerate(CATEGORY_ORDER)}
+    return sorted(groups, key=lambda g: rank.get(g["category"], len(rank)))
 
 
 def coverage_report(df: pd.DataFrame) -> None:
