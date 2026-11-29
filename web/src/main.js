@@ -10,8 +10,15 @@ import "cesium/Build/Cesium/Widgets/widgets.css";
 import "./styles/base.css";
 
 import { createViewer } from "./globe/viewer.js";
+import { setupLighting } from "./globe/lighting.js";
+import { addNightLights } from "./globe/imagery.js";
 
 const viewer = createViewer("globe");
+setupLighting(viewer);
+
+// Loads in the background (it's async); the globe shows right away and the
+// city lights fade in when they arrive. No `await` needed here.
+addNightLights(viewer);
 
 // Handy while developing: lets you poke at the viewer in the browser console
 // (e.g. type `viewer.clock.currentTime`). Only in dev, not in the built site.

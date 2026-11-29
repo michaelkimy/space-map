@@ -1,0 +1,23 @@
+// App-wide constants in one place, so tuning doesn't mean hunting through code.
+// (Colors and spacing live in CSS variables instead; see styles/.)
+
+export const config = {
+  // Cesium ion asset IDs. "Earth at Night" is NASA's Black Marble city-lights
+  // imagery; it must be added to your ion account from the Asset Depot.
+  ionAssets: {
+    earthAtNight: 3812,
+  },
+
+  // Night-lights look. brightness > 1 makes city lights pop against the dark side.
+  nightLights: {
+    brightness: 1.6,
+  },
+
+  // Where the camera starts: looking at the whole Earth from far away.
+  // Longitude/latitude in degrees, height in meters above the surface.
+  initialView: {
+    longitude: -40,
+    latitude: 20,
+    height: 22_000_000, // 22,000 km (underscores are just digit separators)
+  },
+};
