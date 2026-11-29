@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Front end
+node_modules/
+web/dist/
+web/.env
+
+# Generated data (built by the pipeline, never committed)
+web/public/data/
+pipeline/out/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/

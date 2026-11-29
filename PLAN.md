@@ -1,0 +1,332 @@
+# Space Map — Project Plan
+
+A full-screen 3D Earth showing everything in orbit right now, past rocket launches replayed from the pad, and upcoming launches — built to look and feel professional.
+
+**Owner:** Michael Kim
+**Purpose:** Personal project and Claude Code learning. Professional look and feel.
+**Platform:** Desktop browser first. Mobile is out of scope for v1.
+**Status:** Planning complete. Next: Phase 1.
+
+---
+
+## 1. Decisions made
+
+| Topic | Decision |
+|---|---|
+| Globe | Photoreal by default, with a toggle to a minimal "Data view" |
+| Objects shown | All tracked objects (payloads, rocket bodies, debris), filterable |
+| Launches | Launch sites on the globe, animated (modeled) launch replays, upcoming launches |
+| Realism | Real 3D spacecraft models, accurate positions and lighting, cinematic camera |
+| Layout | Full-screen globe with floating overlay panels |
+| Detail card | Basics, live telemetry, visible passes over the user's location |
+| Extras | None for v1 (no stats panel, events feed, or guided tours) |
+| Models | ~60–80 models covering nearly every clickable object (see §5) |
+| Spacecraft catalog | Clickable list of all modeled spacecraft. Constellations show the whole group, by version or all versions |
+| Tracking | Selected spacecraft is tracked by the camera (Orbit view by default, Chase view optional) |
+| Repo | Public GitHub repo |
+| Hosting | Undecided: any static host (see §8) |
+| User location | Type a city, or use browser location. Never stored |
+| Units | Metric by default, with a km/mi toggle |
+| Time bar range | Limited to about ±7 days from now (orbit accuracy degrades beyond that) |
+
+---
+
+## 2. Layout
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│ [Logo]   Live | Launches | Upcoming     [ Search… ]   [Photoreal|Data]│
+│ ┌──────────────┐                                     ┌──────────────┐ │
+│ │ Filters      │                                     │ Detail card  │ │
+│ │ Spacecraft   │            FULL-SCREEN GLOBE        │ (slides in   │ │
+│ │ (tabs)       │                                     │  on click)   │ │
+│ │ collapsible  │                                     │              │ │
+│ └──────────────┘                                     └──────────────┘ │
+│ [▶ ❚❚]  1× 10× 100× 1000×   ───────●───────   [Back to live]  UTC time│
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+- **Top bar:** logo, mode tabs (Live / Launches / Upcoming), search (by name, catalog number, or launch site), Photoreal/Data toggle, km/mi toggle.
+- **Left panel (collapsible), two tabs:**
+  - **Filters:** object type (payload / rocket body / debris), orbit (LEO / MEO / GEO / HEO), country/operator, constellation. Shows live counts, e.g. "Showing 9,812 of 31,400".
+  - **Spacecraft:** the catalog of modeled spacecraft (§4).
+- **Right detail card:** opens when something is selected (§4).
+- **Bottom time bar:** play/pause, speed (1×, 10×, 100×, 1000×), scrubber (±7 days), "Back to live", current UTC time. Also drives launch replays.
+- **Style:** dark, semi-transparent "glass" panels. One typeface, one color system, smooth transitions, real loading states. No default browser styling showing through.
+
+---
+
+## 3. Modes
+
+### Live
+- All tracked objects drawn as points, colored by type.
+- Filters and search narrow what's shown.
+- Click any object → focus mode (§4).
+
+### Launches (history)
+- Launch pads around the world, sized by launch count. Click one → list of launches from that pad.
+- Selecting a launch shows rocket, pad, date, outcome, mission, and the objects it put in orbit.
+- **Replay:** a modeled ascent path. Exact trajectories aren't public, so we approximate:
+  1. Start at the pad's coordinates.
+  2. Pick a launch direction (azimuth) from the target orbit's inclination.
+  3. Curve up to orbital altitude over a typical ascent time (~8–10 min to orbit).
+  4. Hand off to the real orbit of the resulting object, when one exists.
+- Replays play on the time bar and use the rocket's model where we have one.
+
+### Upcoming
+- List of scheduled launches with countdowns, rocket, pad, destination orbit, and live-stream links.
+- The pad is highlighted on the globe, with the planned launch direction drawn.
+
+---
+
+## 4. Selection, catalog, and tracking
+
+### Spacecraft catalog (left panel, "Spacecraft" tab)
+- Grid of cards, one per modeled spacecraft, grouped by category: crewed spacecraft & stations, constellations, navigation, weather & Earth observation, science, communications satellites in geostationary orbit, rocket bodies, historic.
+- Each card shows a rendered thumbnail, name, operator/country, and object count (e.g. "Starlink v2 Mini · 4,000+ in orbit").
+- Search box at the top of the tab.
+
+### Constellations (two levels)
+- **Constellation → version**, e.g. Starlink → v1.0 / v1.5 / v2 Mini; GPS → IIR / IIF / III.
+- A constellation card shows version chips: **All · v1.0 · v1.5 · v2 Mini**.
+  - Click a **version** → highlight only that version's satellites and orbits.
+  - Click **All** → highlight the whole constellation, each version in its own color, with a legend showing counts per version.
+- From a highlighted group, clicking any single member → focus mode on that satellite.
+- One-of-a-kind spacecraft (e.g. Hubble) skip the chips and go straight to focus mode.
+
+### Focus mode (selecting one object)
+1. Everything else fades to faint dots (toggle to hide entirely).
+2. Camera flies smoothly to the object.
+3. Orbit path drawn: solid ahead, fading behind.
+4. Detail card opens.
+5. URL updates (e.g. `?sat=25544`) so views can be bookmarked and shared.
+6. Esc or "Back to globe" exits.
+
+### Zoom behavior
+- **Far:** point.
+- **Medium:** 3D model appears, scaled up so it stays visible (Cesium `minimumPixelSize`).
+- **Close:** blends to true scale (the ISS is ~109 m across).
+- Models are lit by the sun and go dark in Earth's shadow.
+
+### Tracking camera
+- While an object is selected and its model is in view, the camera tracks it in orbit (Cesium `trackedEntity`). Earth moves underneath.
+- **Orbit view (default):** locked on the object; drag to circle it, scroll to zoom.
+- **Chase view:** camera behind the object facing its direction of travel.
+- Toggle between them on the detail card. Works with time-bar speed-up.
+
+### Detail card contents
+- **Satellites:** name, catalog number, operator/country, launch date, purpose, orbit type, constellation/version.
+  - **Live telemetry**, updating about once per second: latitude, longitude, altitude, speed.
+  - **Visible passes over the user's location:** next visible passes, with times, max elevation, and direction. A pass counts as visible when the satellite is sunlit and the observer's sky is dark. Location comes from a typed city or browser location; never stored.
+  - Camera toggle (Orbit / Chase).
+- **Launches:** rocket, pad, date, outcome, mission, replay button, resulting objects.
+
+---
+
+## 5. 3D models
+
+### Sources, in priority order
+1. **NASA 3D Resources:** free and without copyright, mirrored on GitHub; many ship as `.glb`. Covers ISS, Hubble, Chandra, Landsat, Terra/Aqua/Aura, Apollo/Shuttle-era hardware, generic CubeSat.
+2. **Community models (Sketchfab, CGTrader):** for commercial spacecraft (Starlink, Crew Dragon, Falcon 9). Check every license; the repo is public, so a model must allow redistribution. Credit everything in `CREDITS.md`.
+3. **Procedural models built with Blender Python scripts:** for everything else (Chinese and Russian spacecraft, most commercial satellites, rocket stages). Built from published dimensions and reference photos, then exported to `.glb`. The same script renders a catalog thumbnail.
+4. **AI image-to-3D tools** (Hunyuan3D, Tripo, Meshy): optional, mainly for compact shapes like capsules. Expect cleanup; they struggle with thin panels and trusses.
+
+### Model list (by design family)
+Ease: E = easy, M = medium, H = hard (little public imagery).
+
+| Category | Spacecraft | Source / ease |
+|---|---|---|
+| Crewed & stations | ISS | NASA |
+| | Tiangong (Tianhe, Wentian, Mengtian) | Procedural, M |
+| | Shenzhou, Tianzhou | Procedural, E–M |
+| | Crew/Cargo Dragon | Community or procedural, E |
+| | Soyuz MS, Progress MS | Procedural, E |
+| Constellations | Starlink v1.0, v1.5, v2 Mini | Community or procedural, E (highest priority) |
+| | OneWeb | Procedural, E |
+| | Amazon Kuiper (Amazon Leo) | Procedural, M |
+| | Iridium NEXT, Globalstar | Procedural, E |
+| | Planet Doves, Spire | NASA generic CubeSat, E |
+| | Guowang, Qianfan | Generic flat-panel satellite, H |
+| Navigation | GPS IIR / IIF / III | Procedural, E–M |
+| | Galileo, GLONASS-M/K, BeiDou-3 | Procedural, E–M |
+| Weather & Earth observation | Landsat 8/9, Terra, Aqua, Aura | NASA |
+| | GOES-R, NOAA-20/21 | Procedural, E |
+| | Sentinel series | Procedural, E |
+| | Himawari, Meteosat, Fengyun | Procedural, M |
+| | WorldView Legion, ICEYE | Procedural, M |
+| Science (Earth orbit) | Hubble, Chandra, Fermi, Swift, TESS | NASA |
+| Communications (GEO) designs | Boeing 702, Airbus Eurostar, Maxar 1300, Lockheed A2100, Thales Spacebus, DFH-4 | Procedural, E–M (one per design) |
+| Rocket bodies | Falcon 9 2nd stage, Centaur, Long March upper stages, Zenit/SL-16 stage, PSLV, Ariane | Procedural, E |
+| Historic | Vanguard 1, LAGEOS, Envisat | Procedural, E |
+| Generic fallbacks | CubeSat, comsat, Earth-imager, nav sat, upper stage, 2–3 debris fragments | Procedural, E |
+| No reliable imagery | Classified military satellites (NRO, Yaogan, Kosmos) | Generic model |
+
+Not in Earth orbit (excluded for v1): JWST, Gaia, Euclid.
+
+### Model standards
+- Format: `.glb`, Y-up, real-world scale in meters, origin at the center of mass.
+- Size target: under ~2 MB per model; textures 1024–2048 px.
+- Every model has a thumbnail (`thumbs/<model_id>.png`, transparent background, same camera angle for all).
+- Every model has an entry in `variants.csv` and, if not ours, `CREDITS.md`.
+
+---
+
+## 6. Data pipeline
+
+Python, run by GitHub Actions on a schedule. It writes static JSON that the site loads, so the browser never calls the data sources directly.
+
+| Step | Source | Refresh | Output |
+|---|---|---|---|
+| 1. Orbits | CelesTrak GP in JSON/OMM format | Every 2 hours | `orbits.json` |
+| 1b. Operator orbits | CelesTrak Supplemental GP (Starlink, OneWeb, Kuiper, Planet) | Every 2 hours | merged into `orbits.json` (preferred when present) |
+| 2. Satellite catalog | CelesTrak SATCAT (+ GCAT where useful) | Daily | type, owner, launch date, launch ID |
+| 3. Launches | Launch Library 2 | Full history once; upcoming hourly; past daily | `launches.json`, `upcoming.json` |
+| 4. Version lookup | `variants.csv` + steps 2–3 | Daily | `catalog.json` |
+
+### Rules for the data sources
+- **CelesTrak:** use the JSON/OMM format, never the TLE format. 5-digit catalog numbers ran out on 2026-07-11, and newer objects (6-digit numbers) aren't available as TLEs. Data updates every 2 hours; don't re-download anything less than 2 hours old.
+- **Launch Library 2:** 15 calls per hour per IP without an API key. Download the full history once and cache it; then fetch only upcoming launches and recent results.
+- **Open question for Phase 2:** confirm whether CelesTrak offers the full catalog including debris and rocket bodies, or only selected groups. If it doesn't, use Space-Track's GP data (free account) for the full catalog.
+
+### Step 4: version lookup
+Every object gets a constellation, version, and model. Rules apply in priority order:
+1. **Exact catalog number:** one-of-a-kind spacecraft (ISS, Hubble).
+2. **Launch:** e.g. Starlink Group 6 launches carry v2 Mini.
+3. **Name pattern + launch date:** e.g. GPS satellites launched after 2018 are GPS III.
+4. **Generic fallback by object type:** payload type, rocket body, or debris.
+
+`variants.csv` columns (draft):
+`model_id, constellation, version, match_type, match_value, launch_date_from, launch_date_to, glb_path, thumb_path, color, display_name, category`
+
+The script prints a **coverage report** after each run (e.g. "Starlink: 98% tagged, 87 unmatched"), and writes unmatched objects to `unmatched.csv` for review.
+
+### `catalog.json` record (draft)
+```json
+{
+  "norad_id": 25544,
+  "name": "ISS (ZARYA)",
+  "object_type": "PAYLOAD",
+  "owner": "ISS",
+  "launch_date": "1998-11-20",
+  "launch_id": "1998-067",
+  "orbit_class": "LEO",
+  "constellation": null,
+  "version": null,
+  "model_id": "iss"
+}
+```
+
+---
+
+## 7. Positions and freshness
+
+- **Orbit data:** refreshed every 2 hours. The site re-downloads if left open more than 2 hours.
+- **Tracked object:** position calculated every frame (~60/sec) for smooth camera tracking.
+- **Telemetry readout:** about once per second.
+- **All objects:** recalculated about once per second in a Web Worker, with motion smoothed in between.
+- **Accuracy:** best within hours of the data's timestamp; low-orbit accuracy degrades after 3–7 days. With 2-hour refreshes, most objects should be within about a kilometer. Operator data (Supplemental GP) improves constellations that adjust orbits often.
+- **Limit:** the time bar is capped at about ±7 days. Historical positions (e.g. "everything in 2010") need Space-Track history; deferred past v1.
+
+---
+
+## 8. Tech stack
+
+| Part | Choice |
+|---|---|
+| Globe & 3D | CesiumJS (imagery, lighting, camera, time, glTF models) |
+| Orbit math | satellite.js (SGP4), running in a Web Worker |
+| Front end | Plain JavaScript + Vite (no framework for v1) |
+| Pipeline | Python 3.12+ (`requests`, `pandas`) |
+| Models | Blender (free), driven by Python scripts, run headless |
+| Imagery | Cesium ion (free account) for photoreal imagery; NASA Black Marble for night lights; a dark base layer for Data view |
+| Hosting | Undecided (see "Hosting options" below) |
+| Scheduling | GitHub Actions cron: orbits every 2 h, upcoming launches hourly, catalog daily |
+
+Notes:
+- The Cesium ion token is visible in the browser by design. Restrict it to the site's URL in the Cesium ion dashboard. Check that the free tier's terms fit this project.
+- GitHub disables scheduled workflows in public repos after 60 days without repository activity. Re-enable the workflow if refreshes stop.
+- Don't commit generated data to git history every 2 hours. Each scheduled run fetches data, builds, and deploys straight to the host.
+
+### Hosting options (undecided)
+The site is fully static (HTML, JS, models, JSON), so any static host works. Whatever the host:
+- GitHub Actions runs the scheduled pipeline and deploys the build (or the host's own scheduled jobs could, if it has them).
+- The Cesium ion token's Allowed URLs must include the host's domain.
+- Rebuilding every 2 hours is ~360 deploys/month; check the free plan's build and bandwidth limits.
+
+| Option | Notes |
+|---|---|
+| GitHub Pages | Free, no extra accounts; site at `<user>.github.io/<repo>/` (Vite `base` must match) |
+| Vercel / Netlify / Cloudflare Pages | Good free plans with monthly build/bandwidth limits; deploy from Actions via their CLI |
+| A host already used for another project | One dashboard for everything; keep it a separate project |
+
+---
+
+## 9. Build phases
+
+Each phase ends with something working and deployed.
+
+### Phase 1: Globe shell
+- Vite + Cesium project; choose a host and deploy via GitHub Actions.
+- Photoreal globe: imagery, day/night lighting, night lights, atmosphere, stars.
+- Data view toggle (dark base layer).
+- Empty overlay panels (top bar, left panel, detail card, time bar) in the final visual style.
+- Time bar wired to Cesium's clock.
+- **Done when:** the live site shows a photoreal globe with a working toggle and time bar, and panels open/close.
+
+### Phase 2: Live orbits + pipeline
+- Pipeline steps 1, 1b, 2 → `orbits.json`, `catalog.json` (version lookup can start as generic fallbacks only).
+- All objects drawn as points, colored by type, propagated in a Web Worker.
+- Filters and search working, with live counts.
+- Scheduled refresh running.
+- **Done when:** ~30k objects move smoothly at 60 fps, filters work, and data refreshes on its own.
+
+### Phase 3: Selection, detail card, tracking
+- Click to select → focus mode, fly-to, orbit path, URL update.
+- Detail card: basics, live telemetry, units toggle.
+- Visible passes over a typed city or browser location.
+- Tracking camera (Orbit view).
+- **Done when:** you can click the ISS, follow it, and see its next visible pass over San Francisco.
+
+### Phase 4: Model pipeline (can start alongside Phase 2)
+- Blender script setup: shared helpers (boxes, cylinders, panels, dishes, materials), export to `.glb`, thumbnail render.
+- First 5 models: ISS (NASA), Hubble (NASA), Starlink v2 Mini, GPS III, Falcon 9 second stage.
+- Then work through §5 toward ~60–80.
+- **Done when:** first 5 models load in Cesium at correct scale with thumbnails.
+
+### Phase 5: Realism + catalog
+- Models appear on zoom; scale blending; shadow darkening.
+- Chase view.
+- Spacecraft catalog tab, constellation version chips, "All" with color legend.
+- Full version lookup (step 4) with coverage report.
+- **Done when:** clicking Starlink → All shows every version color-coded, and any member can be tracked as a 3D model.
+
+### Phase 6: Launches
+- Pipeline step 3 (full history cached).
+- Pad markers sized by launch count; pad → launch list → launch details.
+- Modeled launch replays on the time bar, handing off to real orbits.
+- **Done when:** you can replay a Falcon 9 launch from Vandenberg into its real orbit.
+
+### Phase 7: Upcoming
+- Upcoming launch list, countdowns, live-stream links, pad highlight and planned launch direction.
+- **Done when:** the next scheduled launches show with accurate countdowns.
+
+### Phase 8: Polish
+- Loading screen, transitions, keyboard shortcuts (Esc, space to play/pause, `/` to search).
+- Performance pass, error states (data failed to load, location denied).
+- `CREDITS.md` complete; About panel with data sources.
+- **Done when:** a first-time visitor can use every feature without explanation, and nothing looks unfinished.
+
+---
+
+## 10. Later (not v1)
+- Stats/analytics panel (launches per year, objects by country, orbit crowding)
+- Events feed (re-entries, close approaches, new launches)
+- Guided tours
+- Historical satellite positions (Space-Track history)
+- Mobile layout
+- Far-out view for JWST, Gaia, Euclid
+
+## 11. Still to decide (can wait)
+- Hosting (needed by the end of Phase 1; see §8)
+- Site name
+- Color theme / accent color
