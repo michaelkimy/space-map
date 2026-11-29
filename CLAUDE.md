@@ -12,7 +12,7 @@ A full-screen 3D Earth (CesiumJS) showing every tracked object in orbit, past la
 - Work in small steps. After each step, tell me how to run and check it.
 
 ## Current phase
-Phase 1: Globe shell (see `PLAN.md` §9 for the step checklist). Steps 1–2 (app scaffold, photoreal globe) done; next is step 3 (design system + empty panels). Update this line as steps and phases complete.
+Phase 1: Globe shell (see `PLAN.md` §9 for the step checklist). Steps 1–3 (app scaffold, photoreal globe, design system + panels) done; next is step 4 (Photoreal/Data toggle). Update this line as steps and phases complete.
 
 ## Stack
 - **Front end:** plain JavaScript (ES modules) + Vite. No framework for v1.

@@ -13,6 +13,12 @@ export const config = {
     brightness: 1.6,
   },
 
+  // Photoreal <-> Data view fade length, in milliseconds.
+  // (The Data view globe color is a CSS token: --color-globe-data.)
+  viewMode: {
+    fadeMs: 600,
+  },
+
   // Where the camera starts: looking at the whole Earth from far away.
   // Longitude/latitude in degrees, height in meters above the surface.
   initialView: {

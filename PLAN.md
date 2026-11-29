@@ -5,7 +5,7 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 **Owner:** Michael Kim
 **Purpose:** Personal project and Claude Code learning. Professional look and feel.
 **Platform:** Desktop browser first. Mobile is out of scope for v1.
-**Status:** Phase 1 in progress (steps 1–2 of 6 done).
+**Status:** Phase 1 in progress (steps 1–3 of 6 done).
 
 ---
 
@@ -276,7 +276,7 @@ Each phase ends with something working and deployed.
 Steps (each ends with a small commit and a "how to check it" note):
 - [x] **1. App scaffold:** Vite app in `web/`, Cesium static files copied to `/cesiumStatic/`, token read from `web/.env`.
 - [x] **2. Photoreal globe:** remove default Cesium widgets; ion World Imagery; NASA "Earth at Night" lights on the dark side; sun lighting; atmosphere, stars, sun, moon; clock starts at now.
-- [ ] **3. Design system + empty panels:** CSS variables, glass panels, top bar, collapsible left panel (Filters/Spacecraft tabs), sliding detail card, time bar layout.
+- [x] **3. Design system + empty panels:** CSS variables, glass panels, top bar, collapsible left panel (Filters/Spacecraft tabs), sliding detail card, time bar layout.
 - [ ] **4. Photoreal/Data toggle:** in the top bar; Data view = plain dark globe, no imagery or atmosphere (borders/coastlines later).
 - [ ] **5. Time bar wired to the clock:** play/pause, 1×–1000×, ±7-day scrubber (clamped), "Back to live", UTC readout.
 - [ ] **6. Production build check:** `npm run build` + `npm run preview`, docs updated, commits pushed. Deploy waits for the hosting decision.

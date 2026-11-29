@@ -19,6 +19,7 @@ import "./styles/panels.css";
 import { createViewer } from "./globe/viewer.js";
 import { setupLighting } from "./globe/lighting.js";
 import { addNightLights } from "./globe/imagery.js";
+import { createViewMode } from "./globe/viewMode.js";
 import { setupTopBar } from "./ui/topBar.js";
 import { setupLeftPanel } from "./ui/leftPanel.js";
 import { setupDetailCard } from "./ui/detailCard.js";
@@ -28,13 +29,19 @@ import { isTypingInField } from "./ui/controls.js";
 // ---- Globe ----
 const viewer = createViewer("globe");
 setupLighting(viewer);
+const viewMode = createViewMode(viewer);
 
-// Loads in the background (it's async); the globe shows right away and the
-// city lights fade in when they arrive. No `await` needed here.
-addNightLights(viewer);
+// Night lights load in the background (addNightLights is async). Instead of
+// `await` (which would hold up everything below), `.then(fn)` says "when it
+// finishes, run fn". Meanwhile the rest of this file keeps going.
+addNightLights(viewer).then((layer) => {
+  if (layer) viewMode.setNightLayer(layer);
+});
 
 // ---- UI panels ----
-setupTopBar();
+setupTopBar({
+  onViewModeChange: (mode) => viewMode.setMode(mode),
+});
 setupLeftPanel();
 const detailCard = setupDetailCard();
 setupTimeBar();

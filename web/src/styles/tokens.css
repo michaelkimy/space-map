@@ -19,6 +19,9 @@
   --color-accent-soft: rgba(77, 163, 255, 0.16);
   --color-accent-text: #0a0e16;
 
+  /* Globe surface in Data view (read by globe/viewMode.js). */
+  --color-globe-data: #0c1420;
+
   /* Interaction overlays (hover, pressed, selected). */
   --color-hover: rgba(255, 255, 255, 0.06);
   --color-active: rgba(255, 255, 255, 0.1);
