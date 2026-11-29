@@ -39,6 +39,8 @@ import { setupDetailCard } from "./ui/detailCard.js";
 import { setupTimeBar } from "./ui/timeBar.js";
 import { setupSelection } from "./ui/selection.js";
 import { setUnits } from "./data/units.js";
+import { setupLocationPicker } from "./ui/locationPicker.js";
+import { createObserverMarker } from "./layers/observer.js";
 import { isTypingInField } from "./ui/controls.js";
 
 // ---- Globe ----
@@ -47,6 +49,7 @@ setupLighting(viewer);
 const viewMode = createViewMode(viewer);
 const selectedLayer = createSelectedObjectLayer(viewer);
 const trackingCamera = createTrackingCamera(viewer);
+createObserverMarker(viewer);
 
 // Night lights load in the background (addNightLights is async). Instead of
 // `await` (which would hold up everything below), `.then(fn)` says "when it
@@ -62,6 +65,7 @@ setupTopBar({
 });
 setupLeftPanel();
 setupTimeBar(viewer);
+setupLocationPicker();
 
 // Set once the data has loaded (see below).
 let selection = null;

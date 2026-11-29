@@ -1,4 +1,4 @@
-"""Run the whole pipeline in order: orbits -> SATCAT -> catalog.
+"""Run the whole pipeline in order: orbits -> SATCAT -> catalog -> cities.
 
 Each step also runs on its own. A step that fails keeps its last good output
 and logs a warning; later steps still run with whatever data exists.
@@ -13,6 +13,7 @@ import sys
 import build_catalog
 import common
 import fetch_catalog
+import fetch_cities
 import fetch_orbits
 
 log = common.get_logger("build_all")
@@ -21,6 +22,7 @@ STEPS = [
     ("orbits", fetch_orbits.main),
     ("satcat", fetch_catalog.main),
     ("catalog", build_catalog.main),
+    ("cities", fetch_cities.main),  # cached 30 days
 ]
 
 

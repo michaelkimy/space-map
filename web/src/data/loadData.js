@@ -1,7 +1,7 @@
 // Loads the static JSON files built by the Python pipeline (web/public/data/).
 // The browser never calls CelesTrak or Space-Track; it only reads these.
 
-async function loadJson(name) {
+export async function loadJson(name) {
   const url = `${import.meta.env.BASE_URL}data/${name}`;
   const response = await fetch(url);
 

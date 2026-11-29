@@ -105,8 +105,35 @@
             <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
         </div>
-        <!-- Filled by src/ui/detailCard.js (details + live telemetry in step 2). -->
-        <div class="panel-body" id="detail-card-body"></div>
+        <div class="panel-body" id="detail-card-body">
+          <!-- Filled by src/ui/detailCard.js for the selected object. -->
+          <div id="detail-card-content"></div>
+
+          <!-- Visible passes: location picker (src/ui/locationPicker.js) + pass list (step 5). -->
+          <section class="passes">
+            <h3 class="section-title">Visible passes</h3>
+            <div class="location-current" id="location-current" hidden>
+              <span class="location-current__label" id="location-label"></span>
+              <button class="link-button" id="location-change">Change</button>
+            </div>
+            <div class="location-form" id="location-form">
+              <div class="location-form__search">
+                <input
+                  class="location-form__input"
+                  id="location-input"
+                  type="text"
+                  placeholder="Type your city…"
+                  autocomplete="off"
+                  aria-label="Your city"
+                />
+                <div class="search-results glass" id="location-results" role="listbox" aria-label="Cities" hidden></div>
+              </div>
+              <button class="text-button" id="location-gps">Use my location</button>
+            </div>
+            <p class="location-note" id="location-note">Your location stays in this browser tab: never saved or sent.</p>
+            <div id="passes-list"></div>
+          </section>
+        </div>
         <div class="detail-card__footer">
           <label class="check-row">
             <input class="check-row__input" type="checkbox" id="hide-others" />

@@ -8,6 +8,7 @@ Every source must be listed here before it is committed (see `CLAUDE.md`).
 | Source | Used for | Terms |
 |---|---|---|
 | [Space-Track.org](https://www.space-track.org) (U.S. Space Force, 18th/19th Space Defense Squadrons) | Orbital elements (GP / OMM) for the full catalog | Redistribution of basic SSA data has "express blanket approval… conditioned on appropriate citation." Credited on screen. To confirm with SPOC.SPACE.DataSharing@spaceforce.mil before the site goes public. |
+| [GeoNames](https://www.geonames.org) | City names and coordinates for the location picker (cities with 15,000+ people) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): free to share and adapt with credit. |
 | [CelesTrak](https://celestrak.org) (Dr. T.S. Kelso) | Supplemental GP (operator orbits: Starlink, OneWeb, Kuiper, Planet), SATCAT, fallback GP | Free to use; follow the [usage policy](https://celestrak.org/usage-policy.php). Credited on screen. |
 
 ## Imagery

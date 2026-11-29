@@ -35,7 +35,7 @@ export function setupDetailCard({ viewer, onClose, onHideOthersChange }) {
   const card = document.getElementById("detail-card");
   const title = document.getElementById("detail-card-title");
   const subtitle = document.getElementById("detail-card-subtitle");
-  const body = document.getElementById("detail-card-body");
+  const content = document.getElementById("detail-card-content");
   const hideOthers = document.getElementById("hide-others");
 
   let current = null; // { satrec, summary, telemetry: {lat, lon, alt, speed}, detailRows }
@@ -125,7 +125,7 @@ export function setupDetailCard({ viewer, onClose, onHideOthersChange }) {
       const detailsList = el("dl", "details");
       renderDetails(detailsList, detailRows);
 
-      body.replaceChildren(
+      content.replaceChildren(
         el("h3", "section-title", "Live position"),
         grid,
         el("h3", "section-title", "Details"),
