@@ -1,25 +1,48 @@
-model_id,constellation,version,match_type,match_value,object_type,launch_date_from,launch_date_to,glb_path,thumb_path,color,display_name,category
-iss,,,norad_id,25544,,,,models/iss.glb,thumbs/iss.png,,International Space Station,crewed
-hubble,,,norad_id,20580,,,,models/hubble.glb,thumbs/hubble.png,,Hubble Space Telescope,science
-starlink_v2_mini,Starlink,v2 Mini,name_regex,^STARLINK,PAYLOAD,2023-02-27,,models/starlink_v2_mini.glb,thumbs/starlink_v2_mini.png,,Starlink v2 Mini,constellation
-gps_iii,GPS,III,name_regex,^(GPS |NAVSTAR),PAYLOAD,2018-12-01,,models/gps_iii.glb,thumbs/gps_iii.png,,GPS III,navigation
-falcon9_s2,,,name_regex,^FALCON 9 R/B,ROCKET BODY,,,models/falcon9_s2.glb,thumbs/falcon9_s2.png,,Falcon 9 second stage,rocket_body
-generic_payload,Starlink,,name_regex,^STARLINK,PAYLOAD,,,,,,Starlink,constellation
-generic_payload,OneWeb,,name_regex,^ONEWEB,PAYLOAD,,,,,,OneWeb,constellation
-generic_payload,Kuiper,,name_regex,^(KUIPER|AMAZON LEO),PAYLOAD,,,,,,Amazon Kuiper,constellation
-generic_payload,Iridium,,name_regex,^IRIDIUM,PAYLOAD,,,,,,Iridium,constellation
-generic_payload,Globalstar,,name_regex,^GLOBALSTAR,PAYLOAD,,,,,,Globalstar,constellation
-generic_payload,Planet,,name_regex,^(FLOCK|SKYSAT|PELICAN|TANAGER),PAYLOAD,,,,,,Planet,constellation
-generic_payload,Spire,,name_regex,^LEMUR,PAYLOAD,,,,,,Spire,constellation
-generic_payload,Qianfan,,name_regex,^QIANFAN,PAYLOAD,,,,,,Qianfan,constellation
-generic_payload,Guowang,,name_regex,^(GUOWANG|HULIANWANG),PAYLOAD,,,,,,Guowang,constellation
-generic_payload,O3b,,name_regex,^O3B,PAYLOAD,,,,,,O3b mPOWER,constellation
-generic_payload,Orbcomm,,name_regex,^ORBCOMM,PAYLOAD,,,,,,Orbcomm,constellation
-generic_payload,GPS,,name_regex,^(GPS |NAVSTAR),PAYLOAD,,,,,,GPS,navigation
-generic_payload,Galileo,,name_regex,^(GSAT0|GALILEO),PAYLOAD,,,,,,Galileo,navigation
-generic_payload,GLONASS,,name_regex,GLONASS,PAYLOAD,,,,,,GLONASS,navigation
-generic_payload,BeiDou,,name_regex,^BEIDOU,PAYLOAD,,,,,,BeiDou,navigation
-generic_payload,,,object_type,PAYLOAD,,,,,,,Satellite,generic
-generic_rocket_body,,,object_type,ROCKET BODY,,,,,,,Rocket body,generic
-generic_debris,,,object_type,DEBRIS,,,,,,,Debris,generic
-generic_unknown,,,object_type,UNKNOWN,,,,,,,Unknown object,generic
+model_id,constellation,version,match_type,match_value,object_type,bus_regex,launch_date_from,launch_date_to,glb_path,thumb_path,color,display_name,category
+iss,,,norad_id,25544,,,,,models/iss.glb,thumbs/iss.png,,International Space Station,crewed
+hubble,,,norad_id,20580,,,,,models/hubble.glb,thumbs/hubble.png,,Hubble Space Telescope,science
+starlink_v1,Starlink,v1.0,name_regex,^Starlink V1\.0,PAYLOAD,,,,models/starlink_v1.glb,thumbs/starlink_v1.png,,Starlink v1.0,constellation
+starlink_v1,Starlink,v1.5,name_regex,^STARLINK,PAYLOAD,^Starlink$,,,models/starlink_v1.glb,thumbs/starlink_v1.png,,Starlink v1.5,constellation
+starlink_v2_mini,Starlink,v2 Mini,name_regex,^STARLINK,PAYLOAD,^Starlink V2MO?$,,,models/starlink_v2_mini.glb,thumbs/starlink_v2_mini.png,,Starlink v2 Mini,constellation
+starlink_v2_mini,Starlink,v2 Mini DTC,name_regex,^STARLINK,PAYLOAD,^Starlink V2MD$,,,models/starlink_v2_mini.glb,thumbs/starlink_v2_mini.png,,Starlink v2 Mini Direct to Cell,constellation
+generic_payload,Starlink,V3,name_regex,^STARLINK,PAYLOAD,^Starlink V3$,,,,,,Starlink V3,constellation
+generic_payload,Starlink,,name_regex,^STARLINK,PAYLOAD,,,,,,,Starlink,constellation
+generic_payload,OneWeb,,name_regex,^ONEWEB,PAYLOAD,,,,,,,OneWeb,constellation
+generic_payload,Kuiper,,name_regex,^(KUIPER|AMAZON LEO),PAYLOAD,,,,,,,Amazon Kuiper,constellation
+generic_payload,Iridium,NEXT,name_regex,^IRIDIUM,PAYLOAD,^EliteBus$,,,,,,Iridium NEXT,constellation
+generic_payload,Iridium,Block 1,name_regex,^IRIDIUM,PAYLOAD,^LM700$,,,,,,Iridium (original),constellation
+generic_payload,Iridium,,name_regex,^IRIDIUM,PAYLOAD,,,,,,,Iridium,constellation
+generic_payload,Globalstar,,name_regex,^GLOBALSTAR,PAYLOAD,,,,,,,Globalstar,constellation
+generic_payload,Planet,,name_regex,^(FLOCK|SKYSAT|PELICAN|TANAGER),PAYLOAD,,,,,,,Planet,constellation
+generic_payload,Spire,,name_regex,^LEMUR,PAYLOAD,,,,,,,Spire,constellation
+generic_payload,Qianfan,,name_regex,^QIANFAN,PAYLOAD,,,,,,,Qianfan,constellation
+generic_payload,Guowang,,name_regex,^(GUOWANG|HULIANWANG),PAYLOAD,,,,,,,Guowang,constellation
+generic_payload,O3b,,name_regex,^O3B,PAYLOAD,,,,,,,O3b mPOWER,constellation
+generic_payload,Orbcomm,,name_regex,^ORBCOMM,PAYLOAD,,,,,,,Orbcomm,constellation
+gps_iii,GPS,III,name_regex,^(GPS |NAVSTAR),PAYLOAD,^A2100$,,,models/gps_iii.glb,thumbs/gps_iii.png,,GPS III,navigation
+generic_payload,GPS,IIF,name_regex,^(GPS |NAVSTAR),PAYLOAD,^GPS IIF$,,,,,,GPS IIF,navigation
+generic_payload,GPS,IIR-M,name_regex,^(GPS |NAVSTAR),PAYLOAD,^Series 4000$,2005-01-01,,,,,GPS IIR-M,navigation
+generic_payload,GPS,IIR,name_regex,^(GPS |NAVSTAR),PAYLOAD,^(Series 4000|GPS IIR)$,,2004-12-31,,,,GPS IIR,navigation
+generic_payload,GPS,IIA,name_regex,^GPS IIA,PAYLOAD,,,,,,,GPS IIA,navigation
+generic_payload,GPS,IIA,name_regex,^(GPS |NAVSTAR),PAYLOAD,^GPS IIA$,,,,,,GPS IIA,navigation
+generic_payload,GPS,II,name_regex,^(GPS |NAVSTAR),PAYLOAD,^GPS II$,,,,,,GPS II,navigation
+generic_payload,GPS,I,name_regex,^(GPS |NAVSTAR),PAYLOAD,,,1985-12-31,,,,GPS Block I,navigation
+generic_payload,GPS,,name_regex,^(GPS |NAVSTAR),PAYLOAD,,,,,,,GPS,navigation
+generic_payload,Galileo,Test (GIOVE),name_regex,^Galileo IOV Experiment,PAYLOAD,,,,,,,Galileo test satellites,navigation
+generic_payload,Galileo,IOV,name_regex,^Galileo IOV,PAYLOAD,,,,,,,Galileo IOV,navigation
+generic_payload,Galileo,FOC,name_regex,^Galileo FOC,PAYLOAD,,,,,,,Galileo FOC,navigation
+generic_payload,Galileo,,name_regex,^(GSAT0|GALILEO),PAYLOAD,,,,,,,Galileo,navigation
+generic_payload,GLONASS,K2,name_regex,GLONASS|^Uragan,PAYLOAD,^KAUR-4N$,,,,,,GLONASS-K2,navigation
+generic_payload,GLONASS,K1,name_regex,GLONASS|^Uragan,PAYLOAD,^Ekspress-1000$,,,,,,GLONASS-K1,navigation
+generic_payload,GLONASS,M,name_regex,GLONASS|^Uragan,PAYLOAD,^Uragan$,2003-12-01,,,,,GLONASS-M,navigation
+generic_payload,GLONASS,Original,name_regex,GLONASS|^Uragan,PAYLOAD,^Uragan$,,2003-11-30,,,,GLONASS (first generation),navigation
+generic_payload,GLONASS,,name_regex,GLONASS|^Uragan,PAYLOAD,,,,,,,GLONASS,navigation
+generic_payload,BeiDou,BeiDou-3,name_regex,^Beidou-3,PAYLOAD,,,,,,,BeiDou-3,navigation
+generic_payload,BeiDou,BeiDou-2,name_regex,^Beidou-2,PAYLOAD,,,,,,,BeiDou-2,navigation
+generic_payload,BeiDou,BeiDou-1,name_regex,^Beidou-1,PAYLOAD,,,,,,,BeiDou-1,navigation
+generic_payload,BeiDou,,name_regex,^BEIDOU,PAYLOAD,,,,,,,BeiDou,navigation
+falcon9_s2,,,name_regex,^FALCON 9 R/B,ROCKET BODY,,,,models/falcon9_s2.glb,thumbs/falcon9_s2.png,,Falcon 9 second stage,rocket_body
+generic_payload,,,object_type,PAYLOAD,,,,,,,,Satellite,generic
+generic_rocket_body,,,object_type,ROCKET BODY,,,,,,,,Rocket body,generic
+generic_debris,,,object_type,DEBRIS,,,,,,,,Debris,generic
+generic_unknown,,,object_type,UNKNOWN,,,,,,,,Unknown object,generic

@@ -145,7 +145,50 @@ def test_constellation_display_name_comes_from_versionless_row():
         *GENERIC,
     )
     df = bc.assign_variants(pd.DataFrame([obj(1, "STARLINK-1")]), table)
-    for col, value in {"NAME": "STARLINK-1", "OWNER": "", "ORBIT_CLASS": "LEO"}.items():
+    for col, value in {"NAME": "STARLINK-1", "OWNER": "", "ORBIT_CLASS": "LEO", "BUS": ""}.items():
         df[col] = value
     payload = bc.to_payload(df, table)
     assert payload["constellations"]["Starlink"]["display_name"] == "Starlink"
+
+
+# ---- GCAT bus and names (Phase 5) ----
+
+HEADER_BUS = (
+    "model_id,constellation,version,match_type,match_value,object_type,bus_regex,"
+    "launch_date_from,launch_date_to,glb_path,thumb_path,color,display_name,category\n"
+)
+
+
+def bus_rules(*rows):
+    return bc.load_variants(io.StringIO(HEADER_BUS + "\n".join(rows) + "\n"))
+
+
+def test_bus_regex_narrows_a_rule():
+    table = bus_rules(
+        "gps_iii,GPS,III,name_regex,^NAVSTAR,PAYLOAD,^A2100$,,,,,,GPS III,navigation",
+        "generic_payload,GPS,,name_regex,^NAVSTAR,PAYLOAD,,,,,,,GPS,navigation",
+        "generic_payload,,,object_type,PAYLOAD,,,,,,,,Satellite,generic",
+    )
+    objects = [obj(1, "NAVSTAR 77"), obj(2, "NAVSTAR 66")]
+    objects[0]["BUS"], objects[1]["BUS"] = "A2100", "GPS IIF"
+    out = assign(objects, table)
+    assert out.loc[1, "version"] == "III"
+    assert out.loc[2, "version"] == ""  # falls through to the plain GPS row
+    assert out.loc[2, "constellation"] == "GPS"
+
+
+def test_name_regex_matches_gcat_payload_name():
+    table = bus_rules(
+        "starlink_v1,Starlink,v1.0,name_regex,^Starlink V1\\.0,PAYLOAD,,,,,,,Starlink v1.0,constellation",
+        "generic_payload,,,object_type,PAYLOAD,,,,,,,,Satellite,generic",
+    )
+    o = obj(1, "STARLINK-1007")
+    o["GCAT_PLNAME"] = "Starlink V1.0-L1-02"
+    assert assign([o], table).loc[1, "version"] == "v1.0"
+
+
+def test_real_variants_csv_has_bus_column_and_versions():
+    table = bc.load_variants()
+    assert "bus_regex" in table.columns
+    starlink = set(table.loc[table["constellation"] == "Starlink", "version"])
+    assert {"v1.0", "v1.5", "v2 Mini"} <= starlink

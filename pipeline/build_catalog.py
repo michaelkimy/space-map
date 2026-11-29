@@ -2,16 +2,21 @@
 
 Each object gets:
 - basics from SATCAT: type, owner, launch date, launch ID
+- spacecraft bus and official names from GCAT (pipeline/out/gcat.csv)
 - an orbit class (LEO / MEO / GEO / HEO) computed from its orbital elements
 - a constellation, version, and model from variants.csv (the version lookup)
 
 Version lookup rules (PLAN.md section 6), in priority order:
   1. norad_id    exact catalog number (one-of-a-kind spacecraft, e.g. ISS)
   2. launch      COSPAR launch IDs, "|"-separated (e.g. 2023-028|2023-035)
-  3. name_regex  name pattern (+ optional launch date range)
+  3. name_regex  name pattern, checked against every name we have: the
+                 orbit data's, SATCAT's, and GCAT's name and payload name
+                 (e.g. "Starlink V1.0-L1-02", "Galileo FOC FM23")
   4. object_type generic fallback by type
-Within a match type, the first matching row in variants.csv wins. Rows can
-also be limited to one object_type and/or a launch date range.
+Within a match type, the first matching row in variants.csv wins. Any row
+can also be narrowed by object_type, a launch date range, and bus_regex
+(GCAT bus, e.g. "^A2100$" so GPS III isn't confused with comsats on the
+same bus).
 
 Also prints a coverage report per constellation and writes
 pipeline/out/unmatched.csv (objects that only got a generic fallback).
@@ -34,6 +39,8 @@ log = common.get_logger("build")
 
 ORBITS = common.WEB_DATA_DIR / "orbits.json"
 SATCAT = common.OUT_DIR / "satcat.csv"
+GCAT = common.OUT_DIR / "gcat.csv"
+NAME_COLUMNS = ["OBJECT_NAME", "SATCAT_NAME", "GCAT_NAME", "GCAT_PLNAME"]
 VARIANTS = common.PIPELINE_DIR / "variants.csv"
 OUTPUT = common.WEB_DATA_DIR / "catalog.json"
 UNMATCHED = common.OUT_DIR / "unmatched.csv"
@@ -96,10 +103,12 @@ def load_variants(path=VARIANTS) -> pd.DataFrame:
 def assign_variants(objects: pd.DataFrame, rules: pd.DataFrame) -> pd.DataFrame:
     """Add constellation, version, model_id, matched_by columns.
 
-    `objects` needs: NORAD_CAT_ID, OBJECT_NAME (GP name), SATCAT_NAME,
-    OBJECT_TYPE, LAUNCH_ID, LAUNCH_DATE.
+    `objects` needs: NORAD_CAT_ID, OBJECT_TYPE, LAUNCH_ID, LAUNCH_DATE and
+    any of the NAME_COLUMNS; BUS (GCAT) is optional.
     """
     out = objects.copy()
+    names = [c for c in NAME_COLUMNS if c in out.columns]
+    bus = out["BUS"] if "BUS" in out.columns else pd.Series("", index=out.index)
     for col in ("constellation", "version", "model_id", "matched_by"):
         out[col] = ""
     unassigned = pd.Series(True, index=out.index)
@@ -112,11 +121,13 @@ def assign_variants(objects: pd.DataFrame, rules: pd.DataFrame) -> pd.DataFrame:
             hit = out["LAUNCH_ID"].isin(value.split("|"))
         elif rule.match_type == "name_regex":
             pattern = re.compile(value, re.IGNORECASE)
-            # Match each name separately, so "^STARLINK" works on either.
+            # Match each name separately, so "^STARLINK" works on any of them.
             def matches(name: str) -> bool:
                 return pattern.search(name) is not None
 
-            hit = out["OBJECT_NAME"].map(matches) | out["SATCAT_NAME"].map(matches)
+            hit = pd.Series(False, index=out.index)
+            for column in names:
+                hit |= out[column].map(matches)
         else:  # object_type
             hit = out["OBJECT_TYPE"] == value
 
@@ -126,6 +137,10 @@ def assign_variants(objects: pd.DataFrame, rules: pd.DataFrame) -> pd.DataFrame:
             hit &= out["LAUNCH_DATE"] >= rule.launch_date_from
         if rule.launch_date_to:
             hit &= out["LAUNCH_DATE"] <= rule.launch_date_to
+        bus_regex = getattr(rule, "bus_regex", "")
+        if bus_regex:
+            bus_pattern = re.compile(bus_regex, re.IGNORECASE)
+            hit &= bus.map(lambda b: bus_pattern.search(b) is not None)
 
         hit &= unassigned
         if hit.any():
@@ -145,12 +160,14 @@ def load_orbits() -> pd.DataFrame:
     return pd.DataFrame(data["records"], columns=data["fields"])
 
 
-def build(orbits: pd.DataFrame, satcat: pd.DataFrame, rules: pd.DataFrame) -> pd.DataFrame:
+def build(orbits: pd.DataFrame, satcat: pd.DataFrame, rules: pd.DataFrame, gcat: pd.DataFrame | None = None) -> pd.DataFrame:
     df = orbits[["NORAD_CAT_ID", "OBJECT_NAME", "OBJECT_ID", "MEAN_MOTION", "ECCENTRICITY"]].merge(
         satcat.rename(columns={"OBJECT_NAME": "SATCAT_NAME", "OBJECT_ID": "SATCAT_ID"}),
         on="NORAD_CAT_ID",
         how="left",
     )
+    if gcat is not None:
+        df = df.merge(gcat[["NORAD_CAT_ID", "GCAT_NAME", "GCAT_PLNAME", "BUS"]], on="NORAD_CAT_ID", how="left")
     missing = df["OBJECT_TYPE"].isna().sum()
     if missing:
         log.info("%d objects with orbits are not in SATCAT (typed UNKNOWN)", missing)
@@ -175,6 +192,7 @@ CATALOG_FIELDS = [
     ("constellation", "constellation"),
     ("version", "version"),
     ("model_id", "model_id"),
+    ("bus", "BUS"),  # spacecraft platform from GCAT, e.g. "A2100"
 ]
 
 
@@ -219,8 +237,17 @@ def main() -> int:
         return 0 if OUTPUT.exists() else 1
     satcat["NORAD_CAT_ID"] = satcat["NORAD_CAT_ID"].astype("int64")
 
+    gcat = None
+    if GCAT.exists():
+        gcat = pd.read_csv(GCAT, dtype=str, keep_default_na=False)
+        gcat["NORAD_CAT_ID"] = gcat["NORAD_CAT_ID"].astype("int64")
+    else:
+        log.warning("No %s (run fetch_gcat.py); version rules that need GCAT won't match", GCAT.name)
+
     rules = load_variants()
-    df = build(orbits, satcat, rules)
+    df = build(orbits, satcat, rules, gcat)
+    if "BUS" not in df.columns:
+        df["BUS"] = ""
     log.info("objects by type: %s", df["OBJECT_TYPE"].value_counts().to_dict())
     log.info("objects by orbit class: %s", df["ORBIT_CLASS"].value_counts().to_dict())
     coverage_report(df)

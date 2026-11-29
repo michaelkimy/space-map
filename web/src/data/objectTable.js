@@ -16,6 +16,8 @@ export function buildObjectTable(orbits, catalog) {
     launchDate: field("launch_date"),
     launchId: field("launch_id"),
     model: field("model_id"),
+    version: field("version"),
+    bus: field("bus"),
   };
   const byId = new Map(catalog.records.map((record) => [record[0], record]));
 
@@ -32,6 +34,8 @@ export function buildObjectTable(orbits, catalog) {
     launchDates: new Array(count), // "1998-11-20" or null
     launchIds: new Array(count), // "1998-067" or null
     modelIds: new Array(count), // "iss", "starlink_v2_mini", "generic_payload", ...
+    versions: new Array(count), // "v1.5", "IIF", ... or null
+    buses: new Array(count), // spacecraft platform from GCAT, e.g. "A2100", or null
     constellationInfo: catalog.constellations ?? {}, // display name/category per constellation
   };
 
@@ -50,6 +54,8 @@ export function buildObjectTable(orbits, catalog) {
     table.launchDates[i] = row?.[f.launchDate] ?? null;
     table.launchIds[i] = row?.[f.launchId] ?? null;
     table.modelIds[i] = row?.[f.model] ?? null;
+    table.versions[i] = f.version >= 0 ? (row?.[f.version] ?? null) : null;
+    table.buses[i] = f.bus >= 0 ? (row?.[f.bus] ?? null) : null;
   });
   return table;
 }

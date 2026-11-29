@@ -122,6 +122,8 @@ export function setupDetailCard({ viewer, onClose, onHideOthersChange, onCameraM
         ["Owner", table.owners[i] ? ownerLabel(table.owners[i]) : null],
         ["Launched", launched],
         ["Constellation", constellation ? (table.constellationInfo[constellation]?.display_name ?? constellation) : null],
+        ["Version", table.versions[i]],
+        ["Platform", table.buses[i]], // spacecraft bus (GCAT)
         ["Orbit", ORBIT_CLASS_LABELS[table.orbitClasses[i]] ?? table.orbitClasses[i]],
         ["Perigee", () => formatDistance(summary.perigeeKm)],
         ["Apogee", () => formatDistance(summary.apogeeKm)],

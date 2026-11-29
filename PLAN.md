@@ -198,11 +198,13 @@ Every object gets a constellation, version, and model. Rules apply in priority o
 4. **Generic fallback by object type:** payload type, rocket body, or debris.
 
 `variants.csv` columns:
-`model_id, constellation, version, match_type, match_value, object_type, launch_date_from, launch_date_to, glb_path, thumb_path, color, display_name, category`
+`model_id, constellation, version, match_type, match_value, object_type, bus_regex, launch_date_from, launch_date_to, glb_path, thumb_path, color, display_name, category`
 
-- `match_type`: `norad_id`, `launch` (COSPAR launch IDs, `|`-separated), `name_regex` (checked against both the GP name and the SATCAT name), or `object_type`.
+- `match_type`: `norad_id`, `launch` (COSPAR launch IDs, `|`-separated), `name_regex` (checked against every name we have: the orbit data's, SATCAT's, and GCAT's name and payload name, e.g. "Starlink V1.0-L1-02"), or `object_type`.
 - `object_type` (optional): limits a row to `PAYLOAD`, `ROCKET BODY`, `DEBRIS`, or `UNKNOWN`, e.g. so "STARLINK DEB" isn't counted as Starlink.
-- Within a match type, the first matching row wins. Seeded in Phase 2 with constellation name patterns and generic fallbacks; versions and models come in Phase 5.
+- `bus_regex` (optional): limits a row by GCAT spacecraft bus, e.g. GPS + `^A2100$` = GPS III (A2100 alone would also match many comsats).
+- Within a match type, the first matching row wins, so version rows go before each constellation's catch-all row.
+- Versions come from GCAT (Phase 5, `fetch_gcat.py`, CC BY 4.0) rather than launch dates: 100% of constellation members have a GCAT bus. Starlink: v1.0 (GCAT payload name "Starlink V1.0-…"), v1.5 (bus "Starlink"), v2 Mini (bus "Starlink V2M"/"V2MO", the O read as "Optimized"), v2 Mini DTC (bus "Starlink V2MD", read as Direct to Cell), V3. GCAT doesn't define its bus codes; those readings are ours.
 
 The script prints a **coverage report** after each run (e.g. "Starlink: 98% tagged, 87 unmatched"), and writes unmatched objects to `unmatched.csv` for review.
 

@@ -39,6 +39,16 @@
       31.87
     ]
   },
+  "starlink_v1": {
+    "file": "starlink_v1.glb",
+    "bytes": 9396,
+    "triangles": 132,
+    "size_m": [
+      3.2,
+      10.2,
+      0.25
+    ]
+  },
   "starlink_v2_mini": {
     "file": "starlink_v2_mini.glb",
     "bytes": 20708,
