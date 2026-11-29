@@ -261,6 +261,11 @@ export function createObjectsLayer(viewer, orbits, table) {
     indexOf: (noradId) => indexById.get(noradId),
     setFocus,
     setHighlight,
+    // Show or hide all dots at once (e.g. during a replay of an old launch,
+    // when today's orbits say nothing about where things were back then).
+    setAllShown(shown) {
+      points.show = shown;
+    },
     pickIndex,
     nearest,
     // Apply a whole filter result at once: mask[i] = 1 to show object i.

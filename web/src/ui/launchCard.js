@@ -14,7 +14,7 @@ function el(tag, className, text) {
 const dateTimeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 const OBJECT_LIST_LIMIT = 50;
 
-export function setupLaunchCard({ onClose, onObjectClick }) {
+export function setupLaunchCard({ onClose, onObjectClick, onReplay }) {
   const card = document.getElementById("launch-card");
   const title = document.getElementById("launch-card-title");
   const subtitle = document.getElementById("launch-card-subtitle");
@@ -27,6 +27,7 @@ export function setupLaunchCard({ onClose, onObjectClick }) {
   }
   document.getElementById("launch-card-close").addEventListener("click", onClose);
   setOpen(false);
+  let replayStatus = null; // element, recreated per launch
 
   return {
     // launch: from data/launches.js; pad: its pad; objects: object indices.
@@ -68,8 +69,26 @@ export function setupLaunchCard({ onClose, onObjectClick }) {
         list.append(el("p", "passes__message", `…and ${objects.length - OBJECT_LIST_LIMIT} more.`));
       }
 
-      body.replaceChildren(badge, details, objectsTitle, list);
+      // Replay: button, then a live readout while it runs.
+      const replayButton = el("button", "text-button replay-button", "Replay launch");
+      replayButton.addEventListener("click", () => onReplay(launch));
+      replayStatus = el("div", "replay-status");
+      replayStatus.hidden = true;
+
+      body.replaceChildren(badge, replayButton, replayStatus, details, objectsTitle, list);
       setOpen(true);
+    },
+    // Live replay readout (null hides it).
+    setReplayStatus(status) {
+      if (!replayStatus) return;
+      replayStatus.hidden = !status;
+      if (!status) return;
+      replayStatus.replaceChildren(
+        el("span", "replay-status__clock", status.clock),
+        el("span", "replay-status__phase", status.phase),
+        el("span", "replay-status__numbers", status.numbers),
+        el("span", "replay-status__note", status.note),
+      );
     },
     close: () => setOpen(false),
   };

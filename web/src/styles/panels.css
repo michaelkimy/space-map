@@ -218,3 +218,9 @@
   font-size: var(--font-size-sm);
   white-space: nowrap;
 }
+
+/* Replay: the clock readout turns accent-colored ("Replay · ..."). */
+.time-bar.is-replay .time-bar__clock {
+  min-width: 250px;
+  color: var(--color-accent);
+}

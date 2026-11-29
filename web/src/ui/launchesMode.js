@@ -1,17 +1,38 @@
 // Launches mode (top bar "Launches" tab): pads on the globe, the left
 // panel's pad/launch lists, and the launch card. Satellites fade into the
 // background (an empty highlight fades every dot).
-import { Cartesian3 } from "cesium";
+import { Cartesian3, JulianDate } from "cesium";
 import { buildLaunchIndex, loadLaunches } from "../data/launches.js";
+import { makeSatrec, ommOf } from "../data/orbitMath.js";
+import { planReplay, replayTiming } from "../data/replay.js";
+import { formatDistance, formatSpeed } from "../data/units.js";
 import { createPadsLayer } from "../layers/pads.js";
+import { createReplayLayer } from "../layers/replay.js";
 import { setupLaunchCard } from "./launchCard.js";
 import { setupLaunchesPanel } from "./launchesPanel.js";
 import { config } from "../config.js";
 
-export function setupLaunchesMode({ viewer, table, objects, selection, catalogTab }) {
+const PHASE_LABELS = {
+  countdown: "Countdown",
+  first_stage: "First stage",
+  second_stage: "Second stage",
+  orbit: "In orbit",
+};
+
+// T-00:42 / T+08:30
+function missionClock(seconds) {
+  const sign = seconds < 0 ? "−" : "+";
+  const s = Math.floor(Math.abs(seconds));
+  return `T${sign}${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+export function setupLaunchesMode({ viewer, orbits, table, objects, selection, catalogTab, timeBar }) {
   const leftPanel = document.getElementById("left-panel");
   const panelElement = document.getElementById("launches-panel");
   const pads = createPadsLayer(viewer);
+  const replayLayer = createReplayLayer(viewer);
+  let replayTimer = null;
+  let replayInfo = null; // { plan, objectName }
   let index = null; // built the first time the mode opens
   let active = false;
 
@@ -21,7 +42,11 @@ export function setupLaunchesMode({ viewer, table, objects, selection, catalogTa
     onLaunchClick: (i) => openLaunch(i),
   });
   const card = setupLaunchCard({
-    onClose: () => card.close(),
+    onClose: () => {
+      if (timeBar.isReplaying()) timeBar.exitReplay();
+      card.close();
+    },
+    onReplay: (launch) => startReplay(launch),
     onObjectClick: (i) => {
       card.close();
       selection.select(i); // the usual detail card, camera, etc.
@@ -37,6 +62,59 @@ export function setupLaunchesMode({ viewer, table, objects, selection, catalogTa
         duration: config.camera.flyDurationSec,
       });
     }
+  }
+
+  // ---- Replay ----
+  function startReplay(launch) {
+    const pad = index.pads.get(launch.padId);
+    if (!pad) return;
+    // The delivered object to hand off to: its first payload still in orbit.
+    const delivered = index.objectsOf(launch);
+    const primary = delivered.find((i) => table.types[i] === "PAYLOAD") ?? delivered[0];
+    const satrec = primary !== undefined ? makeSatrec(ommOf(orbits, primary)) : null;
+    const plan = planReplay(launch, pad, satrec);
+    replayInfo = { plan, objectName: primary !== undefined ? table.names[primary] : null };
+
+    selection.clear();
+    const t0 = plan.t0;
+    timeBar.enterReplay(new Date(t0 - replayTiming.beforeSec * 1000), new Date(t0 + replayTiming.afterSec * 1000), {
+      onExit: stopReplay,
+    });
+    // Today's orbits only describe the sky around a recent launch.
+    objects.setAllShown(plan.mode === "handoff");
+    pads.show(false);
+    replayLayer.start(plan);
+    clearInterval(replayTimer);
+    replayTimer = setInterval(updateReplayStatus, 250);
+    updateReplayStatus();
+  }
+
+  function updateReplayStatus() {
+    const state = replayLayer.stateAt(viewer.clock.currentTime);
+    if (!state || !replayInfo) return;
+    const seconds = (JulianDate.toDate(viewer.clock.currentTime).getTime() - replayInfo.plan.t0) / 1000;
+    const note =
+      replayInfo.plan.mode === "handoff"
+        ? `Modeled ascent, then the real orbit of ${replayInfo.objectName}.`
+        : "Modeled ascent and orbit (the exact trajectory isn't public).";
+    card.setReplayStatus({
+      clock: missionClock(seconds),
+      phase: state.phase === "orbit" && replayInfo.plan.mode === "handoff" ? `In orbit: ${replayInfo.objectName}` : PHASE_LABELS[state.phase],
+      numbers: `Altitude ${formatDistance(state.altitudeKm)} · Speed ${formatSpeed(state.speedKms)}`,
+      note,
+    });
+  }
+
+  // Called by the time bar when the replay ends ("Back to live", closing
+  // the card, or leaving Launches mode).
+  function stopReplay() {
+    clearInterval(replayTimer);
+    replayTimer = null;
+    replayInfo = null;
+    replayLayer.stop();
+    card.setReplayStatus(null);
+    objects.setAllShown(true);
+    if (active) pads.show(true);
   }
 
   function openLaunch(i) {
@@ -69,6 +147,7 @@ export function setupLaunchesMode({ viewer, table, objects, selection, catalogTa
   function exit() {
     if (!active) return;
     active = false;
+    if (timeBar.isReplaying()) timeBar.exitReplay();
     leftPanel.classList.remove("is-launches");
     panelElement.hidden = true;
     pads.show(false);

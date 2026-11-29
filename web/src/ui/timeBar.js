@@ -61,8 +61,38 @@ export function setupTimeBar(viewer) {
     );
   });
 
+  let lastShownSecond = null; // the second the clock readout last showed
+
+  // ---- Replay window (launch replays) ----
+  // While replaying, the clock runs inside the launch's own time window
+  // instead of now ± 7 days. "Back to live" ends the replay.
+  let replay = null; // { onExit } while replaying
+  const timeBar = document.querySelector(".time-bar");
+
+  function enterReplay(start, stop, { onExit = () => {}, multiplier = "10" } = {}) {
+    replay = { onExit };
+    clock.startTime = JulianDate.fromDate(start);
+    clock.stopTime = JulianDate.fromDate(stop);
+    clock.clockRange = ClockRange.CLAMPED;
+    clock.currentTime = JulianDate.fromDate(start);
+    scrubber.max = String((stop - start) / 1000);
+    clock.shouldAnimate = true;
+    speed.select(multiplier);
+    timeBar.classList.add("is-replay");
+    lastShownSecond = null; // refresh the readout right away
+  }
+
+  function exitReplay() {
+    if (!replay) return;
+    const { onExit } = replay;
+    replay = null;
+    timeBar.classList.remove("is-replay");
+    onExit();
+  }
+
   // ---- Back to live ----
   function goLive() {
+    exitReplay();
     clock.currentTime = centerRangeOnNow(); // re-center: "now" has moved on since page load
     clock.shouldAnimate = true;
     speed.select("1"); // also sets clock.multiplier = 1 via the callback
@@ -71,6 +101,7 @@ export function setupTimeBar(viewer) {
 
   // "Live" = running at 1x and within a couple of seconds of real time.
   function isLive() {
+    if (replay) return false;
     const offset = Math.abs(JulianDate.secondsDifference(clock.currentTime, JulianDate.now()));
     return clock.shouldAnimate && clock.multiplier === 1 && offset <= config.time.liveToleranceSeconds;
   }
@@ -79,7 +110,6 @@ export function setupTimeBar(viewer) {
   // clock.onTick is a Cesium event that fires once per rendered frame
   // (~60/s). addEventListener subscribes our function to it, the same idea
   // as a button's "click" listener, but for the clock.
-  let lastShownSecond = null;
   clock.onTick.addEventListener(() => {
     const playing = clock.shouldAnimate;
     pauseIcon.hidden = !playing;
@@ -98,9 +128,17 @@ export function setupTimeBar(viewer) {
     if (second !== lastShownSecond) {
       lastShownSecond = second;
       // toISOString() gives "2026-11-29T10:35:14.123Z"; tidy it for display.
-      clockReadout.textContent = `${date.toISOString().slice(0, 19).replace("T", " ")} UTC`;
+      const text = `${date.toISOString().slice(0, 19).replace("T", " ")} UTC`;
+      clockReadout.textContent = replay ? `Replay · ${text}` : text;
     }
   });
 
   goLive();
+
+  return {
+    enterReplay,
+    // End a replay and return to now (same as clicking "Back to live").
+    exitReplay: goLive,
+    isReplaying: () => replay !== null,
+  };
 }

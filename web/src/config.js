@@ -65,6 +65,13 @@ export const config = {
     flyToHeightM: 2_500_000, // camera height when flying to a pad
   },
 
+  // Launch replays.
+  replay: {
+    minimumPixelSize: 48, // rocket stays visible from the follow camera
+    pathOrbitSec: 600, // path line continues this long after orbit insertion
+    cameraOffsetM: [-8_000, -18_000, 6_000], // east, north, up from the rocket
+  },
+
   // Camera when an object is selected ("Orbit view" tracking).
   camera: {
     track: {

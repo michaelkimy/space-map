@@ -59,6 +59,9 @@
   --color-status-partial: #ffc35c;
   --color-status-partial-soft: rgba(255, 195, 92, 0.15);
 
+  /* Launch replay flight path (read by layers/replay.js). */
+  --color-replay-path: #ffcf70;
+
   /* Interaction overlays (hover, pressed, selected). */
   --color-hover: rgba(255, 255, 255, 0.06);
   --color-active: rgba(255, 255, 255, 0.1);

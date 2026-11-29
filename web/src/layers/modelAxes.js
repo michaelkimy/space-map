@@ -54,3 +54,20 @@ export function attitude(position, velocity, kind, result = new Quaternion()) {
   }
   return Quaternion.multiply(scratch.body, MODEL_AXIS_FIX, result);
 }
+
+// Rockets in flight: nose (+Z) along the actual direction of motion
+// (straight up at liftoff, tipping over as they gain speed), +X kept as
+// close to "up" as possible. Falls back to east for straight-up flight.
+export function noseAlong(position, direction, result = new Quaternion()) {
+  const up = Cartesian3.normalize(position, scratch.up);
+  const z = Cartesian3.normalize(direction, scratch.forward);
+  // x = up minus its component along z (so x is perpendicular to z).
+  const x = Cartesian3.subtract(up, Cartesian3.multiplyByScalar(z, Cartesian3.dot(up, z), scratch.side), scratch.side);
+  if (Cartesian3.magnitude(x) < 1e-3) {
+    Cartesian3.cross(Cartesian3.UNIT_Z, up, x); // east
+  }
+  Cartesian3.normalize(x, x);
+  const y = Cartesian3.cross(z, x, new Cartesian3()); // right-handed: x cross y = z
+  frameToQuaternion(x, y, z, scratch.body);
+  return Quaternion.multiply(scratch.body, MODEL_AXIS_FIX, result);
+}

@@ -1,4 +1,14 @@
 {
+  "falcon9": {
+    "file": "falcon9.glb",
+    "bytes": 36104,
+    "triangles": 8328,
+    "size_m": [
+      5.2,
+      5.2,
+      67.6
+    ]
+  },
   "falcon9_s2": {
     "file": "falcon9_s2.glb",
     "bytes": 18420,

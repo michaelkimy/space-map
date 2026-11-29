@@ -81,7 +81,7 @@ setupTopBar({
   onUnitsChange: (units) => setUnits(units), // km | mi, display only
 });
 setupLeftPanel();
-setupTimeBar(viewer);
+const timeBar = setupTimeBar(viewer);
 setupLocationPicker();
 const passesList = setupPassesList(viewer);
 
@@ -184,7 +184,7 @@ Promise.all([loadSpaceData(), loadModelManifest()])
     });
 
     // Launches mode (pads, launch lists, launch card).
-    launchesMode = setupLaunchesMode({ viewer, table, objects, selection, catalogTab });
+    launchesMode = setupLaunchesMode({ viewer, orbits, table, objects, selection, catalogTab, timeBar });
     launchesMode.setMode(currentMode);
 
     // Models for other objects close to the camera.
