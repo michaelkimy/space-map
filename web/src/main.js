@@ -20,6 +20,8 @@ import { createViewer } from "./globe/viewer.js";
 import { setupLighting } from "./globe/lighting.js";
 import { addNightLights } from "./globe/imagery.js";
 import { createViewMode } from "./globe/viewMode.js";
+import { loadSpaceData } from "./data/loadData.js";
+import { createObjectsLayer } from "./layers/objects.js";
 import { setupTopBar } from "./ui/topBar.js";
 import { setupLeftPanel } from "./ui/leftPanel.js";
 import { setupDetailCard } from "./ui/detailCard.js";
@@ -46,6 +48,17 @@ setupLeftPanel();
 const detailCard = setupDetailCard();
 setupTimeBar(viewer);
 
+// ---- Tracked objects ----
+// Load the pipeline's JSON, then draw every object. `objects` stays null
+// until the data arrives (filters and selection will use it).
+let objects = null;
+loadSpaceData()
+  .then(({ orbits, catalog }) => {
+    objects = createObjectsLayer(viewer, orbits, catalog);
+    if (import.meta.env.DEV) window.objects = objects;
+  })
+  .catch((error) => console.error(error.message));
+
 // ---- Dev-only helpers (not included in the built site) ----
 if (import.meta.env.DEV) {
   // Lets you poke at the viewer in the browser console
@@ -56,6 +69,10 @@ if (import.meta.env.DEV) {
   document.addEventListener("keydown", (event) => {
     if (event.key === "d" && !event.metaKey && !event.ctrlKey && !isTypingInField(event)) {
       detailCard.toggle();
+    }
+    // Press "f" to show/hide Cesium's frames-per-second meter.
+    if (event.key === "f" && !event.metaKey && !event.ctrlKey && !isTypingInField(event)) {
+      viewer.scene.debugShowFramesPerSecond = !viewer.scene.debugShowFramesPerSecond;
     }
   });
 }

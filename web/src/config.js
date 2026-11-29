@@ -25,6 +25,17 @@ export const config = {
     liveToleranceSeconds: 2, // within this of real time at 1x counts as "live"
   },
 
+  // Tracked objects (points). Colors are CSS tokens: --color-object-*.
+  objects: {
+    pixelSize: 3,
+    // The worker recomputes all positions about this often (wall-clock time).
+    updateIntervalMs: 1000,
+    // Longest simulated time between two recomputed positions. At high
+    // speeds (e.g. 1000x) windows are capped here so the curve-following
+    // interpolation stays accurate (600 s = about 1/9 of a low orbit).
+    maxWindowMs: 600_000,
+  },
+
   // Where the camera starts: looking at the whole Earth from far away.
   // Longitude/latitude in degrees, height in meters above the surface.
   initialView: {

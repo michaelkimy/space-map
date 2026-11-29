@@ -16,6 +16,12 @@ const cesiumSource = "node_modules/cesium/Build/Cesium";
 const cesiumStaticDir = "cesiumStatic";
 
 export default defineConfig({
+  // Bundle Web Workers as ES modules (like the rest of the app). The default
+  // format can't hold satellite.js's optional WebAssembly loader, which uses
+  // top-level `await`.
+  worker: {
+    format: "es",
+  },
   plugins: [
     viteStaticCopy({
       targets: ["ThirdParty", "Workers", "Assets", "Widgets"].map((folder) => ({

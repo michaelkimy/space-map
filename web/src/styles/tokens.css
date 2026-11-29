@@ -22,6 +22,12 @@
   /* Globe surface in Data view (read by globe/viewMode.js). */
   --color-globe-data: #0c1420;
 
+  /* Tracked objects by type (read by layers/objects.js). */
+  --color-object-payload: #5cc8ff;
+  --color-object-rocket-body: #ffb547;
+  --color-object-debris: #ff6b6b;
+  --color-object-unknown: #a3acbb;
+
   /* Interaction overlays (hover, pressed, selected). */
   --color-hover: rgba(255, 255, 255, 0.06);
   --color-active: rgba(255, 255, 255, 0.1);
