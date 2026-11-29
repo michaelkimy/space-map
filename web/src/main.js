@@ -30,7 +30,9 @@ import { watchForNewData } from "./data/freshness.js";
 import { computeMask, createFilterState } from "./data/filterObjects.js";
 import { setupFilters } from "./ui/filters.js";
 import { setupSearch } from "./ui/search.js";
-import { flyToPosition } from "./camera/flyTo.js";
+import { createTrackingCamera } from "./camera/tracking.js";
+import { createSelectedObjectLayer } from "./layers/selectedObject.js";
+import { makeSatrec, ommOf, orbitSummary } from "./data/orbitMath.js";
 import { setupTopBar } from "./ui/topBar.js";
 import { setupLeftPanel } from "./ui/leftPanel.js";
 import { setupDetailCard } from "./ui/detailCard.js";
@@ -43,6 +45,8 @@ import { isTypingInField } from "./ui/controls.js";
 const viewer = createViewer("globe");
 setupLighting(viewer);
 const viewMode = createViewMode(viewer);
+const selectedLayer = createSelectedObjectLayer(viewer);
+const trackingCamera = createTrackingCamera(viewer);
 
 // Night lights load in the background (addNightLights is async). Instead of
 // `await` (which would hold up everything below), `.then(fn)` says "when it
@@ -113,11 +117,13 @@ loadSpaceData()
       onChange: (index) => {
         if (index === null) {
           detailCard.close();
+          trackingCamera.release(selectedLayer.entity); // pull back to the globe
+          selectedLayer.clear();
         } else {
           detailCard.show(table, orbits, index);
-          // Step 3 replaces this with the camera following the object.
-          const position = objects.where(table.ids[index]);
-          if (position) flyToPosition(viewer, position);
+          const omm = ommOf(orbits, index);
+          selectedLayer.show(makeSatrec(omm), orbitSummary(omm).periodMin);
+          trackingCamera.track(selectedLayer.entity); // fly in, then follow
         }
         applyFilters();
       },

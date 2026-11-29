@@ -39,6 +39,23 @@ export const config = {
     maxWindowMs: 600_000,
   },
 
+  // Camera when an object is selected ("Orbit view" tracking).
+  camera: {
+    track: {
+      rangeM: 1_500_000, // 1,500 km from the object
+      pitchDeg: -35, // looking down at it from the south
+    },
+    flyDurationSec: 1.8,
+  },
+
+  // Selected object's orbit path: one revolution, solid ahead, fading behind.
+  orbitPath: {
+    samples: 180, // points along one orbit
+    widthPx: 1.5,
+    aheadAlpha: 0.85,
+    rebuildsPerOrbit: 120, // recompute as the object moves (~every 45 s for the ISS)
+  },
+
   // Data refresh: the pipeline republishes every 2 hours; check for it this often.
   data: {
     checkIntervalMs: 30 * 60 * 1000, // 30 minutes

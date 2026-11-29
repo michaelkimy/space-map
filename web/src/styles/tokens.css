@@ -28,6 +28,9 @@
   --color-object-debris: #ff6b6b;
   --color-object-unknown: #a3acbb;
 
+  /* Selected object's orbit path (read by layers/selectedObject.js). */
+  --color-orbit-path: #8fd8ff;
+
   /* Interaction overlays (hover, pressed, selected). */
   --color-hover: rgba(255, 255, 255, 0.06);
   --color-active: rgba(255, 255, 255, 0.1);
