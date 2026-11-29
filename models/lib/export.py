@@ -41,12 +41,14 @@ def triangle_count(objects):
     return sum(sum(len(p.vertices) - 2 for p in obj.data.polygons) for obj in objects)
 
 
-def export_glb(model_id, center_of_mass=None, log=print):
+def export_glb(model_id, center_of_mass=None, image_format="AUTO", log=print):
     """Center the model and write web/public/models/<model_id>.glb.
 
     center_of_mass: (x, y, z) in the build's coordinates. Defaults to the
     middle of the bounding box, which is close enough for symmetric
     spacecraft; pass the real value when known.
+    image_format: "AUTO" keeps textures as they are; "JPEG" makes textured
+    models much smaller (fine for textures without transparency).
     """
     objects = mesh_objects()
     low, high = world_bounds(objects)
@@ -65,6 +67,7 @@ def export_glb(model_id, center_of_mass=None, log=print):
         export_lights=False,
         export_draco_mesh_compression_enable=True,
         export_draco_mesh_compression_level=7,
+        export_image_format=image_format,
     )
 
     size = path.stat().st_size

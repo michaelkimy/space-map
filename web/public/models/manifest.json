@@ -19,6 +19,16 @@
       4.11
     ]
   },
+  "hubble": {
+    "file": "hubble.glb",
+    "bytes": 329884,
+    "triangles": 7672,
+    "size_m": [
+      11.51,
+      12.59,
+      13.2
+    ]
+  },
   "starlink_v2_mini": {
     "file": "starlink_v2_mini.glb",
     "bytes": 21144,
