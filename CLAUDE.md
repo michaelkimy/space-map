@@ -108,6 +108,8 @@ Fill these in as they're created:
 
 ## 3D model conventions
 - `.glb`, real-world scale in meters, origin at the center of mass.
+- Axes (build in Blender, Z up; the exporter converts to glTF Y-up): **satellites** face Earth with −Z (antennas down), solar wings along ±Y, +X in the direction of travel. **Rocket stages** have their long axis on Z, engine at −Z. Phase 5 orients models in orbit using this.
+- Foil and metal materials are only partly metallic (fully metallic renders nearly black in space, where there's little to reflect).
 - Target under ~2 MB per model; textures 1024–2048 px.
 - Each `build_<model_id>.py` exports `web/public/models/<model_id>.glb` and renders `web/public/thumbs/<model_id>.png` (transparent background, shared camera angle via `models/lib`).
 - Every model has a row in `pipeline/variants.csv`.

@@ -24,7 +24,7 @@ def _add_lights(scene):
     world = bpy.data.worlds.new("thumb_world")
     world.use_nodes = True
     background = world.node_tree.nodes["Background"]
-    background.inputs["Color"].default_value = (0.05, 0.06, 0.08, 1.0)  # soft fill light
+    background.inputs["Color"].default_value = (0.12, 0.13, 0.16, 1.0)  # soft fill light + something to reflect
     background.inputs["Strength"].default_value = 1.0
     scene.world = world
 
@@ -38,12 +38,31 @@ def _add_lights(scene):
         scene.collection.objects.link(light)
 
 
+def _fit_distance(low, high, center):
+    """Closest camera distance (along VIEW_DIRECTION) that keeps all 8
+    corners of the bounding box inside the square frame.
+
+    For a corner at sideways offset s and depth z (toward the camera), it
+    fits when |s| / (distance - z) <= tan(fov / 2).
+    """
+    tan_half = SENSOR_MM / (2 * LENS_MM)
+    right = VIEW_DIRECTION.cross(Vector((0, 0, 1))).normalized()
+    up = right.cross(VIEW_DIRECTION).normalized()
+    needed = 0.0
+    for x in (low.x, high.x):
+        for y in (low.y, high.y):
+            for z in (low.z, high.z):
+                offset = Vector((x, y, z)) - center
+                depth = offset.dot(VIEW_DIRECTION)
+                side = max(abs(offset.dot(right)), abs(offset.dot(up)))
+                needed = max(needed, depth + side / tan_half)
+    return needed * 1.08  # small margin
+
+
 def _add_camera(scene, objects):
     low, high = world_bounds(objects)
     center = (low + high) / 2
-    radius = (high - low).length / 2  # bounding sphere
-    fov = 2 * math.atan(SENSOR_MM / (2 * LENS_MM))
-    distance = radius / math.sin(fov / 2) * 1.05  # fit the sphere with a small margin
+    distance = _fit_distance(low, high, center)
 
     camera = bpy.data.objects.new("thumb_camera", bpy.data.cameras.new("thumb_camera"))
     camera.data.lens = LENS_MM

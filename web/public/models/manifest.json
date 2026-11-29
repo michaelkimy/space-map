@@ -1,12 +1,22 @@
 {
   "falcon9_s2": {
     "file": "falcon9_s2.glb",
-    "bytes": 20232,
+    "bytes": 20268,
     "triangles": 3164,
     "size_m": [
       4.11,
       4.11,
       12.6
+    ]
+  },
+  "gps_iii": {
+    "file": "gps_iii.glb",
+    "bytes": 23312,
+    "triangles": 828,
+    "size_m": [
+      1.96,
+      18.04,
+      4.11
     ]
   }
 }

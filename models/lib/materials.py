@@ -3,6 +3,10 @@
 Each function returns the same material on repeat calls (reused by name),
 so a model with 20 solar panels still has just one "solar cell" material.
 Colors are linear RGB (what Blender's shader expects).
+
+Foils are only partly metallic on purpose: a fully metallic surface shows
+almost nothing but reflections, and in space (in Cesium too) there is
+little to reflect, so it renders nearly black.
 """
 
 import bpy
@@ -25,11 +29,11 @@ def _make(name, color, metallic=0.0, roughness=0.5, double_sided=False):
 
 def gold_foil():
     """Multi-layer insulation (the crinkly gold blankets)."""
-    return _make("gold_foil", (0.78, 0.52, 0.16), metallic=1.0, roughness=0.35)
+    return _make("gold_foil", (0.78, 0.52, 0.16), metallic=0.55, roughness=0.4)
 
 
 def silver_foil():
-    return _make("silver_foil", (0.8, 0.8, 0.82), metallic=1.0, roughness=0.3)
+    return _make("silver_foil", (0.8, 0.8, 0.82), metallic=0.5, roughness=0.35)
 
 
 def solar_cell():
@@ -42,7 +46,7 @@ def white_paint():
 
 
 def aluminum():
-    return _make("aluminum", (0.75, 0.75, 0.77), metallic=1.0, roughness=0.32)
+    return _make("aluminum", (0.75, 0.75, 0.77), metallic=0.6, roughness=0.35)
 
 
 def dark_metal():
