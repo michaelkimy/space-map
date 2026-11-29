@@ -1,0 +1,20 @@
+model_id,constellation,version,match_type,match_value,object_type,launch_date_from,launch_date_to,glb_path,thumb_path,color,display_name,category
+generic_payload,Starlink,,name_regex,^STARLINK,PAYLOAD,,,,,,Starlink,constellation
+generic_payload,OneWeb,,name_regex,^ONEWEB,PAYLOAD,,,,,,OneWeb,constellation
+generic_payload,Kuiper,,name_regex,^(KUIPER|AMAZON LEO),PAYLOAD,,,,,,Amazon Kuiper,constellation
+generic_payload,Iridium,,name_regex,^IRIDIUM,PAYLOAD,,,,,,Iridium,constellation
+generic_payload,Globalstar,,name_regex,^GLOBALSTAR,PAYLOAD,,,,,,Globalstar,constellation
+generic_payload,Planet,,name_regex,^(FLOCK|SKYSAT|PELICAN|TANAGER),PAYLOAD,,,,,,Planet,constellation
+generic_payload,Spire,,name_regex,^LEMUR,PAYLOAD,,,,,,Spire,constellation
+generic_payload,Qianfan,,name_regex,^QIANFAN,PAYLOAD,,,,,,Qianfan,constellation
+generic_payload,Guowang,,name_regex,^(GUOWANG|HULIANWANG),PAYLOAD,,,,,,Guowang,constellation
+generic_payload,O3b,,name_regex,^O3B,PAYLOAD,,,,,,O3b mPOWER,constellation
+generic_payload,Orbcomm,,name_regex,^ORBCOMM,PAYLOAD,,,,,,Orbcomm,constellation
+generic_payload,GPS,,name_regex,^(GPS |NAVSTAR),PAYLOAD,,,,,,GPS,navigation
+generic_payload,Galileo,,name_regex,^(GSAT0|GALILEO),PAYLOAD,,,,,,Galileo,navigation
+generic_payload,GLONASS,,name_regex,GLONASS,PAYLOAD,,,,,,GLONASS,navigation
+generic_payload,BeiDou,,name_regex,^BEIDOU,PAYLOAD,,,,,,BeiDou,navigation
+generic_payload,,,object_type,PAYLOAD,,,,,,,Satellite,generic
+generic_rocket_body,,,object_type,ROCKET BODY,,,,,,,Rocket body,generic
+generic_debris,,,object_type,DEBRIS,,,,,,,Debris,generic
+generic_unknown,,,object_type,UNKNOWN,,,,,,,Unknown object,generic

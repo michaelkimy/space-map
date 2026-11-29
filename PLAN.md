@@ -197,8 +197,12 @@ Every object gets a constellation, version, and model. Rules apply in priority o
 3. **Name pattern + launch date:** e.g. GPS satellites launched after 2018 are GPS III.
 4. **Generic fallback by object type:** payload type, rocket body, or debris.
 
-`variants.csv` columns (draft):
-`model_id, constellation, version, match_type, match_value, launch_date_from, launch_date_to, glb_path, thumb_path, color, display_name, category`
+`variants.csv` columns:
+`model_id, constellation, version, match_type, match_value, object_type, launch_date_from, launch_date_to, glb_path, thumb_path, color, display_name, category`
+
+- `match_type`: `norad_id`, `launch` (COSPAR launch IDs, `|`-separated), `name_regex` (checked against both the GP name and the SATCAT name), or `object_type`.
+- `object_type` (optional): limits a row to `PAYLOAD`, `ROCKET BODY`, `DEBRIS`, or `UNKNOWN`, e.g. so "STARLINK DEB" isn't counted as Starlink.
+- Within a match type, the first matching row wins. Seeded in Phase 2 with constellation name patterns and generic fallbacks; versions and models come in Phase 5.
 
 The script prints a **coverage report** after each run (e.g. "Starlink: 98% tagged, 87 unmatched"), and writes unmatched objects to `unmatched.csv` for review.
 

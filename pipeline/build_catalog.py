@@ -1,0 +1,238 @@
+"""Build web/public/data/catalog.json: one record per object in orbits.json.
+
+Each object gets:
+- basics from SATCAT: type, owner, launch date, launch ID
+- an orbit class (LEO / MEO / GEO / HEO) computed from its orbital elements
+- a constellation, version, and model from variants.csv (the version lookup)
+
+Version lookup rules (PLAN.md section 6), in priority order:
+  1. norad_id    exact catalog number (one-of-a-kind spacecraft, e.g. ISS)
+  2. launch      COSPAR launch IDs, "|"-separated (e.g. 2023-028|2023-035)
+  3. name_regex  name pattern (+ optional launch date range)
+  4. object_type generic fallback by type
+Within a match type, the first matching row in variants.csv wins. Rows can
+also be limited to one object_type and/or a launch date range.
+
+Also prints a coverage report per constellation and writes
+pipeline/out/unmatched.csv (objects that only got a generic fallback).
+
+    .venv/bin/python build_catalog.py
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+import sys
+
+import pandas as pd
+
+import common
+
+log = common.get_logger("build")
+
+ORBITS = common.WEB_DATA_DIR / "orbits.json"
+SATCAT = common.OUT_DIR / "satcat.csv"
+VARIANTS = common.PIPELINE_DIR / "variants.csv"
+OUTPUT = common.WEB_DATA_DIR / "catalog.json"
+UNMATCHED = common.OUT_DIR / "unmatched.csv"
+MIN_RECORDS = 5_000
+
+MATCH_PRIORITY = ["norad_id", "launch", "name_regex", "object_type"]
+
+# SATCAT's short type codes -> the names used in catalog.json and the UI.
+OBJECT_TYPES = {"PAY": "PAYLOAD", "R/B": "ROCKET BODY", "DEB": "DEBRIS", "UNK": "UNKNOWN"}
+
+# ---- Orbit classification ----
+EARTH_RADIUS_KM = 6378.137
+MU_KM3_S2 = 398_600.4418  # Earth's gravitational parameter
+LEO_MAX_APOGEE_KM = 2_000
+HEO_MIN_ECCENTRICITY = 0.25
+GEO_MEAN_MOTION = (0.9, 1.1)  # revolutions per day (~1 = geosynchronous)
+
+
+def orbit_class(mean_motion: float, eccentricity: float) -> str:
+    """Classify an orbit from mean motion (rev/day) and eccentricity.
+
+    Semi-major axis from Kepler's third law: a = (mu / n^2)^(1/3), with n in
+    rad/s. Apogee altitude = a(1 + e) - Earth radius.
+      HEO: highly elliptical (e >= 0.25), e.g. Molniya, GTO
+      LEO: apogee below 2,000 km
+      GEO: about one revolution per day (geosynchronous, incl. inclined)
+      MEO: everything between, e.g. GPS at ~20,200 km
+    Rare near-circular orbits beyond GEO are grouped with HEO.
+    """
+    if eccentricity >= HEO_MIN_ECCENTRICITY:
+        return "HEO"
+    n_rad_s = mean_motion * 2 * math.pi / 86_400
+    a_km = (MU_KM3_S2 / n_rad_s**2) ** (1 / 3)
+    apogee_km = a_km * (1 + eccentricity) - EARTH_RADIUS_KM
+    if apogee_km < LEO_MAX_APOGEE_KM:
+        return "LEO"
+    if GEO_MEAN_MOTION[0] <= mean_motion <= GEO_MEAN_MOTION[1]:
+        return "GEO"
+    return "MEO" if mean_motion > GEO_MEAN_MOTION[1] else "HEO"
+
+
+def launch_id(object_id: str) -> str:
+    """'1998-067A' -> '1998-067' (the launch part of the international designator)."""
+    return object_id[:8] if len(object_id) >= 8 and object_id[4] == "-" else ""
+
+
+# ---- Version lookup ----
+
+
+def load_variants(path=VARIANTS) -> pd.DataFrame:
+    rules = pd.read_csv(path, dtype=str, keep_default_na=False)
+    unknown = set(rules["match_type"]) - set(MATCH_PRIORITY)
+    if unknown:
+        raise ValueError(f"variants.csv: unknown match_type {sorted(unknown)}")
+    rules["priority"] = rules["match_type"].map(MATCH_PRIORITY.index)
+    # Stable sort: priority first, then file order within a priority.
+    return rules.sort_values("priority", kind="stable").reset_index(drop=True)
+
+
+def assign_variants(objects: pd.DataFrame, rules: pd.DataFrame) -> pd.DataFrame:
+    """Add constellation, version, model_id, matched_by columns.
+
+    `objects` needs: NORAD_CAT_ID, OBJECT_NAME (GP name), SATCAT_NAME,
+    OBJECT_TYPE, LAUNCH_ID, LAUNCH_DATE.
+    """
+    out = objects.copy()
+    for col in ("constellation", "version", "model_id", "matched_by"):
+        out[col] = ""
+    unassigned = pd.Series(True, index=out.index)
+
+    for rule in rules.itertuples(index=False):
+        value = rule.match_value
+        if rule.match_type == "norad_id":
+            hit = out["NORAD_CAT_ID"].astype(str) == value
+        elif rule.match_type == "launch":
+            hit = out["LAUNCH_ID"].isin(value.split("|"))
+        elif rule.match_type == "name_regex":
+            pattern = re.compile(value, re.IGNORECASE)
+            # Match each name separately, so "^STARLINK" works on either.
+            def matches(name: str) -> bool:
+                return pattern.search(name) is not None
+
+            hit = out["OBJECT_NAME"].map(matches) | out["SATCAT_NAME"].map(matches)
+        else:  # object_type
+            hit = out["OBJECT_TYPE"] == value
+
+        if rule.object_type:
+            hit &= out["OBJECT_TYPE"] == rule.object_type
+        if rule.launch_date_from:
+            hit &= out["LAUNCH_DATE"] >= rule.launch_date_from
+        if rule.launch_date_to:
+            hit &= out["LAUNCH_DATE"] <= rule.launch_date_to
+
+        hit &= unassigned
+        if hit.any():
+            out.loc[hit, "constellation"] = rule.constellation
+            out.loc[hit, "version"] = rule.version
+            out.loc[hit, "model_id"] = rule.model_id
+            out.loc[hit, "matched_by"] = rule.match_type
+            unassigned &= ~hit
+    return out
+
+
+# ---- Assemble ----
+
+
+def load_orbits() -> pd.DataFrame:
+    data = json.loads(ORBITS.read_text())
+    return pd.DataFrame(data["records"], columns=data["fields"])
+
+
+def build(orbits: pd.DataFrame, satcat: pd.DataFrame, rules: pd.DataFrame) -> pd.DataFrame:
+    df = orbits[["NORAD_CAT_ID", "OBJECT_NAME", "OBJECT_ID", "MEAN_MOTION", "ECCENTRICITY"]].merge(
+        satcat.rename(columns={"OBJECT_NAME": "SATCAT_NAME", "OBJECT_ID": "SATCAT_ID"}),
+        on="NORAD_CAT_ID",
+        how="left",
+    )
+    missing = df["OBJECT_TYPE"].isna().sum()
+    if missing:
+        log.info("%d objects with orbits are not in SATCAT (typed UNKNOWN)", missing)
+    df = df.fillna("")
+
+    df["OBJECT_TYPE"] = df["OBJECT_TYPE"].map(OBJECT_TYPES).fillna("UNKNOWN").replace("", "UNKNOWN")
+    df["NAME"] = df["OBJECT_NAME"].where(df["OBJECT_NAME"] != "", df["SATCAT_NAME"])
+    intl = df["OBJECT_ID"].where(df["OBJECT_ID"] != "", df["SATCAT_ID"])
+    df["LAUNCH_ID"] = intl.map(launch_id)
+    df["ORBIT_CLASS"] = [orbit_class(n, e) for n, e in zip(df["MEAN_MOTION"], df["ECCENTRICITY"])]
+    return assign_variants(df, rules)
+
+
+CATALOG_FIELDS = [
+    ("norad_id", "NORAD_CAT_ID"),
+    ("name", "NAME"),
+    ("object_type", "OBJECT_TYPE"),
+    ("owner", "OWNER"),
+    ("launch_date", "LAUNCH_DATE"),
+    ("launch_id", "LAUNCH_ID"),
+    ("orbit_class", "ORBIT_CLASS"),
+    ("constellation", "constellation"),
+    ("version", "version"),
+    ("model_id", "model_id"),
+]
+
+
+def to_payload(df: pd.DataFrame, rules: pd.DataFrame) -> dict:
+    cols = [src for _, src in CATALOG_FIELDS]
+    records = [
+        [int(r[0])] + [v if v != "" else None for v in r[1:]]
+        for r in df[cols].itertuples(index=False, name=None)
+    ]
+    # Display info per constellation (name, category, color) for the UI.
+    groups = (
+        rules[rules["constellation"] != ""]
+        .drop_duplicates("constellation")
+        .set_index("constellation")[["display_name", "category", "color"]]
+        .to_dict("index")
+    )
+    return {
+        "generated": common.utc_now().isoformat(timespec="seconds"),
+        "fields": [name for name, _ in CATALOG_FIELDS],
+        "constellations": groups,
+        "records": records,
+    }
+
+
+def coverage_report(df: pd.DataFrame) -> None:
+    log.info("coverage by match rule: %s", df["matched_by"].value_counts().to_dict())
+    members = df[df["constellation"] != ""]
+    log.info("%-12s %8s %10s %9s", "constellation", "objects", "versioned", "pct")
+    for name, group in members.groupby("constellation"):
+        versioned = (group["version"] != "").sum()
+        log.info("%-12s %8d %10d %8.0f%%", name, len(group), versioned, 100 * versioned / len(group))
+
+
+def main() -> int:
+    try:
+        orbits = load_orbits()
+        satcat = pd.read_csv(SATCAT, dtype=str, keep_default_na=False)
+    except FileNotFoundError as error:
+        log.warning("Missing input (%s); run fetch_orbits.py and fetch_catalog.py first", error)
+        return 0 if OUTPUT.exists() else 1
+    satcat["NORAD_CAT_ID"] = satcat["NORAD_CAT_ID"].astype("int64")
+
+    rules = load_variants()
+    df = build(orbits, satcat, rules)
+    log.info("objects by type: %s", df["OBJECT_TYPE"].value_counts().to_dict())
+    log.info("objects by orbit class: %s", df["ORBIT_CLASS"].value_counts().to_dict())
+    coverage_report(df)
+
+    unmatched = df[df["matched_by"] == "object_type"]
+    cols = ["NORAD_CAT_ID", "NAME", "OBJECT_TYPE", "OWNER", "LAUNCH_DATE", "LAUNCH_ID", "ORBIT_CLASS"]
+    common.atomic_write_bytes(UNMATCHED, unmatched[cols].to_csv(index=False).encode())
+    log.info("unmatched (generic fallback only): %d objects -> %s", len(unmatched), UNMATCHED.name)
+
+    written = common.write_output_if_valid(
+        OUTPUT, to_payload(df, rules), count=len(df), min_count=MIN_RECORDS, label="catalog"
+    )
+    return 0 if written or OUTPUT.exists() else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
