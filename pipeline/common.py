@@ -5,7 +5,7 @@
 - load_env(): reads pipeline/.env (Space-Track login) without extra packages.
 - fetch_cached(): polite downloads that respect the sources' rules
   (CLAUDE.md "Data source rules"):
-    * reuse a cached copy younger than 2 hours instead of downloading again
+    * reuse a cached copy younger than 1h 50m instead of downloading again
     * never retry HTTP 403/429 in a loop; remember a "not before" time instead
     * if a download fails, fall back to the last good cached copy
 - write_output_if_valid(): never publish empty or suspiciously small data;
@@ -32,7 +32,11 @@ CACHE_DIR = OUT_DIR / "cache"  # raw downloads + their metadata
 WEB_DATA_DIR = REPO_DIR / "web" / "public" / "data"  # JSON the site loads (git-ignored)
 
 # ---- Download policy ----
-DEFAULT_MAX_AGE = timedelta(hours=2)  # sources update every 2 hours
+# Sources update every 2 hours and the scheduled run is every 2 hours, but
+# GitHub starts runs a few minutes late by varying amounts. A strict 2-hour
+# window would then often skip a refresh (data every 4 h), so reuse the
+# cache only below 1h 50m. Still one download per source update.
+DEFAULT_MAX_AGE = timedelta(hours=1, minutes=50)
 DEFAULT_BACKOFF = timedelta(hours=1)  # wait after a 429 with no Retry-After header
 REQUEST_TIMEOUT_S = 60
 # Generic client name: no personal or project details sent to sources.

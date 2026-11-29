@@ -50,17 +50,17 @@ def test_first_fetch_downloads_and_writes_cache(tmp_path):
     assert meta["fetched_at"] == T0.isoformat()
 
 
-def test_cache_younger_than_two_hours_is_reused_without_a_request(tmp_path):
+def test_cache_younger_than_window_is_reused_without_a_request(tmp_path):
     fetch(FakeSession(FakeResponse()), T0, tmp_path)
     session = FakeSession()  # no responses queued: any request would fail
-    fetch(session, T0 + timedelta(hours=1, minutes=59), tmp_path)
+    fetch(session, T0 + timedelta(hours=1, minutes=49), tmp_path)
     assert session.calls == 0
 
 
-def test_cache_older_than_two_hours_is_refreshed(tmp_path):
+def test_cache_older_than_window_is_refreshed(tmp_path):
     fetch(FakeSession(FakeResponse(content=b"old")), T0, tmp_path)
     session = FakeSession(FakeResponse(content=b"new"))
-    path = fetch(session, T0 + timedelta(hours=2, minutes=1), tmp_path)
+    path = fetch(session, T0 + timedelta(hours=1, minutes=51), tmp_path)
     assert session.calls == 1
     assert path.read_bytes() == b"new"
 
