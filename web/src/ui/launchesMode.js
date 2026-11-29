@@ -1,7 +1,7 @@
 // Launches mode (top bar "Launches" tab): pads on the globe, the left
 // panel's pad/launch lists, and the launch card. Satellites fade into the
 // background (an empty highlight fades every dot).
-import { Cartesian3, JulianDate } from "cesium";
+import { Cartesian3, Credit, JulianDate } from "cesium";
 import { buildLaunchIndex, loadLaunches } from "../data/launches.js";
 import { makeSatrec, ommOf } from "../data/orbitMath.js";
 import { planReplay, replayTiming } from "../data/replay.js";
@@ -141,6 +141,10 @@ export function setupLaunchesMode({ viewer, orbits, table, objects, selection, c
       }
       pads.setPads(index);
       panel.setIndex(index);
+      // Credit the source on screen, like the orbit data.
+      viewer.creditDisplay.addStaticCredit(
+        new Credit('Launch data: <a href="https://thespacedevs.com/llapi" target="_blank" rel="noopener">The Space Devs (Launch Library 2)</a>', true),
+      );
     }
   }
 

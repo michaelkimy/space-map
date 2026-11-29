@@ -5,7 +5,7 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 **Owner:** Michael Kim
 **Purpose:** Personal project and Claude Code learning. Professional look and feel.
 **Platform:** Desktop browser first. Mobile is out of scope for v1.
-**Status:** Phases 1–5 built (Phase 2's refresh runs on GitHub Actions every 2 hours). Deploying waits for the hosting decision. Browser checks still open: frame rate at ~32k objects, and click-throughs for Phases 3–5 (incl. the model viewer). Next: Phase 6 (launches).
+**Status:** Phases 1–6 built (Phase 6's done check waits for the launch history download). Deploying waits for the hosting decision. Browser checks still open: frame rate at ~32k objects, and click-throughs for Phases 3–6 (incl. the model viewer). Next: Phase 7 (upcoming).
 
 ---
 
@@ -356,6 +356,18 @@ Steps:
 - Pad markers sized by launch count; pad → launch list → launch details.
 - Modeled launch replays on the time bar, handing off to real orbits.
 - **Done when:** you can replay a Falcon 9 launch from Vandenberg into its real orbit.
+
+Decisions (2026-11-29):
+- History downloads slowly within the 15/hour limit: the scheduled workflow adds up to 8 pages per run (resumable), so CI's copy completes in ~20 h; locally `fetch_launches.py --backfill` fills it in ~5–6 h. The free `/api-throttle/` endpoint is checked before every call. Upcoming launches refresh every scheduled run (every 2 h, not hourly as first planned).
+- Replays run in their own time window (T−1 min to T+15 min at 10×); "Back to live" ends them.
+- Real-orbit hand-off only for launches within ~30 days (today's orbit data is only valid near now); older launches get a modeled ascent and orbit, labeled as such, and today's satellites are hidden during them.
+
+Steps:
+- [x] **1. Launch data:** `fetch_launches.py` (LL2 2.3.0, quota guard, 429 back-off, resumable history, slim cache ~0.7 kB/launch) → `launches.json`, `upcoming.json`.
+- [x] **2. Linking:** in the browser (`data/launches.js`): pads with launches, and COSPAR designator → objects still in orbit.
+- [x] **3. Launches mode:** pads sized by launch count, pad → launch list with outcome badges, launch card with resulting objects.
+- [x] **4. Replays:** modeled ascent (S-curve climb, great-circle path, azimuth from inclination), hand-off to the real orbit for recent launches, Falcon 9 full stack → second stage at separation, live T+ readout. New `falcon9` model (used for every rocket for now).
+- [ ] **5. Wrap-up:** docs done. *Done check pending:* the recent Vandenberg Falcon 9 launches in the partial data are classified (no public orbits); once the history download reaches the present, a recent Vandenberg Starlink launch should replay with a real hand-off.
 
 ### Phase 7: Upcoming
 - Upcoming launch list, countdowns, live-stream links, pad highlight and planned launch direction.
