@@ -18,5 +18,15 @@
       18.04,
       4.11
     ]
+  },
+  "starlink_v2_mini": {
+    "file": "starlink_v2_mini.glb",
+    "bytes": 21144,
+    "triangles": 444,
+    "size_m": [
+      4.58,
+      31.3,
+      0.41
+    ]
   }
 }
