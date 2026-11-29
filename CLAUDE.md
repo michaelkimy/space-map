@@ -70,6 +70,7 @@ Fill these in as they're created:
 - Pipeline setup (once): `cd pipeline && python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt`
 - Pipeline (all steps): `cd pipeline && .venv/bin/python build_all.py` (or `source .venv/bin/activate` first, then plain `python`)
 - Pipeline tests: `cd pipeline && .venv/bin/python -m pytest`
+- Launch history (local, first time): `cd pipeline && .venv/bin/python fetch_launches.py --backfill` (waits for Launch Library quota; ~5–6 h for ~7,700 launches; resumable)
 - Scheduled refresh: `.github/workflows/deploy.yml` (every 2 h). Manual run: `gh workflow run deploy.yml`, then `gh run watch`
 - Build one model: `blender --background --python models/build_<model_id>.py`
 - Rebuild all models: `sh models/build_all.sh` (NASA sources download once into `models/cache/`, git-ignored)
