@@ -11,12 +11,13 @@
     <meta name="theme-color" content="#05070c" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Link previews (Open Graph / social cards). og:image must become an
-         absolute URL once the site has a host; see CLAUDE.md "Hosting". -->
+    <!-- Link previews (Open Graph / social cards). Social sites need absolute
+         URLs; %VITE_SITE_URL% comes from web/.env.production (or .development). -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Space Map: everything in orbit, live" />
     <meta property="og:description" content="Every tracked object in Earth orbit on a live 3D globe, with launch replays and upcoming launches." />
-    <meta property="og:image" content="/og-image.jpg" />
+    <meta property="og:url" content="%VITE_SITE_URL%" />
+    <meta property="og:image" content="%VITE_SITE_URL%og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />

@@ -1,17 +1,16 @@
-# Scheduled data refresh (and, once a host is chosen, deploy).
+# Scheduled data refresh and deploy to GitHub Pages.
 #
-# Every 2 hours: restore the pipeline's state from the Actions cache, run the
-# pipeline, save the new state, and keep the output JSON as a run artifact.
+# Every 2 hours (and on every push to main): restore the pipeline's state
+# from the Actions cache, run the pipeline, save the new state, build the
+# site with the fresh data, and deploy it to
+# https://michaelkimy.github.io/space-map/
 #
 # Why the cache: each run starts on a blank machine. pipeline/out/cache holds
 # the raw downloads plus when each was fetched, so the 2-hour reuse and
 # "no repeat download / back off after 403/429" rules keep working across
 # runs, and a failed source still has a last good copy to fall back on.
 #
-# Deploy: not yet. Hosting is undecided (PLAN.md section 8), so the built
-# data is only uploaded as an artifact for inspection.
-
-name: Refresh data
+name: Refresh data and deploy
 
 on:
   schedule:
@@ -19,6 +18,8 @@ on:
     # isn't :00 or :30; every 2 hours matches CelesTrak's update cycle.
     - cron: "17 */2 * * *"
   workflow_dispatch: # "Run workflow" button for manual runs
+  push:
+    branches: [main] # code changes go live right away
 
 permissions:
   contents: read
@@ -97,9 +98,42 @@ jobs:
               print("- By type: " + ", ".join(f"{k} {v:,}" for k, v in counts.most_common()))
           EOF
 
-      - name: Upload data for inspection (until a host is chosen)
-        uses: actions/upload-artifact@v7
+      # ---- Build the site (with the data just refreshed) ----
+      - name: Set up Node
+        uses: actions/setup-node@v7
         with:
-          name: site-data
-          path: web/public/data
-          retention-days: 3
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install site dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Build site
+        working-directory: web
+        env:
+          # Public by design (it ends up in the page); restrict it to the
+          # site URL in the Cesium ion dashboard.
+          VITE_CESIUM_ION_TOKEN: ${{ secrets.VITE_CESIUM_ION_TOKEN }}
+        # GitHub Pages serves project sites under /<repo>/.
+        run: npm run build -- --base=/space-map/
+
+      - name: Upload site for Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist
+
+  deploy:
+    needs: refresh
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write # publish to Pages
+      id-token: write # prove the deploy comes from this workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

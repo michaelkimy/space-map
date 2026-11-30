@@ -5,8 +5,8 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 **Owner:** Michael Kim
 **Purpose:** Personal project and Claude Code learning. Professional look and feel.
 **Platform:** Desktop browser first. Mobile is out of scope for v1.
-**Status (2026-11-29):** All 8 phases built locally. Remaining before launch:
-- **Hosting decision**, then deploy (workflow deploy step, absolute `og:image` URL, Cesium token restricted to the site URL).
+**Status (2026-11-30):** All 8 phases built and deployed to https://michaelkimy.github.io/space-map/ (GitHub Pages, refreshed every 2 hours). Remaining:
+- **Restrict the Cesium token** to `https://michaelkimy.github.io` and `http://localhost:5173` in the Cesium ion dashboard (now that it's public on the live site).
 - **Space-Track data-sharing confirmation** (SPOC.SPACE.DataSharing@spaceforce.mil).
 - **Phase 6 done check** (Vandenberg Falcon 9 replay into its real orbit) once the launch history download completes.
 - **Browser checks:** user-measured 58–60 fps idle and 53–54 fps at 1000× while dragging; still open: fps with a model tracked, the reported "model above the orbit line" (math checked: positions agree to 0.000 km), and click-throughs of Launches/Upcoming and the polish features.
@@ -28,7 +28,7 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 | Spacecraft catalog | Clickable list of all modeled spacecraft. Constellations show the whole group, by version or all versions |
 | Tracking | Selected spacecraft is tracked by the camera (Orbit view by default, Chase view optional) |
 | Repo | Public GitHub repo |
-| Hosting | Undecided: any static host (see §8) |
+| Hosting | GitHub Pages: https://michaelkimy.github.io/space-map/ (decided 2026-11-30) |
 | User location | Type a city, or use browser location. Never stored |
 | Units | Metric by default, with a km/mi toggle |
 | Time bar range | Limited to about ±7 days from now (orbit accuracy degrades beyond that) |
@@ -251,7 +251,7 @@ The script prints a **coverage report** after each run (e.g. "Starlink: 98% tagg
 | Pipeline | Python 3.12+ (`requests`, `pandas`) |
 | Models | Blender (free), driven by Python scripts, run headless |
 | Imagery | Cesium ion (free account) for photoreal imagery; NASA Black Marble for night lights; a dark base layer for Data view |
-| Hosting | Undecided (see "Hosting options" below) |
+| Hosting | GitHub Pages, deployed by the scheduled workflow (see "Hosting options" below for the alternatives considered) |
 | Scheduling | GitHub Actions cron: orbits every 2 h, upcoming launches hourly, catalog daily |
 
 Notes:
@@ -259,7 +259,7 @@ Notes:
 - GitHub disables scheduled workflows in public repos after 60 days without repository activity. Re-enable the workflow if refreshes stop.
 - Don't commit generated data to git history every 2 hours. Each scheduled run fetches data, builds, and deploys straight to the host.
 
-### Hosting options (undecided)
+### Hosting options (decided: GitHub Pages)
 The site is fully static (HTML, JS, models, JSON), so any static host works. Whatever the host:
 - GitHub Actions runs the scheduled pipeline and deploys the build (or the host's own scheduled jobs could, if it has them).
 - The Cesium ion token's Allowed URLs must include the host's domain.
@@ -278,7 +278,7 @@ The site is fully static (HTML, JS, models, JSON), so any static host works. Wha
 Each phase ends with something working and deployed.
 
 ### Phase 1: Globe shell
-- Vite + Cesium project; choose a host and deploy via GitHub Actions.
+- Vite + Cesium project; deploy via GitHub Actions (GitHub Pages, set up 2026-11-30).
 - Photoreal globe: imagery, day/night lighting, night lights, atmosphere, stars.
 - Data view toggle (dark base layer).
 - Empty overlay panels (top bar, left panel, detail card, time bar) in the final visual style.
@@ -409,6 +409,5 @@ Steps:
 - Far-out view for JWST, Gaia, Euclid
 
 ## 11. Still to decide
-- Hosting (blocks deploying; see §8)
 - Site name ("Space Map" for now; one place to change: title, logo, loader, About)
 - Color theme / accent color

@@ -12,7 +12,7 @@ A full-screen 3D Earth (CesiumJS) showing every tracked object in orbit, past la
 - Work in small steps. After each step, tell me how to run and check it.
 
 ## Current phase
-All 8 phases built locally (see `PLAN.md` status for what remains before launch: hosting + deploy, Space-Track confirmation, the Phase 6 Vandenberg replay check, and remaining browser checks). After launch: more models (`PLAN.md` §5, toward 60–80) and the §10 "Later" list. See `PLAN.md` §9. Update this line as steps and phases complete.
+All 8 phases built and deployed to GitHub Pages (see `PLAN.md` status for what remains: Space-Track confirmation, restricting the Cesium token, the Phase 6 Vandenberg replay check, and remaining browser checks). After launch: more models (`PLAN.md` §5, toward 60–80) and the §10 "Later" list. See `PLAN.md` §9. Update this line as steps and phases complete.
 
 ## Stack
 - **Front end:** plain JavaScript (ES modules) + Vite. No framework for v1.
@@ -21,7 +21,7 @@ All 8 phases built locally (see `PLAN.md` status for what remains before launch:
 - **Orbit math:** satellite.js (SGP4), run in a Web Worker.
 - **Pipeline:** Python 3.12+, `requests`, `pandas`. Sources: Space-Track, CelesTrak (Supplemental GP, SATCAT), GCAT (bus/names for version rules), GeoNames (cities), Launch Library 2 (launches).
 - **Models:** Blender, driven by Python scripts, run headless (`blender --background --python ...`).
-- **Hosting:** **undecided.** It's a static site, so any static host works. Options: GitHub Pages (the original plan), Vercel, Netlify, Cloudflare Pages, or a host I already use for another project. The repo stays public on GitHub, and the scheduled pipeline runs in GitHub Actions whatever the host. See `PLAN.md` §8. Don't write host-specific config until I choose.
+- **Hosting:** GitHub Pages at https://michaelkimy.github.io/space-map/ (decided 2026-11-30). `.github/workflows/deploy.yml` refreshes data every 2 hours and on every push to `main`, builds with `--base=/space-map/`, and deploys. The site URL lives in `web/.env.production` (`VITE_SITE_URL`, used for link-preview tags).
 
 ## Repo layout
 ```
@@ -57,7 +57,7 @@ space-map/
 │   ├── lib/                 # shared Blender helpers (shapes, materials, export, thumbnail)
 │   └── build_<model_id>.py  # one script per model
 └── .github/workflows/
-    └── deploy.yml           # scheduled: fetch data → build → deploy (host TBD)
+    └── deploy.yml           # every 2 h + on push: fetch data → build → deploy to GitHub Pages
 ```
 Generated data (`web/public/data/`, `pipeline/out/`) is **not committed**. Add it to `.gitignore`.
 
@@ -99,7 +99,7 @@ Fill these in as they're created:
 - **URL state:** selection is reflected in the URL (`?sat=<norad_id>`, `?launch=<id>`) so views can be shared.
 - **Styling:** all colors, spacing, radii, and fonts are CSS variables in `styles/`. Dark, semi-transparent "glass" panels. No inline styles. No default browser styling visible.
 - **User location:** typed city or browser geolocation; keep it in memory only. Never store it or send it anywhere.
-- **Secrets:** the Cesium ion token is public by design (unrestricted is OK during local development; restrict it to `http://localhost:5173` and the live site URL before the first deploy). Put it in `web/.env` as `VITE_CESIUM_ION_TOKEN` and in a GitHub Actions secret, not in source.
+- **Secrets:** the Cesium ion token is public by design (restrict it in the Cesium ion dashboard to `http://localhost:5173` and `https://michaelkimy.github.io`). Locally in `web/.env` as `VITE_CESIUM_ION_TOKEN`; in CI as the `VITE_CESIUM_ION_TOKEN` Actions secret. Never in source.
 - **Space-Track login:** `SPACETRACK_USER` / `SPACETRACK_PASS`. Locally in `pipeline/.env` (git-ignored); in CI as GitHub Actions secrets. Never in source, logs, or output files. No other secrets belong in this repo.
 
 ## Pipeline conventions
