@@ -7,7 +7,6 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 **Platform:** Desktop browser first. Mobile is out of scope for v1.
 **Status (2026-11-29):** All 8 phases built locally. Remaining before launch:
 - **Hosting decision**, then deploy (workflow deploy step, absolute `og:image` URL, Cesium token restricted to the site URL).
-- **Repository license** (no LICENSE file yet; needed before others can reuse the code and procedural models).
 - **Space-Track data-sharing confirmation** (SPOC.SPACE.DataSharing@spaceforce.mil).
 - **Phase 6 done check** (Vandenberg Falcon 9 replay into its real orbit) once the launch history download completes.
 - **Browser checks:** user-measured 58–60 fps idle and 53–54 fps at 1000× while dragging; still open: fps with a model tracked, the reported "model above the orbit line" (math checked: positions agree to 0.000 km), and click-throughs of Launches/Upcoming and the polish features.
@@ -411,6 +410,5 @@ Steps:
 
 ## 11. Still to decide
 - Hosting (blocks deploying; see §8)
-- Repository license (e.g. MIT for code + CC BY for models; blocks reuse by others)
 - Site name ("Space Map" for now; one place to change: title, logo, loader, About)
 - Color theme / accent color

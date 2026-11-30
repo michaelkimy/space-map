@@ -18,3 +18,6 @@ Production build: `npm run build`, then `npm run preview`.
 
 ## Data and credits
 The site loads static JSON built by a Python pipeline from CelesTrak and Launch Library 2 (coming in Phase 2). Third-party models, data, and imagery will be credited in `CREDITS.md` as they are added.
+
+## License
+MIT for this project's code, procedural 3D models, and artwork (see [`LICENSE`](LICENSE)). Third-party data, imagery, and models keep their own terms; see [`CREDITS.md`](CREDITS.md).
