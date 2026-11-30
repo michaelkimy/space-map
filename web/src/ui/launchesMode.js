@@ -6,6 +6,7 @@ import { buildLaunchIndex, loadLaunches } from "../data/launches.js";
 import { makeSatrec, ommOf } from "../data/orbitMath.js";
 import { planReplay, replayTiming } from "../data/replay.js";
 import { formatDistance, formatSpeed } from "../data/units.js";
+import { searchItems } from "../data/textSearch.js";
 import { createPadsLayer } from "../layers/pads.js";
 import { createReplayLayer } from "../layers/replay.js";
 import { setupLaunchCard } from "./launchCard.js";
@@ -26,14 +27,19 @@ function missionClock(seconds) {
   return `T${sign}${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
 
-export function setupLaunchesMode({ viewer, orbits, table, objects, selection, catalogTab, timeBar }) {
+const searchDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+
+// selectMode(mode): switches the top-bar tab (used when search or a link
+// opens a launch while another mode is showing).
+export function setupLaunchesMode({ viewer, orbits, table, objects, selection, catalogTab, timeBar, selectMode }) {
   const leftPanel = document.getElementById("left-panel");
   const panelElement = document.getElementById("launches-panel");
   const pads = createPadsLayer(viewer);
   const replayLayer = createReplayLayer(viewer);
   let replayTimer = null;
   let replayInfo = null; // { plan, objectName }
-  let index = null; // built the first time the mode opens
+  let index = null; // built the first time it's needed (mode, search or link)
+  let indexPromise = null;
   let active = false;
 
   const panel = setupLaunchesPanel({
@@ -132,6 +138,41 @@ export function setupLaunchesMode({ viewer, orbits, table, objects, selection, c
     card.show(launch, index.pads.get(launch.padId), index.objectsOf(launch), table);
   }
 
+  // Load launches.json once, however it's first needed. Later callers get
+  // the same Promise, so it downloads only once. (A failed download is
+  // forgotten, so the next attempt tries again.)
+  function ensureIndex() {
+    indexPromise ??= loadLaunches()
+      .then((json) => {
+        index = buildLaunchIndex(json, table);
+        pads.setPads(index);
+        panel.setIndex(index);
+        // Credit the source on screen, like the orbit data.
+        viewer.creditDisplay.addStaticCredit(
+          new Credit('Launch data: <a href="https://thespacedevs.com/llapi" target="_blank" rel="noopener">The Space Devs (Launch Library 2)</a>', true),
+        );
+        return index;
+      })
+      .catch((error) => {
+        indexPromise = null;
+        throw error;
+      });
+    return indexPromise;
+  }
+
+  // Open a pad or a launch from outside the mode (search, a ?launch= link).
+  async function showPad(pad) {
+    selectMode("launches");
+    await ensureIndex();
+    selectPad(pad);
+  }
+  async function showLaunch(i) {
+    selectMode("launches");
+    await ensureIndex();
+    selectPad(index.pads.get(index.launches[i].padId) ?? null);
+    openLaunch(i);
+  }
+
   async function enter() {
     active = true;
     leftPanel.classList.add("is-launches");
@@ -142,18 +183,11 @@ export function setupLaunchesMode({ viewer, orbits, table, objects, selection, c
     if (!index) {
       panelElement.replaceChildren(Object.assign(document.createElement("p"), { className: "panel-hint", textContent: "Loading launches…" }));
       try {
-        index = buildLaunchIndex(await loadLaunches(), table);
+        await ensureIndex();
       } catch (error) {
         panelElement.replaceChildren(Object.assign(document.createElement("p"), { className: "panel-hint", textContent: "Couldn't load launches." }));
         console.error(error.message);
-        return;
       }
-      pads.setPads(index);
-      panel.setIndex(index);
-      // Credit the source on screen, like the orbit data.
-      viewer.creditDisplay.addStaticCredit(
-        new Credit('Launch data: <a href="https://thespacedevs.com/llapi" target="_blank" rel="noopener">The Space Devs (Launch Library 2)</a>', true),
-      );
     }
   }
 
@@ -185,5 +219,40 @@ export function setupLaunchesMode({ viewer, orbits, table, objects, selection, c
       return true;
     },
     isPadAt: (position) => active && pads.pick(position) !== null,
+
+    // ---- For the search box ----
+    // query is already normalised (data/textSearch.js).
+    search: {
+      load: ensureIndex,
+      results(query) {
+        if (!index) return [];
+        const launches = searchItems(index.launches, query, 4, (a, b) => b.net.localeCompare(a.net)).map((launch) => ({
+          title: launch.mission ?? launch.name,
+          meta: `Launch · ${searchDate.format(new Date(launch.net))} · ${launch.rocket ?? ""}`,
+          pick: () => showLaunch(index.byId.get(launch.id)),
+        }));
+        const withLaunches = [...index.pads.values()].filter((pad) => pad.launches.length);
+        const padResults = searchItems(withLaunches, query, 3, (a, b) => b.launches.length - a.launches.length).map((pad) => ({
+          title: pad.name,
+          meta: `Launch pad · ${pad.location ?? ""}`,
+          pick: () => showPad(pad),
+        }));
+        return [...launches, ...padResults];
+      },
+    },
+
+    // ?launch=<id> links: open that past launch. Resolves to false if the
+    // id isn't in the history (or it failed to load).
+    async openById(id) {
+      try {
+        await ensureIndex();
+      } catch {
+        return false;
+      }
+      const i = index.byId.get(id);
+      if (i === undefined) return false;
+      await showLaunch(i);
+      return true;
+    },
   };
 }

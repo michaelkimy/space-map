@@ -6,6 +6,7 @@ import { buildLaunchIndex, loadLaunches } from "../data/launches.js";
 import { destination } from "../data/replay.js";
 import { buildUpcoming, countdown, hasCountdown, loadUpcoming, plannedAzimuth, plannedInclination, whenLabel } from "../data/upcoming.js";
 import { createPadsLayer } from "../layers/pads.js";
+import { searchItems } from "../data/textSearch.js";
 import { upcomingStatusKind } from "./launchCard.js";
 import { config } from "../config.js";
 
@@ -24,7 +25,7 @@ function readColor(token) {
 }
 
 
-export function setupUpcomingMode({ viewer, orbits, table, objects, selection, catalogTab, card }) {
+export function setupUpcomingMode({ viewer, orbits, table, objects, selection, catalogTab, card, selectMode }) {
   const leftPanel = document.getElementById("left-panel");
   const panelElement = document.getElementById("launches-panel");
   const pads = createPadsLayer(viewer);
@@ -33,6 +34,7 @@ export function setupUpcomingMode({ viewer, orbits, table, objects, selection, c
   const inclinationOf = (i) => orbits.records[i][inclinationField];
 
   let data = null; // { launches, pads }
+  let dataPromise = null;
   let history = null; // past launches, for planned directions
   let active = false;
   let arc = null;
@@ -121,6 +123,33 @@ export function setupUpcomingMode({ viewer, orbits, table, objects, selection, c
     }
   }
 
+  // Load upcoming.json once, however it's first needed (see ensureIndex in
+  // launchesMode.js for the pattern).
+  function ensureData() {
+    dataPromise ??= loadUpcoming()
+      .then((json) => {
+        data = buildUpcoming(json);
+        pads.setPads(data);
+        // Past launches give better planned directions; load them quietly.
+        loadLaunches()
+          .then((json) => (history = buildLaunchIndex(json, table)))
+          .catch(() => {});
+        return data;
+      })
+      .catch((error) => {
+        dataPromise = null;
+        throw error;
+      });
+    return dataPromise;
+  }
+
+  // Open a launch from outside the mode (search, a ?launch= link).
+  async function showLaunch(launch) {
+    selectMode("upcoming");
+    await ensureData();
+    openLaunch(launch);
+  }
+
   async function enter() {
     active = true;
     leftPanel.classList.add("is-launches");
@@ -131,17 +160,12 @@ export function setupUpcomingMode({ viewer, orbits, table, objects, selection, c
     if (!data) {
       panelElement.replaceChildren(el("p", "panel-hint", "Loading upcoming launches…"));
       try {
-        data = buildUpcoming(await loadUpcoming());
+        await ensureData();
       } catch (error) {
         panelElement.replaceChildren(el("p", "panel-hint", "Couldn't load upcoming launches."));
         console.error(error.message);
         return;
       }
-      pads.setPads(data);
-      // Past launches give better planned directions; load them quietly.
-      loadLaunches()
-        .then((json) => (history = buildLaunchIndex(json, table)))
-        .catch(() => {});
     }
     if (!active) return; // left the mode while loading
     renderList();
@@ -166,6 +190,33 @@ export function setupUpcomingMode({ viewer, orbits, table, objects, selection, c
   }
 
   return {
+    // ---- For the search box (query already normalised) ----
+    search: {
+      load: ensureData,
+      results(query) {
+        if (!data) return [];
+        // data.launches is soonest first; keep that order within a rank.
+        return searchItems(data.launches, query, 3).map((launch) => ({
+          title: launch.mission ?? launch.name,
+          meta: `Upcoming · ${label(launch)} · ${launch.rocket ?? ""}`,
+          pick: () => showLaunch(launch),
+        }));
+      },
+    },
+
+    // ?launch=<id> links: open that upcoming launch (false if it isn't one).
+    async openById(id) {
+      try {
+        await ensureData();
+      } catch {
+        return false;
+      }
+      const launch = data.launches.find((l) => l.id === id);
+      if (!launch) return false;
+      await showLaunch(launch);
+      return true;
+    },
+
     setMode(mode) {
       if (mode === "upcoming") enter();
       else exit();

@@ -3,6 +3,7 @@
 // approximate planned launch direction.
 import { loadJson } from "./loadData.js";
 import { launchAzimuth } from "./replay.js";
+import { normalizeSearch } from "./textSearch.js";
 
 let upcomingPromise = null;
 
@@ -32,6 +33,7 @@ export function buildUpcoming(json) {
       precision: r[f.net_precision], // "Minute", "Day", "Month", "Quarter (Q1)", ...
       probability: r[f.probability], // weather "go" chance in %, or null
       webcasts: r[f.webcasts] ?? [],
+      searchName: normalizeSearch(r[f.name]),
     }))
     .sort((a, b) => a.net.localeCompare(b.net));
 

@@ -1,3 +1,5 @@
+import { normalizeSearch } from "./textSearch.js";
+
 // Filter logic: which objects are shown, given the filter panel and search.
 //
 // Two kinds of filter groups:
@@ -27,7 +29,7 @@ export function matchesQuery(table, i, query) {
 
 // Fill `mask` (Uint8Array, 1 = show) and return how many objects are shown.
 export function computeMask(table, state, mask) {
-  const query = state.query.trim().toLowerCase();
+  const query = normalizeSearch(state.query);
   const anyConstellation = state.constellations.size === 0;
   const anyOwner = state.owners.size === 0;
   let shown = 0;
@@ -48,7 +50,7 @@ export function computeMask(table, state, mask) {
 // Search results list: up to `limit` matches, exact catalog number first,
 // then names that start with the query, then names that contain it.
 export function searchObjects(table, query, limit = 8) {
-  const q = query.trim().toLowerCase();
+  const q = normalizeSearch(query);
   if (!q) return [];
   const exact = [];
   const prefix = [];

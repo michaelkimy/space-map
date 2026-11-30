@@ -3,6 +3,7 @@
 // that are still there (click one to select it).
 import { OBJECT_TYPE_LABELS } from "../data/labels.js";
 import { statusKind } from "./launchesPanel.js";
+import { writeLaunchParam } from "./launchUrl.js";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -21,7 +22,13 @@ export function setupLaunchCard({ onClose, onObjectClick, onReplay }) {
   const subtitle = document.getElementById("launch-card-subtitle");
   const body = document.getElementById("launch-card-body");
 
-  function setOpen(open) {
+  // Opening puts the launch in the URL; closing an open card takes it out.
+  // (Only an open card clears it, so the initial setOpen(false) below
+  // doesn't erase a ?launch= link before main.js has read it.)
+  function setOpen(open, launchId = null) {
+    const wasOpen = card.classList.contains("is-open");
+    if (open) writeLaunchParam(launchId);
+    else if (wasOpen) writeLaunchParam(null);
     card.classList.toggle("is-open", open);
     card.setAttribute("aria-hidden", String(!open));
     card.inert = !open;
@@ -77,7 +84,7 @@ export function setupLaunchCard({ onClose, onObjectClick, onReplay }) {
       replayStatus.hidden = true;
 
       body.replaceChildren(badge, replayButton, replayStatus, details, objectsTitle, list);
-      setOpen(true);
+      setOpen(true, launch.id);
     },
     // Live replay readout (null hides it).
     setReplayStatus(status) {
@@ -139,7 +146,7 @@ export function setupLaunchCard({ onClose, onObjectClick, onReplay }) {
       }
       body.replaceChildren(...parts);
       replayStatus = null;
-      setOpen(true);
+      setOpen(true, launch.id);
       return clock;
     },
     close: () => setOpen(false),

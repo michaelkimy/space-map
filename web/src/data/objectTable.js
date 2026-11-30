@@ -4,6 +4,7 @@
 // Built once from orbits.json + catalog.json. Plain arrays, not objects per
 // row, because loops over ~30k objects run on every filter change.
 import { SEARCH_ALIASES } from "./labels.js";
+import { normalizeSearch } from "./textSearch.js";
 
 export function buildObjectTable(orbits, catalog) {
   const field = (name) => catalog.fields.indexOf(name);
@@ -26,7 +27,7 @@ export function buildObjectTable(orbits, catalog) {
     count,
     ids: new Array(count),
     names: new Array(count),
-    searchNames: new Array(count), // lowercase, for fast case-insensitive search
+    searchNames: new Array(count), // normalised (see textSearch.js), for fast search
     types: new Array(count),
     owners: new Array(count),
     orbitClasses: new Array(count),
@@ -46,7 +47,7 @@ export function buildObjectTable(orbits, catalog) {
     table.names[i] = row?.[f.name] ?? orbit[1] ?? String(id);
     // Search text: the name plus any alias ("hubble" finds HST).
     const alias = SEARCH_ALIASES[id];
-    table.searchNames[i] = alias ? `${table.names[i].toLowerCase()} ${alias}` : table.names[i].toLowerCase();
+    table.searchNames[i] = normalizeSearch(alias ? `${table.names[i]} ${alias}` : table.names[i]);
     table.types[i] = row?.[f.type] ?? "UNKNOWN";
     table.owners[i] = row?.[f.owner] ?? null;
     table.orbitClasses[i] = row?.[f.orbit] ?? null;

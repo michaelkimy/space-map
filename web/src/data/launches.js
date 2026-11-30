@@ -7,6 +7,7 @@
 // - objects: a launch's COSPAR designator (e.g. "2024-047") equals the
 //   launch_id of every catalog object it delivered ("2024-047A", "...B")
 import { loadJson } from "./loadData.js";
+import { normalizeSearch } from "./textSearch.js";
 
 let launchesPromise = null;
 
@@ -33,12 +34,15 @@ export function buildLaunchIndex(launchesJson, table) {
     orbitName: r[f.orbit_name],
     padId: r[f.pad_id] === null ? null : String(r[f.pad_id]),
     designator: r[f.designator],
+    // "Long March 6A | Yaogan 50-04" already holds rocket and mission.
+    searchName: normalizeSearch(`${r[f.name]} ${r[f.designator] ?? ""}`),
   }));
+  const byId = new Map(launches.map((launch, i) => [launch.id, i]));
 
   // Pads, each with its launches newest first.
   const pads = new Map();
   for (const [id, [name, location, lat, lon, country]] of Object.entries(launchesJson.pads)) {
-    pads.set(id, { id, name, location, lat, lon, country, launches: [] });
+    pads.set(id, { id, name, location, lat, lon, country, launches: [], searchName: normalizeSearch(`${name} ${location}`) });
   }
   launches.forEach((launch, i) => pads.get(launch.padId)?.launches.push(i));
   for (const pad of pads.values()) pad.launches.sort((a, b) => launches[b].net.localeCompare(launches[a].net));
@@ -54,6 +58,7 @@ export function buildLaunchIndex(launchesJson, table) {
   return {
     launches,
     pads,
+    byId, // launch id -> index in `launches`
     // Objects from this launch that are still in orbit (payloads first).
     objectsOf(launch) {
       const indices = (launch.designator && objectsByDesignator.get(launch.designator)) || [];

@@ -32,6 +32,7 @@ import { watchForNewData } from "./data/freshness.js";
 import { computeMask, createFilterState } from "./data/filterObjects.js";
 import { setupFilters } from "./ui/filters.js";
 import { setupSearch } from "./ui/search.js";
+import { readLaunchParam, writeLaunchParam } from "./ui/launchUrl.js";
 import { setupCatalog } from "./ui/catalog.js";
 import { setupLaunchesMode } from "./ui/launchesMode.js";
 import { setupUpcomingMode } from "./ui/upcomingMode.js";
@@ -257,9 +258,22 @@ Promise.all([
     });
 
     // Launches mode (pads, launch lists, launch card).
-    launchesMode = setupLaunchesMode({ viewer, orbits, table, objects, selection, catalogTab, timeBar });
-    upcomingMode = setupUpcomingMode({ viewer, orbits, table, objects, selection, catalogTab, card: launchesMode.card });
+    // selectMode lets search results and ?launch= links switch the tab.
+    const selectMode = (mode) => topBar.selectMode(mode);
+    launchesMode = setupLaunchesMode({ viewer, orbits, table, objects, selection, catalogTab, timeBar, selectMode });
+    upcomingMode = setupUpcomingMode({ viewer, orbits, table, objects, selection, catalogTab, card: launchesMode.card, selectMode });
     applyMode(currentMode);
+
+    // Opening a shared launch link (?launch=<id>): it's either upcoming or
+    // in the history. Upcoming is checked first (a much smaller file).
+    const linkedLaunch = readLaunchParam();
+    if (linkedLaunch) {
+      (async () => {
+        if ((await upcomingMode.openById(linkedLaunch)) || (await launchesMode.openById(linkedLaunch))) return;
+        console.warn(`?launch=${linkedLaunch}: no such launch in the current data.`);
+        writeLaunchParam(null);
+      })();
+    }
 
     // Models for other objects close to the camera.
     createNearbyModels(viewer, { orbits, table, objects, getSelected: () => selection.getSelected() });
@@ -269,6 +283,7 @@ Promise.all([
       state,
       onChange: () => applyFilters(),
       onPick: (i) => selection.select(i),
+      sources: [upcomingMode.search, launchesMode.search],
     });
 
     applyFilters();

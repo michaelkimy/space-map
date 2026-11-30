@@ -1,51 +1,82 @@
-// Search box (top bar): type a name or catalog number.
+// Search box (top bar): type a name, catalog number, launch, or pad.
 // - The globe narrows to matching objects as you type.
-// - A results list shows the best matches; picking one selects that object
-//   (and clears the search, so the other objects come back, faded).
+// - A results list shows the best matches: objects first, then what the
+//   other `sources` find (upcoming launches, past launches, launch pads).
+//   Picking an object selects it; picking a launch or pad opens it in its
+//   mode. Either way the search clears, so the other objects come back.
+//
+// A source is { load() -> Promise, results(query) -> [{ title, meta, pick }] }.
+// Launch data is only downloaded once you start typing (load), and the list
+// refreshes when it arrives.
 import { searchObjects } from "../data/filterObjects.js";
 import { OBJECT_TYPE_LABELS } from "../data/labels.js";
+import { normalizeSearch } from "../data/textSearch.js";
 
 const DEBOUNCE_MS = 120;
+const OBJECT_LIMIT = 6;
 
-export function setupSearch({ table, state, onChange, onPick }) {
+export function setupSearch({ table, state, onChange, onPick, sources = [] }) {
   const input = document.getElementById("search-input");
   const results = document.getElementById("search-results");
-  let matches = [];
+  let picks = []; // one function per result row, in order (Enter takes the first)
   let timer = null;
+  let sourcesRequested = false;
+
+  function addRow(title, metaText, onSelect) {
+    const item = document.createElement("button");
+    item.className = "search-result";
+    item.setAttribute("role", "option");
+
+    const name = document.createElement("span");
+    name.className = "search-result__name";
+    name.textContent = title;
+    const meta = document.createElement("span");
+    meta.className = "search-result__meta";
+    meta.textContent = metaText;
+    item.append(name, meta);
+
+    // mousedown + preventDefault keeps focus in the input, so the list
+    // doesn't close (on blur) before the click registers.
+    item.addEventListener("mousedown", (event) => event.preventDefault());
+    item.addEventListener("click", () => pick(onSelect));
+    results.append(item);
+    picks.push(onSelect);
+  }
 
   function render() {
     results.replaceChildren();
-    matches = searchObjects(table, input.value);
-    for (const i of matches) {
-      const item = document.createElement("button");
-      item.className = "search-result";
-      item.setAttribute("role", "option");
-
-      const name = document.createElement("span");
-      name.className = "search-result__name";
-      name.textContent = table.names[i];
-      const meta = document.createElement("span");
-      meta.className = "search-result__meta";
-      meta.textContent = `${table.ids[i]} · ${OBJECT_TYPE_LABELS[table.types[i]] ?? table.types[i]}`;
-      item.append(name, meta);
-
-      // mousedown + preventDefault keeps focus in the input, so the list
-      // doesn't close (on blur) before the click registers.
-      item.addEventListener("mousedown", (event) => event.preventDefault());
-      item.addEventListener("click", () => pick(i));
-      results.append(item);
+    picks = [];
+    for (const i of searchObjects(table, input.value, OBJECT_LIMIT)) {
+      addRow(table.names[i], `${table.ids[i]} · ${OBJECT_TYPE_LABELS[table.types[i]] ?? table.types[i]}`, () => onPick(i));
     }
-    results.hidden = matches.length === 0 || document.activeElement !== input;
+    const query = normalizeSearch(input.value);
+    if (query) {
+      for (const source of sources) {
+        for (const result of source.results(query)) addRow(result.title, result.meta, result.pick);
+      }
+    }
+    results.hidden = picks.length === 0 || document.activeElement !== input;
   }
 
-  function pick(i) {
+  // The first time someone types, fetch the launch data in the background;
+  // Promise.allSettled waits for every source, even if one fails.
+  function loadSources() {
+    if (sourcesRequested) return;
+    sourcesRequested = true;
+    Promise.allSettled(sources.map((source) => source.load())).then((outcomes) => {
+      if (outcomes.some((o) => o.status === "rejected")) sourcesRequested = false; // try again next time
+      if (input.value) render();
+    });
+  }
+
+  function pick(onSelect) {
     clearTimeout(timer);
     state.query = "";
     input.value = "";
     results.hidden = true;
     input.blur();
     onChange();
-    onPick(i);
+    onSelect();
   }
 
   function clear() {
@@ -56,6 +87,7 @@ export function setupSearch({ table, state, onChange, onPick }) {
   }
 
   input.addEventListener("input", () => {
+    loadSources();
     render();
     // "Debounce": wait until typing pauses before re-filtering ~30k points,
     // instead of re-filtering on every single keystroke.
@@ -67,7 +99,7 @@ export function setupSearch({ table, state, onChange, onPick }) {
   });
 
   input.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" && matches.length > 0) pick(matches[0]);
+    if (event.key === "Enter" && picks.length > 0) pick(picks[0]);
     if (event.key === "Escape") clear();
   });
 
