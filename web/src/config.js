@@ -43,6 +43,9 @@ export const config = {
   models: {
     showWithinM: 5_000_000, // model within 5,000 km of the camera, dot beyond
     minimumPixelSize: 64, // never smaller than this on screen (enlarged when far)
+    // The selected object gets a bigger minimum so its shape is readable at
+    // the tracking distance (1,500 km); up close it still reaches true size.
+    selectedMinimumPixelSize: 140,
     maximumScale: 20_000, // cap on that enlargement
     sunIntensity: 2.0, // matches Cesium's default sunlight strength
     eclipseFloor: 0.06, // brightness left in Earth's shadow (earthshine)

@@ -42,3 +42,11 @@ body {
   fill: currentColor;
   stroke: none;
 }
+
+/* Cesium's FPS meter (dev "f" key): move it out from under the top bar and
+   the detail card, to just left of the card. */
+.cesium-performanceDisplay-defaultContainer {
+  top: calc(var(--panel-gap) * 2 + var(--topbar-height));
+  right: calc(var(--detail-card-width) + var(--panel-gap) * 2);
+  z-index: 3;
+}

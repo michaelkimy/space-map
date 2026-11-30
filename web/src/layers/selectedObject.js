@@ -141,7 +141,7 @@ export function createSelectedObjectLayer(viewer) {
       entity.model = modelUri
         ? new ModelGraphics({
             uri: modelUri,
-            minimumPixelSize: config.models.minimumPixelSize,
+            minimumPixelSize: config.models.selectedMinimumPixelSize,
             maximumScale: config.models.maximumScale,
             distanceDisplayCondition: modelRange,
             lightColor: properties.lightColor,
