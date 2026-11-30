@@ -1,7 +1,8 @@
 // Loads the static JSON files built by the Python pipeline (web/public/data/).
 // The browser never calls CelesTrak or Space-Track; it only reads these.
 
-export async function loadJson(name) {
+// onProgress(bytesSoFar): called as the file streams in (for the loader).
+export async function loadJson(name, { onProgress } = {}) {
   const url = `${import.meta.env.BASE_URL}data/${name}`;
   const response = await fetch(url);
 
@@ -13,11 +14,40 @@ export async function loadJson(name) {
       `Couldn't load ${url}. Run the pipeline first: cd pipeline && .venv/bin/python build_all.py`,
     );
   }
-  return response.json();
+  if (!onProgress || !response.body) return response.json();
+
+  // Read the download piece by piece (a "stream"), reporting progress,
+  // then decode the text and parse the JSON at the end.
+  const reader = response.body.getReader();
+  const chunks = [];
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.length;
+    onProgress(received);
+  }
+  const bytes = new Uint8Array(received);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
 }
 
 // Promise.all starts both downloads at once and waits for both to finish.
-export async function loadSpaceData() {
-  const [orbits, catalog] = await Promise.all([loadJson("orbits.json"), loadJson("catalog.json")]);
+// onProgress(totalBytesSoFar) reports both files together.
+export async function loadSpaceData({ onProgress } = {}) {
+  const progress = { orbits: 0, catalog: 0 };
+  const report = (key) => (bytes) => {
+    progress[key] = bytes;
+    onProgress?.(progress.orbits + progress.catalog);
+  };
+  const [orbits, catalog] = await Promise.all([
+    loadJson("orbits.json", { onProgress: report("orbits") }),
+    loadJson("catalog.json", { onProgress: report("catalog") }),
+  ]);
   return { orbits, catalog };
 }

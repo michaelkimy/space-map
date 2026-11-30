@@ -52,10 +52,50 @@ import { setupLocationPicker } from "./ui/locationPicker.js";
 import { createObserverMarker } from "./layers/observer.js";
 import { setupPassesList } from "./ui/passesList.js";
 import { isTypingInField } from "./ui/controls.js";
+import { createLoader } from "./ui/loader.js";
+import { setupToast, showToast } from "./ui/toast.js";
+import { loadJson } from "./data/loadData.js";
+import { formatCount } from "./data/labels.js";
+
+// ---- Loading screen ----
+const loader = createLoader();
+setupToast();
 
 // ---- Globe ----
-const viewer = createViewer("globe");
+// Creating the viewer fails if the browser can't do 3D graphics (WebGL);
+// say so on the loading screen instead of leaving a blank page.
+let viewer;
+try {
+  viewer = createViewer("globe");
+} catch (error) {
+  loader.fail(
+    "This browser can't show the 3D globe",
+    "Space Map needs WebGL (3D graphics). Try an up-to-date Chrome, Edge, Firefox, or Safari, and check that hardware acceleration is on.",
+  );
+  throw error;
+}
 setupLighting(viewer);
+
+// Satellite imagery problems (e.g. a missing or restricted Cesium token)
+// aren't fatal: tell the user and carry on.
+viewer.imageryLayers.get(0).errorEvent.addEventListener(() => {
+  showToast("Satellite imagery couldn't load, so the globe looks plain. Everything else still works.");
+});
+if (!import.meta.env.VITE_CESIUM_ION_TOKEN) {
+  showToast("Satellite imagery is unavailable (no Cesium ion token configured).");
+}
+
+// The loading screen goes away when the first globe imagery has arrived
+// (or after a few seconds, so a slow imagery server can't hold it up).
+const globeReady = new Promise((resolve) => {
+  const remove = viewer.scene.globe.tileLoadProgressEvent.addEventListener((queued) => {
+    if (queued === 0 && viewer.scene.globe.tilesLoaded) {
+      remove();
+      resolve();
+    }
+  });
+  setTimeout(resolve, 8000);
+});
 const viewMode = createViewMode(viewer);
 const selectedLayer = createSelectedObjectLayer(viewer);
 const trackingCamera = createTrackingCamera(viewer);
@@ -110,8 +150,28 @@ const detailCard = setupDetailCard({
 // ---- Tracked objects, filters, search ----
 // Load the pipeline's JSON, then draw every object and build the filters.
 // The model list is tiny; load it alongside the orbit data.
-Promise.all([loadSpaceData(), loadModelManifest()])
+loader.setStep("Downloading satellite data…");
+// version.json (tiny) tells us the download sizes, for a real progress bar.
+const sizes = await loadJson("version.json").catch(() => ({}));
+const totalBytes = (sizes.orbits_bytes ?? 0) + (sizes.catalog_bytes ?? 0);
+const megabytes = (bytes) => (bytes / 1e6).toFixed(1);
+
+Promise.all([
+  loadSpaceData({
+    onProgress: (bytes) => {
+      if (totalBytes > 0) {
+        loader.setProgress(bytes / totalBytes);
+        loader.setStep(`Downloading satellite data · ${megabytes(bytes)} of ${megabytes(totalBytes)} MB`);
+      } else {
+        loader.setStep(`Downloading satellite data · ${megabytes(bytes)} MB`);
+      }
+    },
+  }),
+  loadModelManifest(),
+])
   .then(([{ orbits, catalog }]) => {
+    loader.setStep(`Placing ${formatCount(orbits.records.length)} objects in orbit…`);
+    loader.setProgress(null);
     const table = buildObjectTable(orbits, catalog);
     const objects = createObjectsLayer(viewer, orbits, table);
     addDataCredits(viewer, orbits);
@@ -208,9 +268,17 @@ Promise.all([loadSpaceData(), loadModelManifest()])
     applyFilters();
 
     if (import.meta.env.DEV) window.objects = objects;
+    globeReady.then(() => loader.done());
   })
   .catch((error) => {
     console.error(error.message);
+    const offline = !navigator.onLine;
+    loader.fail(
+      offline ? "You're offline" : "Couldn't load the satellite data",
+      offline
+        ? "Space Map needs an internet connection to download the latest orbits. Reconnect and try again."
+        : "The orbit data didn't download. This is usually temporary.",
+    );
     const status = document.getElementById("filters-status");
     status.querySelector(".empty-state__title").textContent = "Couldn't load objects";
     status.querySelector("p:last-child").textContent = "The orbit data is missing or failed to download.";

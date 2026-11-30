@@ -9,6 +9,23 @@
     <!-- Cesium draws the globe inside this element. -->
     <div id="globe"></div>
 
+    <!-- Loading screen (src/ui/loader.js): removed once the globe is ready. -->
+    <div class="loader" id="loader" role="status" aria-live="polite">
+      <div class="loader__card">
+        <svg class="loader__logo icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="5" />
+          <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-20 12 12)" />
+        </svg>
+        <h1 class="loader__title">Space Map</h1>
+        <p class="loader__step" id="loader-step">Starting the globe…</p>
+        <progress class="loader__progress" id="loader-progress" max="1"></progress>
+        <div class="loader__error" id="loader-error" hidden>
+          <p id="loader-error-text"></p>
+          <button class="text-button" id="loader-retry">Try again</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Overlay UI. Panels float above the globe; see styles/panels.css.
          Behavior (clicks, keys) is attached in src/ui/*.js. -->
     <div class="ui">
@@ -176,6 +193,12 @@
       <div class="notice glass" id="new-data-notice" role="status" hidden>
         <span>Newer orbit data is available.</span>
         <button class="link-button" id="new-data-reload">Reload</button>
+      </div>
+
+      <!-- ============ Toast (non-fatal problems, src/ui/toast.js) ============ -->
+      <div class="notice glass" id="toast" role="status" hidden>
+        <span id="toast-text"></span>
+        <button class="link-button" id="toast-close">Dismiss</button>
       </div>
 
       <!-- ============ Time bar ============ -->

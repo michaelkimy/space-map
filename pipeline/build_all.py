@@ -48,9 +48,10 @@ def main() -> int:
 def write_version() -> None:
     """Write data/version.json: a tiny file the site polls to spot new data."""
     version = {}
-    for key, path in (("orbits_generated", fetch_orbits.OUTPUT), ("catalog_generated", build_catalog.OUTPUT)):
+    for name, path in (("orbits", fetch_orbits.OUTPUT), ("catalog", build_catalog.OUTPUT)):
         if path.exists():
-            version[key] = json.loads(path.read_text())["generated"]
+            version[f"{name}_generated"] = json.loads(path.read_text())["generated"]
+            version[f"{name}_bytes"] = path.stat().st_size  # the site's loader shows progress against this
     if version:
         common.atomic_write_bytes(common.WEB_DATA_DIR / "version.json", json.dumps(version).encode())
 
