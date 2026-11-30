@@ -219,6 +219,48 @@
         <p class="shortcut-note">Mouse: drag to rotate, scroll to zoom, right-drag to tilt. Click any dot to see what it is.</p>
       </div>
 
+      <!-- ============ About (src/ui/about.js), opened from the logo ============ -->
+      <div class="dialog dialog--wide glass" id="about" role="dialog" aria-modal="false" aria-labelledby="about-title" hidden>
+        <div class="panel-header">
+          <h2 class="detail-card__title" id="about-title">About Space Map</h2>
+          <button class="icon-button" id="about-close" aria-label="Close" title="Close (Esc)">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="about">
+          <p>
+            Every tracked object in Earth orbit (working satellites, old rocket stages, and debris) on a live
+            3D globe. Click any dot to follow it, search by name or catalog number, browse constellations in
+            <em>Spacecraft</em>, replay past launches in <em>Launches</em>, and count down to the next ones in
+            <em>Upcoming</em>.
+          </p>
+
+          <h3 class="section-title">How accurate is it?</h3>
+          <ul class="about__list">
+            <li>Positions are computed in your browser from the latest published orbits (SGP4). They're best within hours of the data and drift by kilometers per day after that; the time bar stops at ±7 days for that reason.</li>
+            <li>Launch replays are <strong>modeled</strong>: real ascent trajectories aren't public. Recent launches hand off to the delivered satellite's real orbit; older ones end in a modeled orbit. Upcoming launch directions are approximate.</li>
+            <li>3D models are simplified and only shown for spacecraft we have models for.</li>
+            <li id="about-updated">Data last updated: loading…</li>
+          </ul>
+
+          <h3 class="section-title">Your privacy</h3>
+          <p>
+            Your location (for visible passes) stays in this browser tab. It's never saved or sent anywhere: city
+            search happens on your device, and reloading the page forgets it. The site has no accounts and no tracking.
+          </p>
+
+          <h3 class="section-title">Data and credits</h3>
+          <ul class="about__list">
+            <li>Orbits: <a href="https://www.space-track.org" target="_blank" rel="noopener">Space-Track.org</a> (U.S. Space Force) and <a href="https://celestrak.org" target="_blank" rel="noopener">CelesTrak</a> (operator data for Starlink, OneWeb, Kuiper, Planet; satellite catalog)</li>
+            <li>Spacecraft types and versions: <a href="https://planet4589.org/space/gcat" target="_blank" rel="noopener">GCAT</a> (Jonathan McDowell), CC BY 4.0</li>
+            <li>Launches: <a href="https://thespacedevs.com/llapi" target="_blank" rel="noopener">Launch Library 2</a> (The Space Devs)</li>
+            <li>Cities: <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>, CC BY 4.0</li>
+            <li>ISS and Hubble models: <a href="https://github.com/nasa/NASA-3D-Resources" target="_blank" rel="noopener">NASA 3D Resources</a>; other models built for this site</li>
+            <li>Globe: <a href="https://cesium.com" target="_blank" rel="noopener">CesiumJS and Cesium ion</a> (imagery; NASA Black Marble night lights); orbit math: <a href="https://github.com/shashwatak/satellite-js" target="_blank" rel="noopener">satellite.js</a></li>
+          </ul>
+        </div>
+      </div>
+
       <!-- ============ First-visit hint ============ -->
       <div class="hint glass" id="first-hint" hidden>
         Click any dot to see what it is · <span class="kbd">/</span> search · <span class="kbd">?</span> shortcuts

@@ -55,6 +55,7 @@ import { isTypingInField } from "./ui/controls.js";
 import { createLoader } from "./ui/loader.js";
 import { setupToast, showToast } from "./ui/toast.js";
 import { setupShortcuts } from "./ui/shortcuts.js";
+import { setupAbout } from "./ui/about.js";
 import { loadJson } from "./data/loadData.js";
 import { formatCount } from "./data/labels.js";
 
@@ -130,6 +131,7 @@ const topBar = setupTopBar({
 });
 setupLeftPanel();
 const timeBar = setupTimeBar(viewer);
+const about = setupAbout();
 const shortcuts = setupShortcuts({ selectMode: (mode) => topBar.selectMode(mode), goLive: () => timeBar.exitReplay() });
 setupLocationPicker();
 const passesList = setupPassesList(viewer);
@@ -177,6 +179,7 @@ Promise.all([
     const table = buildObjectTable(orbits, catalog);
     const objects = createObjectsLayer(viewer, orbits, table);
     addDataCredits(viewer, orbits);
+    about.setUpdated(orbits.generated);
 
     // Left open for hours? Offer a reload when the pipeline publishes newer data.
     watchForNewData(orbits.generated, () => {
