@@ -2,13 +2,14 @@
 // countdowns, their pads on the globe, and an approximate planned launch
 // direction for the selected launch.
 import { ArcType, Cartesian3, Color, PolylineDashMaterialProperty } from "cesium";
-import { buildLaunchIndex, loadLaunches } from "../data/launches.js";
+import { buildLaunchIndex, launchTitle, loadLaunches } from "../data/launches.js";
 import { destination } from "../data/replay.js";
 import { buildUpcoming, countdown, hasCountdown, loadUpcoming, plannedAzimuth, plannedInclination, whenLabel } from "../data/upcoming.js";
 import { createPadsLayer } from "../layers/pads.js";
 import { searchItems } from "../data/textSearch.js";
 import { upcomingStatusKind } from "./launchCard.js";
 import { config } from "../config.js";
+import { isTypingInField } from "./controls.js";
 
 const DEG = Math.PI / 180;
 
@@ -41,6 +42,29 @@ export function setupUpcomingMode({ viewer, orbits, table, objects, selection, c
   let ticker = null;
   const clocks = []; // [{ element, launch }] list countdowns, refreshed every second
   let cardClock = null; // the open card's countdown
+  let selectedPad = null; // pad of the launch last opened (arc showing)
+
+  // Second Esc (the first closes the card, in launchesMode.js): clear the
+  // arc and pad highlight and fly back out to whole-Earth height.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !active || card.isOpen() || !selectedPad || isTypingInField(event)) return;
+    const pad = selectedPad;
+    clearChoice();
+    viewer.camera.flyTo({
+      destination: Cartesian3.fromDegrees(pad.lon, pad.lat, config.initialView.height),
+      duration: config.camera.flyDurationSec,
+    });
+    document.activeElement?.blur?.();
+    event.stopImmediatePropagation();
+  });
+
+  function clearChoice() {
+    if (arc) viewer.entities.remove(arc);
+    arc = null;
+    pads.setSelected(null);
+    selectedPad = null;
+    cardClock = null;
+  }
 
   const label = (launch) => (hasCountdown(launch) ? countdown(Date.parse(launch.net)) : whenLabel(launch));
 
@@ -63,7 +87,7 @@ export function setupUpcomingMode({ viewer, orbits, table, objects, selection, c
       const row = el("button", "launch-row");
       const text = el("span", "launch-row__text");
       text.append(
-        el("span", "launch-row__title", launch.mission ?? launch.name),
+        el("span", "launch-row__title", launchTitle(launch)),
         el("span", "launch-row__meta", [launch.rocket, pad?.location].filter(Boolean).join(" · ")),
       );
       const side = el("span", "launch-row__side");
@@ -113,6 +137,7 @@ export function setupUpcomingMode({ viewer, orbits, table, objects, selection, c
     const pad = data.pads.get(launch.padId);
     selection.clear();
     pads.setSelected(pad ?? null);
+    selectedPad = pad ?? null;
     const direction = drawDirection(launch, pad);
     cardClock = { element: card.showUpcoming(launch, pad, { when: label(launch), direction }), launch };
     if (pad) {
@@ -181,10 +206,7 @@ export function setupUpcomingMode({ viewer, orbits, table, objects, selection, c
     leftPanel.classList.remove("is-launches");
     panelElement.hidden = true;
     pads.show(false);
-    pads.setSelected(null);
-    if (arc) viewer.entities.remove(arc);
-    arc = null;
-    cardClock = null;
+    clearChoice();
     card.close();
     objects.setHighlight(null);
   }
@@ -197,7 +219,7 @@ export function setupUpcomingMode({ viewer, orbits, table, objects, selection, c
         if (!data) return [];
         // data.launches is soonest first; keep that order within a rank.
         return searchItems(data.launches, query, 3).map((launch) => ({
-          title: launch.mission ?? launch.name,
+          title: launchTitle(launch),
           meta: `Upcoming · ${label(launch)} · ${launch.rocket ?? ""}`,
           pick: () => showLaunch(launch),
         }));

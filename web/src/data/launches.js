@@ -67,3 +67,13 @@ export function buildLaunchIndex(launchesJson, table) {
     },
   };
 }
+
+// A launch's display title: its mission name, except for placeholders like
+// "Unknown Payload", where the rocket says more ("Kinetica 1 launch").
+const PLACEHOLDER_MISSION = /^unknown( payload)?$/i;
+export function launchTitle(launch) {
+  const mission = launch.mission?.trim();
+  if (!mission) return launch.name;
+  if (PLACEHOLDER_MISSION.test(mission)) return launch.rocket ? `${launch.rocket} launch` : launch.name;
+  return mission;
+}

@@ -2,7 +2,7 @@
 // panel's pad/launch lists, and the launch card. Satellites fade into the
 // background (an empty highlight fades every dot).
 import { Cartesian3, Credit, JulianDate } from "cesium";
-import { buildLaunchIndex, loadLaunches } from "../data/launches.js";
+import { buildLaunchIndex, launchTitle, loadLaunches } from "../data/launches.js";
 import { makeSatrec, ommOf } from "../data/orbitMath.js";
 import { planReplay, replayTiming } from "../data/replay.js";
 import { formatDistance, formatSpeed } from "../data/units.js";
@@ -12,12 +12,21 @@ import { createReplayLayer } from "../layers/replay.js";
 import { setupLaunchCard } from "./launchCard.js";
 import { setupLaunchesPanel } from "./launchesPanel.js";
 import { config } from "../config.js";
+import { isTypingInField } from "./controls.js";
 
 const PHASE_LABELS = {
   countdown: "Countdown",
   first_stage: "First stage",
   second_stage: "Second stage",
   orbit: "In orbit",
+};
+
+// Why a replay is modeled instead of handing off to a real orbit
+// (plan.reason from data/replay.js).
+const MODELED_NOTES = {
+  untracked: "Modeled ascent and orbit: none of this launch's objects are tracked today.",
+  old: "Modeled ascent and orbit: today's orbit data only reaches back about 30 days.",
+  mismatch: "Modeled ascent and orbit: the tracked orbit doesn't fit a typical ascent from this pad.",
 };
 
 // T-00:42 / T+08:30
@@ -41,6 +50,7 @@ export function setupLaunchesMode({ viewer, orbits, table, objects, selection, c
   let index = null; // built the first time it's needed (mode, search or link)
   let indexPromise = null;
   let active = false;
+  let selectedPad = null;
 
   const panel = setupLaunchesPanel({
     container: panelElement,
@@ -48,10 +58,7 @@ export function setupLaunchesMode({ viewer, orbits, table, objects, selection, c
     onLaunchClick: (i) => openLaunch(i),
   });
   const card = setupLaunchCard({
-    onClose: () => {
-      if (timeBar.isReplaying()) timeBar.exitReplay();
-      card.close();
-    },
+    onClose: () => closeCard(),
     onReplay: (launch) => startReplay(launch),
     onObjectClick: (i) => {
       card.close();
@@ -59,16 +66,43 @@ export function setupLaunchesMode({ viewer, orbits, table, objects, selection, c
     },
   });
 
-  // Esc closes the launch card (and ends a replay) when nothing is selected.
-  // Selection's own Esc handler runs first and stops the key if it used it.
+  // Closing the card also ends a replay.
+  function closeCard() {
+    if (timeBar.isReplaying()) timeBar.exitReplay();
+    card.close();
+  }
+
+  // Esc steps back one layer per press: launch card (and replay) -> pad ->
+  // all pads, back out at whole-Earth height. Selection's own Esc handler
+  // runs first; each handler that acts calls stopImmediatePropagation(), so
+  // later handlers (Upcoming mode's) don't also act on the same press.
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && card.isOpen() && !event.target.closest?.("input")) {
-      if (timeBar.isReplaying()) timeBar.exitReplay();
-      card.close();
+    if (event.key !== "Escape" || isTypingInField(event)) return;
+    if (card.isOpen()) {
+      closeCard(); // the card is shared, so this also covers Upcoming mode
+    } else if (active && selectedPad) {
+      const pad = selectedPad;
+      selectPad(null);
+      flyOut(pad);
+    } else {
+      return;
     }
+    document.activeElement?.blur?.(); // drop the focus ring on the clicked row
+    event.stopImmediatePropagation();
   });
 
+  function flyOut(pad) {
+    viewer.camera.flyTo({
+      destination: Cartesian3.fromDegrees(pad.lon, pad.lat, config.initialView.height),
+      duration: config.camera.flyDurationSec,
+    });
+  }
+
+  // Picking a pad (or "All pads") closes any open launch card: it belongs
+  // to the previous pad.
   function selectPad(pad) {
+    closeCard();
+    selectedPad = pad;
     pads.setSelected(pad);
     panel.showPad(pad);
     if (pad) {
@@ -111,7 +145,7 @@ export function setupLaunchesMode({ viewer, orbits, table, objects, selection, c
     const note =
       replayInfo.plan.mode === "handoff"
         ? `Modeled ascent, then the real orbit of ${replayInfo.objectName}.`
-        : "Modeled ascent and orbit (the exact trajectory isn't public).";
+        : MODELED_NOTES[replayInfo.plan.reason];
     card.setReplayStatus({
       clock: missionClock(seconds),
       phase: state.phase === "orbit" && replayInfo.plan.mode === "handoff" ? `In orbit: ${replayInfo.objectName}` : PHASE_LABELS[state.phase],
@@ -199,6 +233,7 @@ export function setupLaunchesMode({ viewer, orbits, table, objects, selection, c
     panelElement.hidden = true;
     pads.show(false);
     pads.setSelected(null);
+    selectedPad = null;
     if (index) panel.showPad(null);
     card.close();
     objects.setHighlight(null);
@@ -227,7 +262,7 @@ export function setupLaunchesMode({ viewer, orbits, table, objects, selection, c
       results(query) {
         if (!index) return [];
         const launches = searchItems(index.launches, query, 4, (a, b) => b.net.localeCompare(a.net)).map((launch) => ({
-          title: launch.mission ?? launch.name,
+          title: launchTitle(launch),
           meta: `Launch · ${searchDate.format(new Date(launch.net))} · ${launch.rocket ?? ""}`,
           pick: () => showLaunch(index.byId.get(launch.id)),
         }));

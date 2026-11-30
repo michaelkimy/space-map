@@ -6,9 +6,10 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 **Purpose:** Personal project and Claude Code learning. Professional look and feel.
 **Platform:** Desktop browser first. Mobile is out of scope for v1.
 **Status (2026-11-30):** All 8 phases built and deployed to https://michaelkimy.github.io/space-map/ (GitHub Pages, refreshed every 2 hours). Remaining:
-- **Space-Track data-sharing confirmation** (SPOC.SPACE.DataSharing@spaceforce.mil).
-- **Phase 6 done check** (Vandenberg Falcon 9 replay into its real orbit) once the launch history download completes.
-- **Browser checks:** user-measured 58–60 fps idle and 53–54 fps at 1000× while dragging; still open: fps with a model tracked, the reported "model above the orbit line" (math checked: positions agree to 0.000 km), and click-throughs of Launches/Upcoming and the polish features.
+- **Cesium ion token returns 401** since it was restricted (2026-11-30): imagery fails on localhost and the live site (black globe). Fix in the Cesium ion dashboard.
+- **Space-Track data-sharing confirmation** (SPOC.SPACE.DataSharing@spaceforce.mil; email drafted 2026-11-30).
+- **Phase 6 done check** (Vandenberg Falcon 9 replay into its real orbit): history complete (7,689 launches), but every Vandenberg launch in the last 30 days is classified; waiting for the next public one (Starlink Group 15-21, NET Dec 2026). The hand-off itself is confirmed (Progress MS-36 from Baikonur).
+- **Browser checks:** user-measured 58–60 fps idle and 53–54 fps at 1000× while dragging; Launches/Upcoming clicked through 2026-11-30 (fixes: search covers launches and pads, `?launch=` links, modeled-replay reasons, Upcoming list layout, Esc steps). Still open: fps with a model tracked, the reported "model above the orbit line" (math checked: positions agree to 0.000 km), and the polish features.
 
 ---
 
@@ -371,7 +372,7 @@ Steps:
 - [x] **2. Linking:** in the browser (`data/launches.js`): pads with launches, and COSPAR designator → objects still in orbit.
 - [x] **3. Launches mode:** pads sized by launch count, pad → launch list with outcome badges, launch card with resulting objects.
 - [x] **4. Replays:** modeled ascent (S-curve climb, great-circle path, azimuth from inclination), hand-off to the real orbit for recent launches, Falcon 9 full stack → second stage at separation, live T+ readout. New `falcon9` model (used for every rocket for now).
-- [ ] **5. Wrap-up:** docs done. *Done check pending:* the recent Vandenberg Falcon 9 launches in the partial data are classified (no public orbits); once the history download reaches the present, a recent Vandenberg Starlink launch should replay with a real hand-off.
+- [ ] **5. Wrap-up:** docs done; hand-off confirmed in the browser with Progress MS-36 (Baikonur, 2026-11-24). *Done check pending:* every Vandenberg launch from 2026-10-31 to 2026-11-30 is classified or just outside the 30-day window (Starlink 15-18 missed by ~2 h); the next public Vandenberg launch (Starlink Group 15-21) should replay with a real hand-off.
 
 ### Phase 7: Upcoming
 - Upcoming launch list, countdowns, live-stream links, pad highlight and planned launch direction.

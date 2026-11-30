@@ -68,7 +68,7 @@ export function whenLabel(launch) {
   const date = new Date(launch.net);
   if (TIMED.has(launch.precision) || !launch.precision) return null;
   const p = launch.precision;
-  const month = date.toLocaleString(undefined, { month: "long", timeZone: "UTC" });
+  const month = date.toLocaleString(undefined, { month: "short", timeZone: "UTC" }); // "Dec": fits the list
   const year = date.getUTCFullYear();
   if (p === "Day" || p.startsWith("Morning") || p.startsWith("Afternoon") || p.startsWith("Night")) {
     return `NET ${date.toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })}`;

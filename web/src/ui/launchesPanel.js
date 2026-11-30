@@ -1,5 +1,6 @@
 // Left panel in Launches mode: the busiest pads, or one pad's launches.
 import { formatCount } from "../data/labels.js";
+import { launchTitle } from "../data/launches.js";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -59,7 +60,7 @@ export function setupLaunchesPanel({ container, onPadClick, onLaunchClick }) {
       const row = el("button", "launch-row");
       const text = el("span", "launch-row__text");
       text.append(
-        el("span", "launch-row__title", launch.mission ?? launch.name),
+        el("span", "launch-row__title", launchTitle(launch)),
         el("span", "launch-row__meta", `${dateFormat.format(new Date(launch.net))} · ${launch.rocket ?? ""}`),
       );
       const badge = el("span", "badge", launch.status ?? "");

@@ -165,13 +165,17 @@ a.launch-row {
 
 .launch-row__countdown {
   flex: none;
+  white-space: nowrap; /* "T−2d 05:36:50" stays on one line */
   font-family: var(--font-mono);
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
 }
 
+/* flex: none = this column never shrinks; the title beside it truncates
+   with "…" instead of the countdown wrapping. */
 .launch-row__side {
+  flex: none;
   display: flex;
   flex-direction: column;
   align-items: flex-end;

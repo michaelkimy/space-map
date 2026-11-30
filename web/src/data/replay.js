@@ -119,8 +119,14 @@ export function planReplay(launch, pad, satrec, nowMs = Date.now()) {
   // (it barely changes over the years), otherwise from the orbit type.
   const [nominalInc, nominalAlt] = NOMINAL_ORBITS[launch.orbit] ?? NOMINAL_ORBITS.LEO;
   const inclination = satrec ? satrec.inclo : nominalInc !== null ? nominalInc * DEG : Math.abs(padLat);
+  // Why there's no hand-off (shown on the launch card):
+  // "untracked" = none of its objects are tracked today (decayed,
+  //   classified, or not cataloged yet);
+  // "old" = tracked, but today's orbit data can't say where it was back then;
+  // "mismatch" = recent, but the real orbit isn't near a typical ascent.
+  const reason = !satrec ? "untracked" : !recent ? "old" : "mismatch";
   return {
-    mode: "modeled", t0, padLat, padLon, satrec: null,
+    mode: "modeled", reason, t0, padLat, padLon, satrec: null,
     tEnd: NOMINAL_ASCENT_SEC, bearing: launchAzimuth(inclination, padLat),
     downrangeKm: TYPICAL_DOWNRANGE_KM, hEnd: nominalAlt,
   };

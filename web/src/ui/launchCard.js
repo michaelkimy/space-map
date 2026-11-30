@@ -1,6 +1,7 @@
 // Launch details card (Launches mode): slides in on the right, like the
 // object detail card. Shows the launch, and the objects it put in orbit
 // that are still there (click one to select it).
+import { launchTitle } from "../data/launches.js";
 import { OBJECT_TYPE_LABELS } from "../data/labels.js";
 import { statusKind } from "./launchesPanel.js";
 import { writeLaunchParam } from "./launchUrl.js";
@@ -40,7 +41,7 @@ export function setupLaunchCard({ onClose, onObjectClick, onReplay }) {
   return {
     // launch: from data/launches.js; pad: its pad; objects: object indices.
     show(launch, pad, objects, table) {
-      title.textContent = launch.mission ?? launch.name;
+      title.textContent = launchTitle(launch);
       subtitle.textContent = launch.rocket ?? "";
 
       const badge = el("span", "badge", launch.statusName ?? launch.status ?? "Unknown");
@@ -101,7 +102,7 @@ export function setupLaunchCard({ onClose, onObjectClick, onReplay }) {
     // Upcoming launch: big countdown (returned so Upcoming mode can tick it),
     // window, weather, planned direction, and webcast links.
     showUpcoming(launch, pad, { when, direction }) {
-      title.textContent = launch.mission ?? launch.name;
+      title.textContent = launchTitle(launch);
       subtitle.textContent = launch.rocket ?? "";
 
       const clock = el("div", "upcoming-countdown", when);
