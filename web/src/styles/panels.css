@@ -7,6 +7,10 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* Closed cards wait just off-screen (they slide in). "clip" cuts them off
+     without making this box scrollable, so nothing (a script, keyboard
+     focus) can scroll the page sideways toward them. */
+  overflow: clip;
 }
 
 /* ---- Shared glass panel look ---- */
