@@ -5,7 +5,7 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 **Owner:** Michael Kim
 **Purpose:** Personal project and Claude Code learning. Professional look and feel.
 **Platform:** Desktop browser first. Mobile is out of scope for v1.
-**Status:** Phases 1–6 built (Phase 6's done check waits for the launch history download). Deploying waits for the hosting decision. Browser checks still open: frame rate at ~32k objects, and click-throughs for Phases 3–6 (incl. the model viewer). Next: Phase 7 (upcoming).
+**Status:** Phases 1–7 built (Phase 6's done check waits for the launch history download). Deploying waits for the hosting decision. Browser checks still open: frame rate at ~32k objects, and click-throughs for Phases 3–7 (incl. the model viewer). Next: Phase 8 (polish).
 
 ---
 
@@ -372,6 +372,13 @@ Steps:
 ### Phase 7: Upcoming
 - Upcoming launch list, countdowns, live-stream links, pad highlight and planned launch direction.
 - **Done when:** the next scheduled launches show with accurate countdowns.
+
+Steps:
+- [x] **1. Upcoming mode:** list with per-second countdowns and Go/TBC/TBD/Hold badges; date-precision labels (NET day / month, quarter, half, year) instead of fake-precise countdowns.
+- [x] **2. Globe:** pads with upcoming launches; dashed planned-direction arc (~2,000 km). Direction from the same pad's last launch in the same mission series (real satellite inclinations), then ISS / orbit type, the pad's recent launches, Vandenberg's typical SSO; Vandenberg and polar orbits head south. Labeled approximate.
+- [x] **3. Upcoming card:** big countdown, window, weather chance, direction and its basis, webcast links; "Launch time reached: waiting for the outcome" after T-0.
+- [x] **4. Freshness:** `upcoming.json` refreshes every scheduled run (2 h); the existing "newer data" notice covers it (every run regenerates both files).
+- [x] **5. Wrap-up:** countdowns computed from Launch Library's NET (checked against a manual calculation); accurate to within the data's age (≤ 2 h for time changes). *Not yet confirmed in the browser.*
 
 ### Phase 8: Polish
 - Loading screen, transitions, keyboard shortcuts (Esc, space to play/pause, `/` to search).
