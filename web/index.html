@@ -229,7 +229,7 @@
           <dt><span class="kbd">Space</span></dt><dd>Play / pause time</dd>
           <dt><span class="kbd">L</span></dt><dd>Back to live</dd>
           <dt><span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span></dt><dd>Live · Launches · Upcoming</dd>
-          <dt><span class="kbd">/</span></dt><dd>Search satellites</dd>
+          <dt><span class="kbd">/</span></dt><dd>Search satellites, launches, pads</dd>
           <dt><span class="kbd">Esc</span></dt><dd>Back / close</dd>
           <dt><span class="kbd">?</span></dt><dd>Show this list</dd>
         </dl>
@@ -247,7 +247,7 @@
         <div class="about">
           <p>
             Every tracked object in Earth orbit (working satellites, old rocket stages, and debris) on a live
-            3D globe. Click any dot to follow it, search by name or catalog number, browse constellations in
+            3D globe. Click any dot to follow it, search by name, catalog number, launch, or pad, browse constellations in
             <em>Spacecraft</em>, replay past launches in <em>Launches</em>, and count down to the next ones in
             <em>Upcoming</em>.
           </p>
@@ -256,7 +256,7 @@
           <ul class="about__list">
             <li>Positions are computed in your browser from the latest published orbits (SGP4). They're best within hours of the data and drift by kilometers per day after that; the time bar stops at ±7 days for that reason.</li>
             <li>Launch replays are <strong>modeled</strong>: real ascent trajectories aren't public. Recent launches hand off to the delivered satellite's real orbit; older ones end in a modeled orbit. Upcoming launch directions are approximate.</li>
-            <li>3D models are simplified and only shown for spacecraft we have models for.</li>
+            <li>3D models are simplified. Well-known spacecraft have their own; everything else gets a generic model for its kind (satellite, rocket stage, or debris).</li>
             <li id="about-updated">Data last updated: loading…</li>
           </ul>
 
