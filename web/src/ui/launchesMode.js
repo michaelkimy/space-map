@@ -53,6 +53,15 @@ export function setupLaunchesMode({ viewer, orbits, table, objects, selection, c
     },
   });
 
+  // Esc closes the launch card (and ends a replay) when nothing is selected.
+  // Selection's own Esc handler runs first and stops the key if it used it.
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && card.isOpen() && !event.target.closest?.("input")) {
+      if (timeBar.isReplaying()) timeBar.exitReplay();
+      card.close();
+    }
+  });
+
   function selectPad(pad) {
     pads.setSelected(pad);
     panel.showPad(pad);

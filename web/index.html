@@ -35,20 +35,21 @@
           class="icon-button"
           id="left-panel-toggle"
           aria-label="Toggle side panel"
+          title="Show or hide the side panel"
           aria-controls="left-panel"
           aria-expanded="true"
         >
           <svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
         </button>
 
-        <div class="top-bar__brand">
+        <button class="top-bar__brand" id="about-open" title="About Space Map">
           <!-- Placeholder logo mark: a planet with an orbit ring. -->
           <svg class="top-bar__logo icon" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="5" />
             <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-20 12 12)" />
           </svg>
           Space Map
-        </div>
+        </button>
 
         <nav class="tabs" role="tablist" aria-label="Mode" id="mode-tabs">
           <button class="tab" role="tab" aria-selected="true" data-tab="live">Live</button>
@@ -74,14 +75,18 @@
         </div>
 
         <div class="segmented" role="group" aria-label="Globe style" id="view-mode-toggle">
-          <button class="segmented__option" aria-pressed="true" data-value="photoreal">Photoreal</button>
-          <button class="segmented__option" aria-pressed="false" data-value="data">Data</button>
+          <button class="segmented__option" aria-pressed="true" data-value="photoreal" title="Satellite imagery, day and night">Photoreal</button>
+          <button class="segmented__option" aria-pressed="false" data-value="data" title="Plain dark globe: objects stand out">Data</button>
         </div>
 
         <div class="segmented" role="group" aria-label="Units" id="units-toggle">
           <button class="segmented__option" aria-pressed="true" data-value="km">km</button>
           <button class="segmented__option" aria-pressed="false" data-value="mi">mi</button>
         </div>
+
+        <button class="icon-button" id="shortcuts-open" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10" /></svg>
+        </button>
       </header>
 
       <!-- ============ Left panel ============ -->
@@ -123,7 +128,7 @@
             <h2 class="detail-card__title" id="detail-card-title">Details</h2>
             <p class="detail-card__subtitle" id="detail-card-subtitle"></p>
           </div>
-          <button class="icon-button" id="detail-card-close" aria-label="Back to globe">
+          <button class="icon-button" id="detail-card-close" aria-label="Back to globe" title="Back to globe (Esc)">
             <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
         </div>
@@ -182,7 +187,7 @@
             <h2 class="detail-card__title" id="launch-card-title">Launch</h2>
             <p class="detail-card__subtitle" id="launch-card-subtitle"></p>
           </div>
-          <button class="icon-button" id="launch-card-close" aria-label="Close launch details">
+          <button class="icon-button" id="launch-card-close" aria-label="Close launch details" title="Close (Esc)">
             <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
         </div>
@@ -195,6 +200,30 @@
         <button class="link-button" id="new-data-reload">Reload</button>
       </div>
 
+      <!-- ============ Keyboard shortcuts panel (src/ui/shortcuts.js) ============ -->
+      <div class="dialog glass" id="shortcuts" role="dialog" aria-modal="false" aria-labelledby="shortcuts-title" hidden>
+        <div class="panel-header">
+          <h2 class="detail-card__title" id="shortcuts-title">Keyboard shortcuts</h2>
+          <button class="icon-button" id="shortcuts-close" aria-label="Close" title="Close (Esc)">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <dl class="shortcut-list">
+          <dt><span class="kbd">Space</span></dt><dd>Play / pause time</dd>
+          <dt><span class="kbd">L</span></dt><dd>Back to live</dd>
+          <dt><span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span></dt><dd>Live · Launches · Upcoming</dd>
+          <dt><span class="kbd">/</span></dt><dd>Search satellites</dd>
+          <dt><span class="kbd">Esc</span></dt><dd>Back / close</dd>
+          <dt><span class="kbd">?</span></dt><dd>Show this list</dd>
+        </dl>
+        <p class="shortcut-note">Mouse: drag to rotate, scroll to zoom, right-drag to tilt. Click any dot to see what it is.</p>
+      </div>
+
+      <!-- ============ First-visit hint ============ -->
+      <div class="hint glass" id="first-hint" hidden>
+        Click any dot to see what it is · <span class="kbd">/</span> search · <span class="kbd">?</span> shortcuts
+      </div>
+
       <!-- ============ Toast (non-fatal problems, src/ui/toast.js) ============ -->
       <div class="notice glass" id="toast" role="status" hidden>
         <span id="toast-text"></span>
@@ -203,7 +232,7 @@
 
       <!-- ============ Time bar ============ -->
       <footer class="time-bar glass">
-        <button class="icon-button" id="play-pause" aria-label="Pause">
+        <button class="icon-button" id="play-pause" aria-label="Pause" title="Play / pause (Space)">
           <!-- Both icons are here; timeBar.js shows the one that fits. -->
           <svg class="icon icon--filled" viewBox="0 0 24 24" data-icon="pause">
             <rect x="6" y="5" width="4" height="14" rx="1" />
@@ -232,7 +261,7 @@
           aria-label="Time (±7 days from now)"
         />
 
-        <button class="text-button" id="back-to-live" disabled>Back to live</button>
+        <button class="text-button" id="back-to-live" title="Back to the current time (L)" disabled>Back to live</button>
 
         <output class="time-bar__clock" id="utc-clock">----/--/-- --:--:-- UTC</output>
       </footer>

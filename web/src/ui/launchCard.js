@@ -143,6 +143,7 @@ export function setupLaunchCard({ onClose, onObjectClick, onReplay }) {
       return clock;
     },
     close: () => setOpen(false),
+    isOpen: () => card.classList.contains("is-open"),
   };
 }
 

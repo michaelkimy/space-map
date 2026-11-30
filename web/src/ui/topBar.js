@@ -1,10 +1,9 @@
 // Top bar: mode tabs, search box, Photoreal/Data and km/mi toggles.
-// The controls switch visually for now; later steps and phases give them
-// real effects through the callbacks below.
+// Their effects come through the callbacks below.
 import { isTypingInField, setupSegmented, setupTabs } from "./controls.js";
 
 export function setupTopBar({ onModeChange, onViewModeChange, onUnitsChange } = {}) {
-  setupTabs(document.getElementById("mode-tabs"), null, onModeChange);
+  const modeTabs = setupTabs(document.getElementById("mode-tabs"), null, onModeChange);
   setupSegmented(document.getElementById("view-mode-toggle"), onViewModeChange);
   setupSegmented(document.getElementById("units-toggle"), onUnitsChange);
 
@@ -20,4 +19,7 @@ export function setupTopBar({ onModeChange, onViewModeChange, onUnitsChange } = 
       search.blur();
     }
   });
+
+  // Lets keyboard shortcuts switch modes as if the tab were clicked.
+  return { selectMode: (mode) => modeTabs.select(mode) };
 }

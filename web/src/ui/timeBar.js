@@ -115,6 +115,7 @@ export function setupTimeBar(viewer) {
     pauseIcon.hidden = !playing;
     playIcon.hidden = playing;
     playButton.setAttribute("aria-label", playing ? "Pause" : "Play");
+    playButton.title = playing ? "Pause (Space)" : "Play (Space)";
 
     if (!scrubbing) {
       scrubber.value = String(JulianDate.secondsDifference(clock.currentTime, clock.startTime));

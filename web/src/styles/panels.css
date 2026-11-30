@@ -327,3 +327,74 @@
 #toast {
   bottom: calc(var(--timebar-height) + var(--panel-gap) * 2 + 48px);
 }
+
+/* The logo is a button (opens About); keep it looking like a heading. */
+button.top-bar__brand {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+button.top-bar__brand:hover {
+  background: var(--color-hover);
+}
+
+/* ---- Dialogs (shortcuts, About): centered glass panel ---- */
+.dialog {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(420px, 90vw);
+  max-height: 80vh;
+  overflow-y: auto;
+  z-index: 2;
+  background: var(--color-glass-strong);
+}
+
+.shortcut-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3) var(--space-4);
+  margin: 0;
+  padding: var(--space-4);
+}
+
+.shortcut-list dt {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.shortcut-list dd {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.shortcut-note {
+  padding: 0 var(--space-4) var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-faint);
+  line-height: 1.5;
+}
+
+/* ---- First-visit hint: under the top bar, centered ---- */
+.hint {
+  position: absolute;
+  top: calc(var(--panel-gap) * 2 + var(--topbar-height));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  transition: opacity 400ms var(--ease-out);
+}
+
+.hint.is-gone {
+  opacity: 0;
+  pointer-events: none;
+}

@@ -54,6 +54,7 @@ import { setupPassesList } from "./ui/passesList.js";
 import { isTypingInField } from "./ui/controls.js";
 import { createLoader } from "./ui/loader.js";
 import { setupToast, showToast } from "./ui/toast.js";
+import { setupShortcuts } from "./ui/shortcuts.js";
 import { loadJson } from "./data/loadData.js";
 import { formatCount } from "./data/labels.js";
 
@@ -119,7 +120,7 @@ function applyMode(mode) {
   const modes = mode === "launches" ? [upcomingMode, launchesMode] : [launchesMode, upcomingMode];
   for (const m of modes) m?.setMode(mode);
 }
-setupTopBar({
+const topBar = setupTopBar({
   onModeChange: (mode) => {
     currentMode = mode;
     applyMode(mode);
@@ -129,6 +130,7 @@ setupTopBar({
 });
 setupLeftPanel();
 const timeBar = setupTimeBar(viewer);
+const shortcuts = setupShortcuts({ selectMode: (mode) => topBar.selectMode(mode), goLive: () => timeBar.exitReplay() });
 setupLocationPicker();
 const passesList = setupPassesList(viewer);
 
@@ -268,7 +270,10 @@ Promise.all([
     applyFilters();
 
     if (import.meta.env.DEV) window.objects = objects;
-    globeReady.then(() => loader.done());
+    globeReady.then(() => {
+      loader.done();
+      shortcuts.showHint();
+    });
   })
   .catch((error) => {
     console.error(error.message);
