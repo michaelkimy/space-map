@@ -164,8 +164,9 @@ export function setupLaunchesMode({ viewer, orbits, table, objects, selection, c
   return {
     setMode(mode) {
       if (mode === "launches") enter();
-      else exit(); // "live" (and "upcoming" until Phase 7)
+      else exit();
     },
+    card, // shared with Upcoming mode (one launch card on screen)
     // For selection.js: pads get the first chance at clicks and hovers.
     handleClick(position) {
       if (!active || !index) return false;

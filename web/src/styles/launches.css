@@ -144,3 +144,36 @@
 .replay-status__note {
   color: var(--color-text-faint);
 }
+
+/* ---- Upcoming ---- */
+.upcoming-countdown {
+  margin-bottom: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+#launch-card-body .badge + .details {
+  margin-top: 0;
+}
+
+a.launch-row {
+  color: inherit;
+  text-decoration: none;
+}
+
+.launch-row__countdown {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.launch-row__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}

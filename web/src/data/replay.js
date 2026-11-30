@@ -66,14 +66,16 @@ export function bearingDistance(lat1, lon1, lat2, lon2) {
 
 // Launch direction (radians from north) to reach `inclination` from a pad
 // at `latitude`: sin(azimuth) = cos(inclination) / cos(latitude).
-// Prograde orbits go north-east; retrograde (inclination > 90°, e.g.
-// sun-synchronous) go south. Inclinations below the pad's latitude can't
-// be reached directly, so those launch due east.
-export function launchAzimuth(inclination, latitude) {
+// Each inclination can be reached heading north or south. Prograde orbits
+// default to north-east; retrograde (inclination > 90°, e.g. sun-
+// synchronous) and preferSouth (pads that only launch south, like
+// Vandenberg; polar orbits) take the southward direction. Inclinations
+// below the pad's latitude can't be reached directly: due east.
+export function launchAzimuth(inclination, latitude, preferSouth = false) {
   const ratio = Math.cos(inclination) / Math.cos(latitude);
   if (Math.abs(ratio) >= 1) return Math.PI / 2;
   const azimuth = Math.asin(ratio); // north-east (or north-west if retrograde)
-  return inclination > Math.PI / 2 ? Math.PI - azimuth : azimuth; // retrograde: head south
+  return inclination > Math.PI / 2 || preferSouth ? Math.PI - azimuth : azimuth;
 }
 
 function geodeticOf(satrec, timeMs) {

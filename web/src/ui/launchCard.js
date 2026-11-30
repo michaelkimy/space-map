@@ -12,6 +12,7 @@ function el(tag, className, text) {
 }
 
 const dateTimeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: "short" });
 const OBJECT_LIST_LIMIT = 50;
 
 export function setupLaunchCard({ onClose, onObjectClick, onReplay }) {
@@ -90,6 +91,65 @@ export function setupLaunchCard({ onClose, onObjectClick, onReplay }) {
         el("span", "replay-status__note", status.note),
       );
     },
+    // Upcoming launch: big countdown (returned so Upcoming mode can tick it),
+    // window, weather, planned direction, and webcast links.
+    showUpcoming(launch, pad, { when, direction }) {
+      title.textContent = launch.mission ?? launch.name;
+      subtitle.textContent = launch.rocket ?? "";
+
+      const clock = el("div", "upcoming-countdown", when);
+      const badge = el("span", "badge", launch.statusName ?? launch.status ?? "");
+      badge.dataset.kind = upcomingStatusKind(launch.status);
+
+      const details = el("dl", "details");
+      const windowText =
+        launch.windowStart && launch.windowEnd && launch.windowStart !== launch.windowEnd
+          ? `${dateTimeFormat.format(new Date(launch.windowStart))} – ${timeFormat.format(new Date(launch.windowEnd))}`
+          : null;
+      const rows = [
+        ["Launch time", dateTimeFormat.format(new Date(launch.net))],
+        ["Window", windowText],
+        ["Provider", launch.provider],
+        ["Pad", pad ? `${pad.name}, ${pad.location}` : null],
+        ["Mission type", launch.missionType],
+        ["Target orbit", launch.orbitName],
+        ["Weather", launch.probability !== null && launch.probability !== undefined ? `${launch.probability}% chance of good weather` : null],
+        ["Direction", direction ? `${Math.round(direction.azimuthDeg)}° from north (approximate: ${direction.basis})` : null],
+      ];
+      for (const [label, value] of rows) {
+        if (!value) continue;
+        details.append(el("dt", "details__label", label), el("dd", "details__value", value));
+      }
+
+      const parts = [clock, badge, details];
+      if (launch.webcasts.length) {
+        parts.push(el("h3", "section-title", "Watch"));
+        const links = el("div", "launch-list");
+        for (const url of launch.webcasts) {
+          const link = el("a", "launch-row");
+          link.href = url;
+          link.target = "_blank"; // opens the stream in a new tab
+          link.rel = "noopener";
+          const text = el("span", "launch-row__text");
+          text.append(el("span", "launch-row__title", new URL(url).hostname.replace(/^www\./, "")), el("span", "launch-row__meta", url));
+          link.append(text);
+          links.append(link);
+        }
+        parts.push(links);
+      }
+      body.replaceChildren(...parts);
+      replayStatus = null;
+      setOpen(true);
+      return clock;
+    },
     close: () => setOpen(false),
   };
+}
+
+// Upcoming status -> badge style: Go = green, TBC = amber, Hold = red.
+export function upcomingStatusKind(status) {
+  if (status === "Go") return "success";
+  if (status === "TBC") return "partial";
+  if (status === "Hold") return "failure";
+  return "other";
 }

@@ -72,6 +72,12 @@ export const config = {
     cameraOffsetM: [-8_000, -18_000, 6_000], // east, north, up from the rocket
   },
 
+  // Upcoming launches: planned direction arc from the pad.
+  upcoming: {
+    arcLengthKm: 2_000,
+    arcHeightM: 200_000, // rises to 200 km so it reads as "up and away"
+  },
+
   // Camera when an object is selected ("Orbit view" tracking).
   camera: {
     track: {

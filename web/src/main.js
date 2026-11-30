@@ -34,6 +34,7 @@ import { setupFilters } from "./ui/filters.js";
 import { setupSearch } from "./ui/search.js";
 import { setupCatalog } from "./ui/catalog.js";
 import { setupLaunchesMode } from "./ui/launchesMode.js";
+import { setupUpcomingMode } from "./ui/upcomingMode.js";
 import { createTrackingCamera } from "./camera/tracking.js";
 import { createSelectedObjectLayer } from "./layers/selectedObject.js";
 import { createNearbyModels } from "./layers/nearbyModels.js";
@@ -71,11 +72,17 @@ addNightLights(viewer).then((layer) => {
 // Live / Launches / Upcoming. The Launches controller exists once the data
 // has loaded; a tab clicked before that is remembered and applied then.
 let launchesMode = null;
+let upcomingMode = null;
 let currentMode = "live";
+// Exit the old mode before entering the new one (they share the left panel).
+function applyMode(mode) {
+  const modes = mode === "launches" ? [upcomingMode, launchesMode] : [launchesMode, upcomingMode];
+  for (const m of modes) m?.setMode(mode);
+}
 setupTopBar({
   onModeChange: (mode) => {
     currentMode = mode;
-    launchesMode?.setMode(mode);
+    applyMode(mode);
   },
   onViewModeChange: (mode) => viewMode.setMode(mode),
   onUnitsChange: (units) => setUnits(units), // km | mi, display only
@@ -139,8 +146,8 @@ Promise.all([loadSpaceData(), loadModelManifest()])
       table,
       objects,
       // In Launches mode, pads get clicks and hovers before satellites.
-      clickFirst: (position) => launchesMode?.handleClick(position) ?? false,
-      hoverFirst: (position) => launchesMode?.isPadAt(position) ?? false,
+      clickFirst: (position) => (launchesMode?.handleClick(position) || upcomingMode?.handleClick(position)) ?? false,
+      hoverFirst: (position) => (launchesMode?.isPadAt(position) || upcomingMode?.isPadAt(position)) ?? false,
       // Objects with a 3D model hide their dot up close (the model shows there).
       focusOptions: (i) => ({ hideWithinM: modelUrl(table.modelIds[i]) ? config.models.showWithinM : 0 }),
       onChange: (index) => {
@@ -185,7 +192,8 @@ Promise.all([loadSpaceData(), loadModelManifest()])
 
     // Launches mode (pads, launch lists, launch card).
     launchesMode = setupLaunchesMode({ viewer, orbits, table, objects, selection, catalogTab, timeBar });
-    launchesMode.setMode(currentMode);
+    upcomingMode = setupUpcomingMode({ viewer, orbits, table, objects, selection, catalogTab, card: launchesMode.card });
+    applyMode(currentMode);
 
     // Models for other objects close to the camera.
     createNearbyModels(viewer, { orbits, table, objects, getSelected: () => selection.getSelected() });
