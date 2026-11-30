@@ -10,6 +10,7 @@ import {
   CallbackProperty,
   Cartesian2,
   Cartesian3,
+  Color,
   JulianDate,
   Quaternion,
   ReferenceFrame,
@@ -72,9 +73,14 @@ export function spacecraftProperties(stateFor, getKind) {
     }, false),
     // Direct sunlight on the model, and its ambient fill, both dimmed in
     // Earth's shadow (a small floor = sunlight reflected off Earth).
+    // Note: for entity models Cesium expects lightColor as a Color (red,
+    // green, blue), not a Cartesian3; values above 1 make it brighter.
     lightColor: new CallbackProperty((time, result) => {
       const level = brightness(time) * sunIntensity;
-      return Cartesian3.fromElements(level, level, level, result);
+      const color = result instanceof Color ? result : new Color();
+      color.red = color.green = color.blue = level;
+      color.alpha = 1;
+      return color;
     }, false),
     imageBasedLightingFactor: new CallbackProperty((time, result) => {
       const level = brightness(time);
