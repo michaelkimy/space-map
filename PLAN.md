@@ -6,7 +6,7 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 **Purpose:** Personal project and Claude Code learning. Professional look and feel.
 **Platform:** Desktop browser first. Mobile is out of scope for v1.
 **Status (2026-11-30):** All 8 phases built and deployed to https://michaelkimy.github.io/space-map/ (GitHub Pages, refreshed every 2 hours). Remaining:
-- **Cesium ion token returns 401** since it was restricted (2026-11-30): imagery fails on localhost and the live site (black globe). Fix in the Cesium ion dashboard.
+- **Cesium ion token:** replaced 2026-11-30 (the old one had become invalid); imagery works locally and live. Check the new token has the allowed URLs (`https://michaelkimy.github.io`, `http://localhost:5173`): a test request from another origin was still accepted.
 - **Space-Track data-sharing confirmation** (SPOC.SPACE.DataSharing@spaceforce.mil; email drafted 2026-11-30).
 - **Phase 6 done check** (Vandenberg Falcon 9 replay into its real orbit): history complete (7,689 launches), but every Vandenberg launch in the last 30 days is classified; waiting for the next public one (Starlink Group 15-21, NET Dec 2026). The hand-off itself is confirmed (Progress MS-36 from Baikonur).
 - **Browser checks:** user-measured 58–60 fps idle and 53–54 fps at 1000× while dragging; Launches/Upcoming clicked through 2026-11-30 (fixes: search covers launches and pads, `?launch=` links, modeled-replay reasons, Upcoming list layout, Esc steps). Still open: fps with a model tracked, the reported "model above the orbit line" (math checked: positions agree to 0.000 km), and the polish features.
