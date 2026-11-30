@@ -5,7 +5,12 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 **Owner:** Michael Kim
 **Purpose:** Personal project and Claude Code learning. Professional look and feel.
 **Platform:** Desktop browser first. Mobile is out of scope for v1.
-**Status:** Phases 1–7 built (Phase 6's done check waits for the launch history download). Deploying waits for the hosting decision. Browser checks still open: frame rate at ~32k objects, and click-throughs for Phases 3–7 (incl. the model viewer). Next: Phase 8 (polish).
+**Status (2026-11-29):** All 8 phases built locally. Remaining before launch:
+- **Hosting decision**, then deploy (workflow deploy step, absolute `og:image` URL, Cesium token restricted to the site URL).
+- **Repository license** (no LICENSE file yet; needed before others can reuse the code and procedural models).
+- **Space-Track data-sharing confirmation** (SPOC.SPACE.DataSharing@spaceforce.mil).
+- **Phase 6 done check** (Vandenberg Falcon 9 replay into its real orbit) once the launch history download completes.
+- **Browser checks:** user-measured 58–60 fps idle and 53–54 fps at 1000× while dragging; still open: fps with a model tracked, the reported "model above the orbit line" (math checked: positions agree to 0.000 km), and click-throughs of Launches/Upcoming and the polish features.
 
 ---
 
@@ -386,6 +391,14 @@ Steps:
 - `CREDITS.md` complete; About panel with data sources.
 - **Done when:** a first-time visitor can use every feature without explanation, and nothing looks unfinished.
 
+Steps:
+- [x] **1–2. Loading screen and error states:** real download progress, fades out when data and first imagery are ready; fatal errors (no WebGL, offline, data failed) with "Try again"; non-fatal notice for imagery/token problems.
+- [x] **3–4. Shortcuts, tooltips, first-visit hint:** Space, L, 1/2/3, /, Esc (layered), ? panel; tooltips name the shortcut; hint fades on first interaction (nothing saved).
+- [x] **5. About panel:** what it is, accuracy, privacy, credits; data-updated time.
+- [x] **6. Performance:** user-measured 58–60 fps idle, 53–54 at 1000× (brief dip while tiles load); hidden dots skip per-frame updates. Fixed a crash found while measuring (model `lightColor` must be a `Color`), selected models readable at tracking distance (140 px minimum), FPS meter moved into view. Lazy-loading the Launches/Upcoming code was skipped: it's ~1% of the bundle (Cesium dominates).
+- [x] **7. Ready to publish:** title, description, favicon, Open Graph/Twitter tags, Blender-rendered preview image (78 kB); contrast fixed (faint text 5.6:1), reduced-motion support, globe label; production build checked.
+- [x] **8. Wrap-up:** `CREDITS.md` completed (all libraries with versions and licenses); docs updated.
+
 ---
 
 ## 10. Later (not v1)
@@ -396,7 +409,8 @@ Steps:
 - Mobile layout
 - Far-out view for JWST, Gaia, Euclid
 
-## 11. Still to decide (can wait)
-- Hosting (needed by the end of Phase 1; see §8)
-- Site name
+## 11. Still to decide
+- Hosting (blocks deploying; see §8)
+- Repository license (e.g. MIT for code + CC BY for models; blocks reuse by others)
+- Site name ("Space Map" for now; one place to change: title, logo, loader, About)
 - Color theme / accent color

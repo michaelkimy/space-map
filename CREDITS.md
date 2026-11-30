@@ -22,12 +22,24 @@ Every source must be listed here before it is committed (see `CLAUDE.md`).
 
 ## Software
 
-| Library | License |
-|---|---|
-| [CesiumJS](https://github.com/CesiumGS/cesium) | Apache 2.0 |
-| [satellite.js](https://github.com/shashwatak/satellite-js) | MIT |
-| [Vite](https://vite.dev) | MIT |
-| [Inter](https://rsms.me/inter/) via Fontsource | SIL Open Font License 1.1 |
+Website (shipped to visitors):
+
+| Library | Version | License |
+|---|---|---|
+| [CesiumJS](https://github.com/CesiumGS/cesium) | 1.147 | Apache 2.0 |
+| [satellite.js](https://github.com/shashwatak/satellite-js) | 7.2 | MIT |
+| [Inter](https://rsms.me/inter/) via [Fontsource](https://fontsource.org) | 5.3 | SIL Open Font License 1.1 |
+
+Build and data pipeline (not shipped):
+
+| Tool | Version | License |
+|---|---|---|
+| [Vite](https://vite.dev) | 8.4 | MIT |
+| [vite-plugin-static-copy](https://github.com/sapphi-red/vite-plugin-static-copy) | 4.1 | MIT |
+| [requests](https://requests.readthedocs.io) | 2.34 | Apache 2.0 |
+| [pandas](https://pandas.pydata.org) | 3.1 | BSD 3-Clause |
+| [pytest](https://pytest.org) (tests only) | 9.2 | MIT |
+| [Blender](https://www.blender.org) (renders the models and preview image) | 4.5 LTS | GPL (applies to Blender itself, not to what it renders) |
 
 ## 3D models
 
@@ -35,4 +47,8 @@ Every source must be listed here before it is committed (see `CLAUDE.md`).
 |---|---|---|---|
 | `hubble` | [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources): "Hubble Space Telescope (A)" | NASA | "Free and without copyright"; [NASA media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media) apply (no NASA insignia used to imply endorsement). Scaled to 13.2 m, textures re-encoded as JPEG. |
 | `iss` | [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources): "International Space Station (ISS) (D) (IGOAL)" | NASA | "Free and without copyright"; NASA media usage guidelines apply. Reduced for the web: small detail meshes and external payloads removed, color textures only (256 px JPEG), decimated to ~120k triangles, scaled to a 109 m truss. |
-| `falcon9`, `falcon9_s2`, `gps_iii`, `starlink_v1`, `starlink_v2_mini` | Built procedurally by `models/build_<model_id>.py` from public dimensions and reference photos | This project | Same license as this repository. |
+| `falcon9`, `falcon9_s2`, `gps_iii`, `starlink_v1`, `starlink_v2_mini` | Built procedurally by `models/build_<model_id>.py` from public dimensions and reference photos | This project | Same license as this repository (**to be decided**: the repo has no LICENSE file yet). |
+
+## Site artwork
+
+The favicon, logo mark, and link-preview image (`models/render_og_image.py`) were made for this project.

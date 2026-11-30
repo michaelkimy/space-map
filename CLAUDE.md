@@ -12,7 +12,7 @@ A full-screen 3D Earth (CesiumJS) showing every tracked object in orbit, past la
 - Work in small steps. After each step, tell me how to run and check it.
 
 ## Current phase
-Phases 1–7 built (globe shell; live orbits + pipeline with a 2-hourly GitHub Actions refresh; selection, detail card, tracking, visible passes; Blender model pipeline; 3D models in orbit with shadow, Chase view, GCAT version rules, Spacecraft catalog; Launches mode with replays; Upcoming mode with countdowns). Phase 6's done check (Vandenberg Falcon 9 into its real orbit) waits for the launch history download. Next: Phase 8 (polish), starting with its checklist. Deploying waits for the hosting decision; browser checks for Phases 3–7 and the ~32k-object frame rate are still open. See `PLAN.md` §9. Update this line as steps and phases complete.
+All 8 phases built locally (see `PLAN.md` status for what remains before launch: hosting + deploy, repository license, Space-Track confirmation, the Phase 6 Vandenberg replay check, and remaining browser checks). After launch: more models (`PLAN.md` §5, toward 60–80) and the §10 "Later" list. See `PLAN.md` §9. Update this line as steps and phases complete.
 
 ## Stack
 - **Front end:** plain JavaScript (ES modules) + Vite. No framework for v1.
