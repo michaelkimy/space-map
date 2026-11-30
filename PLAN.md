@@ -6,7 +6,6 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 **Purpose:** Personal project and Claude Code learning. Professional look and feel.
 **Platform:** Desktop browser first. Mobile is out of scope for v1.
 **Status (2026-11-30):** All 8 phases built and deployed to https://michaelkimy.github.io/space-map/ (GitHub Pages, refreshed every 2 hours). Remaining:
-- **Restrict the Cesium token** to `https://michaelkimy.github.io` and `http://localhost:5173` in the Cesium ion dashboard (now that it's public on the live site).
 - **Space-Track data-sharing confirmation** (SPOC.SPACE.DataSharing@spaceforce.mil).
 - **Phase 6 done check** (Vandenberg Falcon 9 replay into its real orbit) once the launch history download completes.
 - **Browser checks:** user-measured 58–60 fps idle and 53–54 fps at 1000× while dragging; still open: fps with a model tracked, the reported "model above the orbit line" (math checked: positions agree to 0.000 km), and click-throughs of Launches/Upcoming and the polish features.

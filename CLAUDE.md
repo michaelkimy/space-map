@@ -12,7 +12,7 @@ A full-screen 3D Earth (CesiumJS) showing every tracked object in orbit, past la
 - Work in small steps. After each step, tell me how to run and check it.
 
 ## Current phase
-All 8 phases built and deployed to GitHub Pages (see `PLAN.md` status for what remains: Space-Track confirmation, restricting the Cesium token, the Phase 6 Vandenberg replay check, and remaining browser checks). After launch: more models (`PLAN.md` §5, toward 60–80) and the §10 "Later" list. See `PLAN.md` §9. Update this line as steps and phases complete.
+All 8 phases built and deployed to GitHub Pages (see `PLAN.md` status for what remains: Space-Track confirmation, the Phase 6 Vandenberg replay check, and remaining browser checks). After launch: more models (`PLAN.md` §5, toward 60–80) and the §10 "Later" list. See `PLAN.md` §9. Update this line as steps and phases complete.
 
 ## Stack
 - **Front end:** plain JavaScript (ES modules) + Vite. No framework for v1.
