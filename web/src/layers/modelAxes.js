@@ -71,3 +71,22 @@ export function noseAlong(position, direction, result = new Quaternion()) {
   frameToQuaternion(x, y, z, scratch.body);
   return Quaternion.multiply(scratch.body, MODEL_AXIS_FIX, result);
 }
+
+// Debris tumbles: each fragment spins about its own fixed axis at its own
+// rate (2-20 degrees per second of clock time). Both come from the catalog
+// number, so a fragment always tumbles the same way.
+function seeded(seed, salt) {
+  // Small deterministic hash -> 0..1 (not random; same input, same output).
+  const x = Math.sin(seed * 12.9898 + salt * 78.233) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+export function tumble(seed, timeMs, result = new Quaternion()) {
+  const z = seeded(seed, 1) * 2 - 1;
+  const theta = seeded(seed, 2) * 2 * Math.PI;
+  const r = Math.sqrt(1 - z * z);
+  const axis = new Cartesian3(r * Math.cos(theta), r * Math.sin(theta), z);
+  const degreesPerSecond = 2 + 18 * seeded(seed, 3);
+  const angle = CesiumMath.toRadians(degreesPerSecond * (timeMs / 1000)) % (2 * Math.PI);
+  return Quaternion.fromAxisAngle(axis, angle, result);
+}

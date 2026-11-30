@@ -13,6 +13,12 @@ Version lookup rules (PLAN.md section 6), in priority order:
                  orbit data's, SATCAT's, and GCAT's name and payload name
                  (e.g. "Starlink V1.0-L1-02", "Galileo FOC FM23")
   4. object_type generic fallback by type
+Then a second pass, generic models: objects whose model is still a
+placeholder (no .glb, e.g. "generic_payload") get the first matching
+`generic` row, whose match_value is a ";"-separated list of conditions:
+type=PAYLOAD, orbit=GEO, mass<25 (kg, from GCAT), idmod2=0 (catalog number
+parity, to vary debris shapes). It only sets model_id; constellation and
+version are kept.
 Within a match type, the first matching row in variants.csv wins. Any row
 can also be narrowed by object_type, a launch date range, and bus_regex
 (GCAT bus, e.g. "^A2100$" so GPS III isn't confused with comsats on the
@@ -47,6 +53,7 @@ UNMATCHED = common.OUT_DIR / "unmatched.csv"
 MIN_RECORDS = 5_000
 
 MATCH_PRIORITY = ["norad_id", "launch", "name_regex", "object_type"]
+GENERIC = "generic"  # second-pass match type (see module docstring)
 
 # SATCAT's short type codes -> the names used in catalog.json and the UI.
 OBJECT_TYPES = {"PAY": "PAYLOAD", "R/B": "ROCKET BODY", "DEB": "DEBRIS", "UNK": "UNKNOWN"}
@@ -92,10 +99,10 @@ def launch_id(object_id: str) -> str:
 
 def load_variants(path=VARIANTS) -> pd.DataFrame:
     rules = pd.read_csv(path, dtype=str, keep_default_na=False)
-    unknown = set(rules["match_type"]) - set(MATCH_PRIORITY)
+    unknown = set(rules["match_type"]) - set(MATCH_PRIORITY) - {GENERIC}
     if unknown:
         raise ValueError(f"variants.csv: unknown match_type {sorted(unknown)}")
-    rules["priority"] = rules["match_type"].map(MATCH_PRIORITY.index)
+    rules["priority"] = rules["match_type"].map(lambda t: MATCH_PRIORITY.index(t) if t in MATCH_PRIORITY else len(MATCH_PRIORITY))
     # Stable sort: priority first, then file order within a priority.
     return rules.sort_values("priority", kind="stable").reset_index(drop=True)
 
@@ -108,13 +115,17 @@ def assign_variants(objects: pd.DataFrame, rules: pd.DataFrame) -> pd.DataFrame:
     """
     out = objects.copy()
     names = [c for c in NAME_COLUMNS if c in out.columns]
-    bus = out["BUS"] if "BUS" in out.columns else pd.Series("", index=out.index)
+    for column in names:
+        out[column] = out[column].fillna("")  # missing names/buses are blank, not NaN
+    bus = out["BUS"].fillna("") if "BUS" in out.columns else pd.Series("", index=out.index)
     for col in ("constellation", "version", "model_id", "matched_by"):
         out[col] = ""
     unassigned = pd.Series(True, index=out.index)
 
     for rule in rules.itertuples(index=False):
         value = rule.match_value
+        if rule.match_type == GENERIC:
+            continue  # second pass, below
         if rule.match_type == "norad_id":
             hit = out["NORAD_CAT_ID"].astype(str) == value
         elif rule.match_type == "launch":
@@ -149,6 +160,38 @@ def assign_variants(objects: pd.DataFrame, rules: pd.DataFrame) -> pd.DataFrame:
             out.loc[hit, "model_id"] = rule.model_id
             out.loc[hit, "matched_by"] = rule.match_type
             unassigned &= ~hit
+    return apply_generic_models(out, rules)
+
+
+def generic_condition(out: pd.DataFrame, condition: str) -> pd.Series:
+    """One condition of a `generic` row, e.g. 'orbit=GEO' or 'mass<25'."""
+    condition = condition.strip()
+    if condition.startswith("type="):
+        return out["OBJECT_TYPE"] == condition[5:]
+    if condition.startswith("orbit="):
+        return out["ORBIT_CLASS"] == condition[6:] if "ORBIT_CLASS" in out.columns else pd.Series(False, index=out.index)
+    if condition.startswith("mass<"):
+        mass = pd.to_numeric(out["MASS_KG"], errors="coerce") if "MASS_KG" in out.columns else pd.Series(float("nan"), index=out.index)
+        return mass < float(condition[5:])  # unknown mass never matches
+    if condition.startswith("idmod2="):
+        return out["NORAD_CAT_ID"].astype(int) % 2 == int(condition[7:])
+    raise ValueError(f"variants.csv: unknown generic condition {condition!r}")
+
+
+def apply_generic_models(out: pd.DataFrame, rules: pd.DataFrame) -> pd.DataFrame:
+    """Give objects with a placeholder model (no .glb) a generic model."""
+    generic_rows = rules[rules["match_type"] == GENERIC]
+    if generic_rows.empty:
+        return out
+    placeholders = set(rules.loc[(rules["glb_path"] == "") & (rules["match_type"] != GENERIC), "model_id"])
+    pending = out["model_id"].isin(placeholders)
+    for rule in generic_rows.itertuples(index=False):
+        hit = pending.copy()
+        for condition in rule.match_value.split(";"):
+            hit &= generic_condition(out, condition)
+        if hit.any():
+            out.loc[hit, "model_id"] = rule.model_id
+            pending &= ~hit
     return out
 
 
@@ -167,7 +210,7 @@ def build(orbits: pd.DataFrame, satcat: pd.DataFrame, rules: pd.DataFrame, gcat:
         how="left",
     )
     if gcat is not None:
-        df = df.merge(gcat[["NORAD_CAT_ID", "GCAT_NAME", "GCAT_PLNAME", "BUS"]], on="NORAD_CAT_ID", how="left")
+        df = df.merge(gcat[["NORAD_CAT_ID", "GCAT_NAME", "GCAT_PLNAME", "BUS", "MASS_KG"]], on="NORAD_CAT_ID", how="left")
     missing = df["OBJECT_TYPE"].isna().sum()
     if missing:
         log.info("%d objects with orbits are not in SATCAT (typed UNKNOWN)", missing)
@@ -231,7 +274,7 @@ def catalog_groups(rules: pd.DataFrame) -> list[dict]:
     - every other modeled spacecraft (ISS, Hubble, Falcon 9 second stage)
     Member counts are computed in the browser from the records.
     """
-    modeled = rules[rules["glb_path"] != ""]
+    modeled = rules[(rules["glb_path"] != "") & (rules["match_type"] != GENERIC)]  # no cards for generic models
     groups = []
     for name in modeled.loc[modeled["constellation"] != "", "constellation"].drop_duplicates():
         rows = rules[rules["constellation"] == name]

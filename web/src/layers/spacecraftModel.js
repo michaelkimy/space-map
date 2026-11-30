@@ -16,7 +16,7 @@ import {
   ReferenceFrame,
 } from "cesium";
 import { stateAt } from "../data/orbitMath.js";
-import { attitude } from "./modelAxes.js";
+import { attitude, tumble } from "./modelAxes.js";
 import { config } from "../config.js";
 
 // Returns stateFor(time): SGP4 state for the current satrec, cached per time.
@@ -36,9 +36,10 @@ export function createStateCache(getSatrec) {
   };
 }
 
-// Entity properties for a spacecraft, from stateFor (above) and its kind
-// ("satellite" or "rocket_body", read each frame).
-export function spacecraftProperties(stateFor, getKind) {
+// Entity properties for a spacecraft, from stateFor (above), its kind
+// ("satellite", "rocket_body", or "debris"; read each frame), and a seed
+// (its catalog number) that sets how debris tumbles.
+export function spacecraftProperties(stateFor, getKind, getSeed = () => 0) {
   const scratchPosition = new Cartesian3();
   const scratchVelocity = new Cartesian3();
   const { sunIntensity, eclipseFloor } = config.models;
@@ -62,6 +63,7 @@ export function spacecraftProperties(stateFor, getKind) {
     orientation: new CallbackProperty((time, result) => {
       const state = stateFor(time);
       if (!state) return undefined;
+      if (getKind() === "debris") return tumble(getSeed(), JulianDate.toDate(time).getTime(), result ?? new Quaternion());
       const p = state.ecfKm;
       const v = state.velocityEcfKms;
       return attitude(
@@ -89,5 +91,10 @@ export function spacecraftProperties(stateFor, getKind) {
   };
 }
 
-// "ROCKET BODY" -> "rocket_body"; everything else is pointed like a satellite.
-export const kindOf = (objectType) => (objectType === "ROCKET BODY" ? "rocket_body" : "satellite");
+// How a model is pointed: rocket stages nose-forward, debris and unknown
+// objects tumble, everything else like a satellite (facing Earth).
+export function kindOf(objectType) {
+  if (objectType === "ROCKET BODY") return "rocket_body";
+  if (objectType === "DEBRIS" || objectType === "UNKNOWN") return "debris";
+  return "satellite";
+}

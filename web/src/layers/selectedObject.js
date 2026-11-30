@@ -50,7 +50,8 @@ export function createSelectedObjectLayer(viewer) {
   const pathColor = readColor("--color-orbit-path");
 
   let satrec = null;
-  let kind = "satellite"; // or "rocket_body" (affects how the model is pointed)
+  let kind = "satellite"; // "rocket_body" or "debris" change how the model is pointed
+  let seed = 0; // catalog number: sets how debris tumbles
   let periodMs = 0;
   let path = null; // Cesium Primitive holding the orbit polyline
   let pathBuiltAt = null; // clock time (ms) the path was last computed for
@@ -60,7 +61,7 @@ export function createSelectedObjectLayer(viewer) {
   // Position, orientation, and shadow lighting come from the shared
   // spacecraft helpers (layers/spacecraftModel.js), computed every frame.
   const stateFor = createStateCache(() => satrec);
-  const properties = spacecraftProperties(stateFor, () => kind);
+  const properties = spacecraftProperties(stateFor, () => kind, () => seed);
   const entity = viewer.entities.add({
     show: false,
     position: properties.position,
@@ -133,9 +134,10 @@ export function createSelectedObjectLayer(viewer) {
     entity,
     stateFor, // SGP4 state at a clock time (the Chase camera needs the velocity)
     // Start following a new object. modelUri: its .glb, or null for none.
-    show(newSatrec, periodMinutes, { modelUri = null, objectKind = "satellite" } = {}) {
+    show(newSatrec, periodMinutes, { modelUri = null, objectKind = "satellite", noradId = 0 } = {}) {
       satrec = newSatrec;
       kind = objectKind;
+      seed = noradId;
       periodMs = periodMinutes * 60_000;
       pathBuiltAt = null; // rebuild on the next frame
       entity.model = modelUri

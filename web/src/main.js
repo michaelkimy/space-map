@@ -227,6 +227,7 @@ Promise.all([
           selectedLayer.show(makeSatrec(omm), orbitSummary(omm).periodMin, {
             modelUri: modelUrl(table.modelIds[index]),
             objectKind: kindOf(table.types[index]),
+            noradId: table.ids[index],
           });
           // Fly in, then follow (Orbit or Chase, per the card's toggle).
           trackingCamera.track({

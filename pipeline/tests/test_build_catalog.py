@@ -202,3 +202,39 @@ def test_catalog_groups_from_real_variants():
     assert by_id["iss"]["kind"] == "model" and by_id["iss"]["category"] == "crewed"
     assert "OneWeb" not in by_id  # no modeled version yet
     assert groups[0]["category"] == "crewed"  # sorted by category
+
+
+# ---- Generic models (second pass) ----
+
+
+def test_generic_models_replace_placeholders_only():
+    table = bus_rules(
+        "starlink_v2_mini,Starlink,v2 Mini,name_regex,^STARLINK,PAYLOAD,^Starlink V2M$,,,models/s.glb,,,Starlink v2 Mini,constellation",
+        "generic_payload,OneWeb,,name_regex,^ONEWEB,PAYLOAD,,,,,,,OneWeb,constellation",
+        "generic_payload,,,object_type,PAYLOAD,,,,,,,,Satellite,generic",
+        "generic_debris,,,object_type,DEBRIS,,,,,,,,Debris,generic",
+        "generic_cubesat,,,generic,type=PAYLOAD;mass<25,,,,,models/c.glb,,,CubeSat,generic",
+        "generic_comsat,,,generic,type=PAYLOAD;orbit=GEO,,,,,models/g.glb,,,Comsat,generic",
+        "generic_smallsat,,,generic,type=PAYLOAD,,,,,models/m.glb,,,Satellite,generic",
+        "generic_debris_a,,,generic,type=DEBRIS;idmod2=0,,,,,models/a.glb,,,Debris,generic",
+        "generic_debris_b,,,generic,type=DEBRIS,,,,,models/b.glb,,,Debris,generic",
+    )
+    rows = [
+        dict(obj(1, "STARLINK-1"), BUS="Starlink V2M", ORBIT_CLASS="LEO", MASS_KG="800"),  # real model kept
+        dict(obj(2, "ONEWEB-0012"), BUS="ARROW", ORBIT_CLASS="LEO", MASS_KG="150"),  # constellation kept, smallsat
+        dict(obj(3, "SOMESAT"), ORBIT_CLASS="GEO", MASS_KG="5000"),
+        dict(obj(4, "TINYSAT"), ORBIT_CLASS="LEO", MASS_KG="4"),
+        dict(obj(6, "FRAG", object_type="DEBRIS"), ORBIT_CLASS="LEO", MASS_KG=""),
+        dict(obj(7, "FRAG", object_type="DEBRIS"), ORBIT_CLASS="LEO", MASS_KG=""),
+    ]
+    out = assign(rows, table)
+    assert out.loc[1, "model_id"] == "starlink_v2_mini"
+    assert out.loc[2, "model_id"] == "generic_smallsat" and out.loc[2, "constellation"] == "OneWeb"
+    assert out.loc[3, "model_id"] == "generic_comsat"
+    assert out.loc[4, "model_id"] == "generic_cubesat"
+    assert {out.loc[6, "model_id"], out.loc[7, "model_id"]} == {"generic_debris_a", "generic_debris_b"}
+
+
+def test_generic_rows_get_no_catalog_cards():
+    groups = bc.catalog_groups(bc.load_variants())
+    assert not any(g["id"].startswith("generic_") for g in groups)

@@ -116,7 +116,7 @@ Fill these in as they're created:
 - Foil and metal materials are only partly metallic (fully metallic renders nearly black in space, where there's little to reflect).
 - Target under ~2 MB per model; textures 1024–2048 px.
 - Each `build_<model_id>.py` exports `web/public/models/<model_id>.glb` and renders `web/public/thumbs/<model_id>.png` (transparent background, shared camera angle via `models/lib`).
-- Every model has a row in `pipeline/variants.csv`.
+- Every model has a row in `pipeline/variants.csv`. Generic fallback models use `generic` rows (second pass; see `PLAN.md` §6), so every object has some model; specific models always win over generic ones.
 - **Licensing:** the repo is public. Only add third-party models whose license allows redistribution. Record source, author, and license in `CREDITS.md` before committing.
 
 ## Working style

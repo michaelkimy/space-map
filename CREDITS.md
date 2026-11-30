@@ -50,7 +50,7 @@ Build and data pipeline (not shipped):
 |---|---|---|---|
 | `hubble` | [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources): "Hubble Space Telescope (A)" | NASA | "Free and without copyright"; [NASA media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media) apply (no NASA insignia used to imply endorsement). Scaled to 13.2 m, textures re-encoded as JPEG. |
 | `iss` | [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources): "International Space Station (ISS) (D) (IGOAL)" | NASA | "Free and without copyright"; NASA media usage guidelines apply. Reduced for the web: small detail meshes and external payloads removed, color textures only (256 px JPEG), decimated to ~120k triangles, scaled to a 109 m truss. |
-| `falcon9`, `falcon9_s2`, `gps_iii`, `starlink_v1`, `starlink_v2_mini` | Built procedurally by `models/build_<model_id>.py` from public dimensions and reference photos | This project | MIT (this repository's `LICENSE`). |
+| `falcon9`, `falcon9_s2`, `gps_iii`, `starlink_v1`, `starlink_v2_mini`, and the generic models (`generic_cubesat`, `generic_smallsat`, `generic_comsat`, `generic_navsat`, `generic_upper_stage`, `generic_debris_a`, `generic_debris_b`) | Built procedurally by `models/build_<model_id>.py` from public dimensions and reference photos | This project | MIT (this repository's `LICENSE`). |
 
 ## Site artwork
 

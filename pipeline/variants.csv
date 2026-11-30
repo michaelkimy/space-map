@@ -46,3 +46,12 @@ generic_payload,,,object_type,PAYLOAD,,,,,,,,Satellite,generic
 generic_rocket_body,,,object_type,ROCKET BODY,,,,,,,,Rocket body,generic
 generic_debris,,,object_type,DEBRIS,,,,,,,,Debris,generic
 generic_unknown,,,object_type,UNKNOWN,,,,,,,,Unknown object,generic
+generic_cubesat,,,generic,type=PAYLOAD;mass<25,,,,,models/generic_cubesat.glb,thumbs/generic_cubesat.png,,CubeSat (generic),generic
+generic_comsat,,,generic,type=PAYLOAD;orbit=GEO,,,,,models/generic_comsat.glb,thumbs/generic_comsat.png,,Communications satellite (generic),generic
+generic_comsat,,,generic,type=PAYLOAD;orbit=HEO,,,,,models/generic_comsat.glb,thumbs/generic_comsat.png,,Communications satellite (generic),generic
+generic_navsat,,,generic,type=PAYLOAD;orbit=MEO,,,,,models/generic_navsat.glb,thumbs/generic_navsat.png,,Navigation satellite (generic),generic
+generic_smallsat,,,generic,type=PAYLOAD,,,,,models/generic_smallsat.glb,thumbs/generic_smallsat.png,,Satellite (generic),generic
+generic_upper_stage,,,generic,type=ROCKET BODY,,,,,models/generic_upper_stage.glb,thumbs/generic_upper_stage.png,,Rocket stage (generic),generic
+generic_debris_a,,,generic,type=DEBRIS;idmod2=0,,,,,models/generic_debris_a.glb,thumbs/generic_debris_a.png,,Debris fragment (generic),generic
+generic_debris_b,,,generic,type=DEBRIS,,,,,models/generic_debris_b.glb,thumbs/generic_debris_b.png,,Debris fragment (generic),generic
+generic_debris_a,,,generic,type=UNKNOWN,,,,,models/generic_debris_a.glb,thumbs/generic_debris_a.png,,Unknown object (generic),generic

@@ -23,7 +23,8 @@ export function createNearbyModels(viewer, { orbits, table, objects, getSelected
   function add(i) {
     const satrec = makeSatrec(ommOf(orbits, i));
     const kind = kindOf(table.types[i]);
-    const properties = spacecraftProperties(createStateCache(() => satrec), () => kind);
+    const noradId = table.ids[i];
+    const properties = spacecraftProperties(createStateCache(() => satrec), () => kind, () => noradId);
     const entity = viewer.entities.add({
       position: properties.position,
       orientation: properties.orientation,

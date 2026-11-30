@@ -19,6 +19,76 @@
       12.6
     ]
   },
+  "generic_comsat": {
+    "file": "generic_comsat.glb",
+    "bytes": 14512,
+    "triangles": 412,
+    "size_m": [
+      6.0,
+      26.5,
+      4.25
+    ]
+  },
+  "generic_cubesat": {
+    "file": "generic_cubesat.glb",
+    "bytes": 5348,
+    "triangles": 88,
+    "size_m": [
+      0.1,
+      0.7,
+      0.58
+    ]
+  },
+  "generic_debris_a": {
+    "file": "generic_debris_a.glb",
+    "bytes": 3308,
+    "triangles": 96,
+    "size_m": [
+      1.2,
+      0.83,
+      0.46
+    ]
+  },
+  "generic_debris_b": {
+    "file": "generic_debris_b.glb",
+    "bytes": 5332,
+    "triangles": 120,
+    "size_m": [
+      1.73,
+      0.92,
+      0.48
+    ]
+  },
+  "generic_navsat": {
+    "file": "generic_navsat.glb",
+    "bytes": 15908,
+    "triangles": 476,
+    "size_m": [
+      1.6,
+      13.0,
+      2.82
+    ]
+  },
+  "generic_smallsat": {
+    "file": "generic_smallsat.glb",
+    "bytes": 6672,
+    "triangles": 228,
+    "size_m": [
+      1.02,
+      5.6,
+      1.64
+    ]
+  },
+  "generic_upper_stage": {
+    "file": "generic_upper_stage.glb",
+    "bytes": 9404,
+    "triangles": 2096,
+    "size_m": [
+      3.02,
+      3.02,
+      8.9
+    ]
+  },
   "gps_iii": {
     "file": "gps_iii.glb",
     "bytes": 22580,
