@@ -37,6 +37,9 @@ export const config = {
     // speeds (e.g. 1000x) windows are capped here so the curve-following
     // interpolation stays accurate (600 s = about 1/9 of a low orbit).
     maxWindowMs: 600_000,
+    // The dots are split into this many collections; each frame moves one
+    // of them (see layers/objects.js). 2 = every dot moves 30 times a second.
+    collections: 2,
   },
 
   // 3D models (selected object and, later, objects near the camera).

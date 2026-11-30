@@ -55,9 +55,21 @@ export function createObjectsLayer(viewer, orbits, table) {
   const dimColors = Object.fromEntries(
     Object.entries(colors).map(([type, color]) => [type, color.withAlpha(config.objects.dimAlpha)]),
   );
-  const points = scene.primitives.add(new PointPrimitiveCollection());
+  // Why several collections: when more than ~10% of a collection's points
+  // change in a frame, Cesium rewrites that collection's whole GPU buffer
+  // (~7 ms for 32k dots). Moving every dot every frame cost that much each
+  // frame. With the dots split into N collections and one collection moved
+  // per frame (round-robin), only one buffer is rewritten per frame. Each
+  // dot then moves 60/N times a second, smooth at the speeds dots appear to
+  // move on screen; the selected object is drawn every frame elsewhere
+  // (layers/selectedObject.js).
+  const collections = Array.from({ length: config.objects.collections }, () =>
+    scene.primitives.add(new PointPrimitiveCollection()),
+  );
+  const collectionCount = collections.length;
+  let allShown = true;
   const pointList = noradIds.map((id, i) =>
-    points.add({
+    collections[i % collectionCount].add({
       id, // lets clicks identify the object later (Phase 3)
       position: Cartesian3.ZERO,
       color: colors[objectTypes[i]] ?? colors.UNKNOWN,
@@ -110,7 +122,9 @@ export function createObjectsLayer(viewer, orbits, table) {
   // ---- Per-frame update ----
   const scratch = new Cartesian3();
 
-  function draw(timeMs) {
+  // Move the dots of one collection: indices first, first + step, ...
+  // (dot i lives in collection i % step).
+  function draw(timeMs, first, step) {
     const { t0, t1, start, end } = current;
     const dtSec = (t1 - t0) / 1000;
     const s = CesiumMath.clamp((timeMs - t0) / (t1 - t0), 0, 1);
@@ -130,10 +144,12 @@ export function createObjectsLayer(viewer, orbits, table) {
     const cosG = Math.cos(gmst);
     const sinG = Math.sin(gmst);
 
-    for (let i = 0; i < count; i++) {
+    // Move dot i to its position at timeMs. Returns true if it moved.
+    // (A function inside a function: it can use h00, cosG, ... from above.)
+    function moveDot(i) {
       // Hidden by filters (or a replay): skip the work. Once shown again it
-      // gets its position on the next frame.
-      if (!visible[i] && valid[i]) continue;
+      // gets its position on its next turn.
+      if (!visible[i] && valid[i]) return false;
       const o = i * VALUES_PER_OBJECT;
       const x0 = start[o];
       if (Number.isNaN(x0) || Number.isNaN(end[o])) {
@@ -141,7 +157,7 @@ export function createObjectsLayer(viewer, orbits, table) {
           valid[i] = 0;
           pointList[i].show = false;
         }
-        continue;
+        return false;
       }
       const x = h00 * x0 + h10 * start[o + 3] + h01 * end[o] + h11 * end[o + 3];
       const y = h00 * start[o + 1] + h10 * start[o + 4] + h01 * end[o + 1] + h11 * end[o + 4];
@@ -157,8 +173,30 @@ export function createObjectsLayer(viewer, orbits, table) {
         valid[i] = 1;
         pointList[i].show = visible[i] === 1;
       }
+      return true;
+    }
+
+    // This frame's collection: all of its dots.
+    for (let i = first; i < count; i += step) moveDot(i);
+
+    // The other collections: one dot each. Cesium switches a collection's
+    // buffer to "static" after any frame with no position change, then
+    // rebuilds it from scratch when positions change again, which costs more
+    // than moving every dot. One moved dot (a cheap single-dot update) keeps
+    // each buffer in its "changes often" mode. The cursor cycles through the
+    // dots so a hidden or invalid one can't stall it.
+    for (let c = 0; c < step; c++) {
+      if (c === first) continue;
+      for (let tries = 0; tries < 50; tries++) {
+        keepAliveCursor = (keepAliveCursor + 1) % Math.ceil(count / step);
+        const i = c + keepAliveCursor * step;
+        if (i < count && moveDot(i)) break;
+      }
     }
   }
+  let keepAliveCursor = 0;
+
+  let turn = 0;
 
   // preRender fires every frame just before Cesium draws.
   scene.preRender.addEventListener(() => {
@@ -182,7 +220,9 @@ export function createObjectsLayer(viewer, orbits, table) {
       return;
     }
     if (!next && pendingId === null) request(current.t1); // fetch ahead
-    if (points.show) draw(timeMs); // nothing to move while all dots are hidden
+    if (!allShown) return; // nothing to move while all dots are hidden
+    turn = (turn + 1) % collectionCount; // whose turn to move: 0, 1, 0, 1, ...
+    draw(timeMs, turn, collectionCount);
   });
 
   // ---- Coloring: selection focus and group highlights ----
@@ -239,7 +279,7 @@ export function createObjectsLayer(viewer, orbits, table) {
   // (not a single pixel) because the dots are tiny.
   function pickIndex(windowPosition) {
     const picked = scene.pick(windowPosition, config.objects.pickSizePx, config.objects.pickSizePx);
-    if (!picked || picked.collection !== points) return null;
+    if (!picked || !collections.includes(picked.collection)) return null;
     return indexById.get(picked.id) ?? null;
   }
 
@@ -267,7 +307,8 @@ export function createObjectsLayer(viewer, orbits, table) {
     // Show or hide all dots at once (e.g. during a replay of an old launch,
     // when today's orbits say nothing about where things were back then).
     setAllShown(shown) {
-      points.show = shown;
+      allShown = shown;
+      for (const collection of collections) collection.show = shown;
     },
     pickIndex,
     nearest,
