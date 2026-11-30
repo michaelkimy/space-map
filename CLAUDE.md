@@ -73,6 +73,7 @@ Fill these in as they're created:
 - Launch history (local, first time): `cd pipeline && .venv/bin/python fetch_launches.py --backfill` (waits for Launch Library quota; ~5–6 h for ~7,700 launches; resumable)
 - Scheduled refresh: `.github/workflows/deploy.yml` (every 2 h). Manual run: `gh workflow run deploy.yml`, then `gh run watch`
 - Build one model: `blender --background --python models/build_<model_id>.py`
+- Link-preview image: `blender --background --python models/render_og_image.py` (writes `web/public/og-image.jpg`)
 - Rebuild all models: `sh models/build_all.sh` (NASA sources download once into `models/cache/`, git-ignored)
 - Model viewer (dev only, not in the build): with `npm run dev` running, open http://localhost:5173/dev/models.html (every model in `web/public/models/manifest.json` next to a 10 m bar)
 - Note: `blender` is a wrapper script in `/usr/local/bin` that runs `/Applications/Blender.app/Contents/MacOS/Blender`. A plain symlink breaks Blender's bundled Python.

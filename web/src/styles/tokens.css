@@ -5,14 +5,14 @@
 :root {
   /* ---- Color ---- */
   /* Glass panels: dark and semi-transparent so the globe shows through. */
-  --color-glass: rgba(10, 14, 22, 0.62);
+  --color-glass: rgba(10, 14, 22, 0.72); /* opaque enough for text contrast over bright imagery */
   --color-glass-strong: rgba(10, 14, 22, 0.8);
   --color-border: rgba(255, 255, 255, 0.08);
   --color-border-strong: rgba(255, 255, 255, 0.16);
 
   --color-text: #e6eaf0;
   --color-text-muted: #8f99a8;
-  --color-text-faint: #5c6676;
+  --color-text-faint: #8089a0; /* 5.6:1 on the panels (WCAG AA needs 4.5:1) */
 
   /* Accent: placeholder until the theme is decided (PLAN.md §11). */
   --color-accent: #4da3ff;
