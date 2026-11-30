@@ -5,11 +5,25 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 **Owner:** Michael Kim
 **Purpose:** Personal project and Claude Code learning. Professional look and feel.
 **Platform:** Desktop browser first. Mobile is out of scope for v1.
-**Status (2026-11-30):** All 8 phases built and deployed to https://michaelkimy.github.io/space-map/ (GitHub Pages, refreshed every 2 hours). Remaining:
-- **Cesium ion token:** replaced 2026-11-30 (the old one had become invalid); imagery works locally and live. Check the new token has the allowed URLs (`https://michaelkimy.github.io`, `http://localhost:5173`): a test request from another origin was still accepted.
-- **Space-Track data-sharing confirmation** (SPOC.SPACE.DataSharing@spaceforce.mil; email drafted 2026-11-30).
-- **Phase 6 done check** (Vandenberg Falcon 9 replay into its real orbit): history complete (7,689 launches), but every Vandenberg launch in the last 30 days is classified; waiting for the next public one (Starlink Group 15-21, NET Dec 2026). The hand-off itself is confirmed (Progress MS-36 from Baikonur).
-- **Browser checks:** user-measured 58–60 fps idle and 53–54 fps at 1000× while dragging; Launches/Upcoming clicked through 2026-11-30 (fixes: search covers launches and pads, `?launch=` links, modeled-replay reasons, Upcoming list layout, Esc steps). Frame time measured 2026-11-30 (render time per frame, since Chrome under automation caps at ~50 fps): tracked ISS 16.3 → 12.1 ms after splitting the dots into two collections moved on alternate frames (Cesium rewrites a whole point buffer when >10% of it changes, and rebuilds it if a frame passes with no change); far view 8.5 ms at 1000×. "Model above the orbit line" not reproduced in Orbit view (ISS, Starlink v2 Mini); polish features checked (shortcuts, About). Still open: error screens (offline, data failed), and a human look at dot smoothness (each dot now moves 30×/s).
+**Status (2026-11-30):** All 8 phases built and live at https://michaelkimy.github.io/space-map/ (GitHub Pages, data refreshed every 2 hours). Phases 1–5, 7 and 8 are complete; Phase 6 waits on one check. Post-launch work is in §9 "After launch".
+
+### What's left
+**Needs you**
+- [ ] **Send the Space-Track data-sharing email** (draft in Gmail, to SPOC.SPACE.DataSharing@spaceforce.mil; fill in your username). The site is already public, so this is the most important open item.
+- [ ] **Check the new Cesium ion token's Allowed URLs** (`https://michaelkimy.github.io`, `http://localhost:5173`): a test request from another origin was still accepted.
+- [ ] **Look at dot motion** at 1× and 1000× (each dot now moves 30×/s; see §9 "After launch", frame time).
+- [ ] **Decide** the site name and accent color (§11).
+
+**Waiting on a launch**
+- [ ] **Phase 6 done check:** replay a Vandenberg Falcon 9 into its real orbit. Every Vandenberg launch in the last 30 days is classified; the next public one is Starlink Group 15-21 (NET Dec 2026). The hand-off itself works (Progress MS-36, 2026-11-30).
+
+**Can be done now**
+- [ ] **Error screens** in the browser (data failed, offline). The only Phase 8 item not yet seen working.
+- [ ] **Browser checks still open:** visible-pass list on the detail card (Phase 3), Spacecraft catalog "All" legend (Phase 5), models in the dev viewer (Phase 4).
+- [ ] **Data view borders/coastlines** (Phase 1 step 4 left them for later).
+- [ ] **More models:** 7 specific + 7 generic built, toward ~60–80 (see the Built column in §5). Next by value: OneWeb (654 in orbit), Amazon Kuiper (478), Iridium NEXT, Galileo, Tiangong.
+- [ ] **Starlink V3 model** (52 satellites; little published detail).
+- [ ] **§10 "Later" list:** stats panel, events feed, guided tours, historical positions, mobile layout, far-out view.
 
 ---
 
@@ -138,32 +152,34 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 ### Model list (by design family)
 Ease: E = easy, M = medium, H = hard (little public imagery).
 
-| Category | Spacecraft | Source / ease |
-|---|---|---|
-| Crewed & stations | ISS | NASA |
-| | Tiangong (Tianhe, Wentian, Mengtian) | Procedural, M |
-| | Shenzhou, Tianzhou | Procedural, E–M |
-| | Crew/Cargo Dragon | Community or procedural, E |
-| | Soyuz MS, Progress MS | Procedural, E |
-| Constellations | Starlink v1.0, v1.5, v2 Mini | Community or procedural, E (highest priority) |
-| | OneWeb | Procedural, E |
-| | Amazon Kuiper (Amazon Leo) | Procedural, M |
-| | Iridium NEXT, Globalstar | Procedural, E |
-| | Planet Doves, Spire | NASA generic CubeSat, E |
-| | Guowang, Qianfan | Generic flat-panel satellite, H |
-| Navigation | GPS IIR / IIF / III | Procedural, E–M |
-| | Galileo, GLONASS-M/K, BeiDou-3 | Procedural, E–M |
-| Weather & Earth observation | Landsat 8/9, Terra, Aqua, Aura | NASA |
-| | GOES-R, NOAA-20/21 | Procedural, E |
-| | Sentinel series | Procedural, E |
-| | Himawari, Meteosat, Fengyun | Procedural, M |
-| | WorldView Legion, ICEYE | Procedural, M |
-| Science (Earth orbit) | Hubble, Chandra, Fermi, Swift, TESS | NASA |
-| Communications (GEO) designs | Boeing 702, Airbus Eurostar, Maxar 1300, Lockheed A2100, Thales Spacebus, DFH-4 | Procedural, E–M (one per design) |
-| Rocket bodies | Falcon 9 2nd stage, Centaur, Long March upper stages, Zenit/SL-16 stage, PSLV, Ariane | Procedural, E |
-| Historic | Vanguard 1, LAGEOS, Envisat | Procedural, E |
-| Generic fallbacks | CubeSat, comsat, Earth-imager, nav sat, upper stage, 2–3 debris fragments | Procedural, E |
-| No reliable imagery | Classified military satellites (NRO, Yaogan, Kosmos) | Generic model |
+Built = has a `.glb` in `web/public/models/` (2026-11-30).
+
+| Category | Spacecraft | Source / ease | Built |
+|---|---|---|---|
+| Crewed & stations | ISS | NASA | ✓ `iss` |
+| | Tiangong (Tianhe, Wentian, Mengtian) | Procedural, M |  |
+| | Shenzhou, Tianzhou | Procedural, E–M |  |
+| | Crew/Cargo Dragon | Community or procedural, E |  |
+| | Soyuz MS, Progress MS | Procedural, E |  |
+| Constellations | Starlink v1.0, v1.5, v2 Mini | Community or procedural, E (highest priority) | ✓ `starlink_v1` (v1.0/v1.5), `starlink_v2_mini` (V3 still missing) |
+| | OneWeb | Procedural, E |  |
+| | Amazon Kuiper (Amazon Leo) | Procedural, M |  |
+| | Iridium NEXT, Globalstar | Procedural, E |  |
+| | Planet Doves, Spire | NASA generic CubeSat, E | ✓ via `generic_cubesat` |
+| | Guowang, Qianfan | Generic flat-panel satellite, H | ✓ via `generic_smallsat` |
+| Navigation | GPS IIR / IIF / III | Procedural, E–M | GPS III ✓ `gps_iii`; IIR/IIF not yet |
+| | Galileo, GLONASS-M/K, BeiDou-3 | Procedural, E–M | Generic for now (`generic_navsat`) |
+| Weather & Earth observation | Landsat 8/9, Terra, Aqua, Aura | NASA |  |
+| | GOES-R, NOAA-20/21 | Procedural, E |  |
+| | Sentinel series | Procedural, E |  |
+| | Himawari, Meteosat, Fengyun | Procedural, M |  |
+| | WorldView Legion, ICEYE | Procedural, M |  |
+| Science (Earth orbit) | Hubble, Chandra, Fermi, Swift, TESS | NASA | Hubble ✓ `hubble`; others not yet |
+| Communications (GEO) designs | Boeing 702, Airbus Eurostar, Maxar 1300, Lockheed A2100, Thales Spacebus, DFH-4 | Procedural, E–M (one per design) | Generic for now (`generic_comsat`) |
+| Rocket bodies | Falcon 9 2nd stage, Centaur, Long March upper stages, Zenit/SL-16 stage, PSLV, Ariane | Procedural, E | Falcon 9 2nd stage ✓ `falcon9_s2` (+ full stack `falcon9` for replays); others via `generic_upper_stage` |
+| Historic | Vanguard 1, LAGEOS, Envisat | Procedural, E |  |
+| Generic fallbacks | CubeSat, comsat, Earth-imager, nav sat, upper stage, 2–3 debris fragments | Procedural, E | ✓ `generic_cubesat`, `_comsat`, `_navsat`, `_smallsat` (stands in for Earth-imager), `_upper_stage`, `_debris_a`, `_debris_b` |
+| No reliable imagery | Classified military satellites (NRO, Yaogan, Kosmos) | Generic model | ✓ via generic models |
 
 Not in Earth orbit (excluded for v1): JWST, Gaia, Euclid.
 
@@ -189,7 +205,7 @@ Python, run by GitHub Actions on a schedule. It writes static JSON that the site
 
 ### Rules for the data sources
 - **Format:** OMM CSV everywhere, never TLE. 5-digit catalog numbers ran out on 2026-07-11, and newer objects (6-digit numbers) aren't available as TLEs. CSV has the same OMM fields as JSON at about a third of the size.
-- **Space-Track:** the full catalog (decided 2026-11-29, since CelesTrak only offers active satellites (~17k as of 2026-11-29) plus a few debris groups). Free account; login stored as GitHub Actions secrets. GP data at most once per hour at a random minute; API limit 30 requests/minute and 300/hour. Redistributing basic data (GP/OMM, SATCAT) has "express blanket approval… conditioned on appropriate citation", so the site must credit Space-Track. **Before going public:** confirm with SPOC.SPACE.DataSharing@spaceforce.mil, because the user agreement's wording on sharing data is stricter.
+- **Space-Track:** the full catalog (decided 2026-11-29, since CelesTrak only offers active satellites (~17k as of 2026-11-29) plus a few debris groups). Free account; login stored as GitHub Actions secrets. GP data at most once per hour at a random minute; API limit 30 requests/minute and 300/hour. Redistributing basic data (GP/OMM, SATCAT) has "express blanket approval… conditioned on appropriate citation", so the site must credit Space-Track. **Open:** confirm with SPOC.SPACE.DataSharing@spaceforce.mil, because the user agreement's wording on sharing data is stricter. The site went public 2026-11-30; the email is drafted, not yet sent.
 - **CelesTrak:** one download per update (every 2 hours); repeat requests get HTTP 403. More than 50 HTTP errors in 2 hours or more than 100 MB/day can get the IP blocked. Used for Supplemental GP and SATCAT, and as the temporary orbit source (GROUP=active) until the Space-Track account is ready.
 - **Launch Library 2:** 15 calls per hour per IP without an API key. Download the full history once and cache it; then fetch only upcoming launches and recent results.
 - **Between scheduled runs** (decided 2026-11-29): the GitHub Actions cache keeps `pipeline/out/` (raw downloads + fetch times) and `web/public/data/` (last good output). Each run restores the newest copy and saves a new one, so the cache window (1h 50m, which absorbs GitHub's variable start delays) and back-off rules hold across runs. Space-Track login is stored as the `SPACETRACK_USER` / `SPACETRACK_PASS` repository secrets.
@@ -256,7 +272,7 @@ The script prints a **coverage report** after each run (e.g. "Starlink: 98% tagg
 | Scheduling | GitHub Actions cron: orbits every 2 h, upcoming launches hourly, catalog daily |
 
 Notes:
-- The Cesium ion token is visible in the browser by design. Restrict it to the site's URL in the Cesium ion dashboard. Check that the free tier's terms fit this project.
+- The Cesium ion token is visible in the browser by design. Restrict it to the site's URL in the Cesium ion dashboard (token replaced 2026-11-30; Allowed URLs still to verify). Check that the free tier's terms fit this project.
 - GitHub disables scheduled workflows in public repos after 60 days without repository activity. Re-enable the workflow if refreshes stop.
 - Don't commit generated data to git history every 2 hours. Each scheduled run fetches data, builds, and deploys straight to the host.
 
@@ -305,7 +321,7 @@ Steps:
 - [x] **1. Pipeline groundwork:** `common.py` (2-hour cache, no retry on 403/429, last-good fallback, output guard), tests.
 - [x] **2. Orbits:** `fetch_orbits.py` → `orbits.json` (supplemental preferred unless >1 day staler).
 - [x] **3. Catalog:** SATCAT, orbit classes, version lookup from `variants.csv`, coverage report, `unmatched.csv`, `build_all.py`.
-- [x] **4. Objects on the globe:** Web Worker propagation, Hermite interpolation, points colored by type. *Frame rate at full size not yet measured in the browser.*
+- [x] **4. Objects on the globe:** Web Worker propagation, Hermite interpolation, points colored by type. Frame rate measured in Phase 8 step 6 and after launch (§9 "After launch").
 - [x] **5. Filters and search:** type, orbit, constellation, owner; "Showing X of Y"; search by name/catalog number with fly-to.
 - [x] **6. Space-Track:** full catalog (32,607 objects on 2026-11-29: 19,766 payloads, 10,097 debris, 2,220 rocket bodies, 524 unknown), CelesTrak fallback, on-screen data credit, `CREDITS.md`.
 - [x] **7. Scheduled refresh:** `.github/workflows/deploy.yml` every 2 hours (minute 17 UTC), state in the Actions cache, Space-Track secrets; first run 2026-11-29 succeeded (32,602 objects). Site offers a Reload when newer data appears. Publishing waits for a host.
@@ -323,7 +339,7 @@ Steps:
 - [x] **3. Tracking camera + orbit path:** per-frame position on the main thread, fly-in then `trackedEntity` (Orbit view), orbit ring (TEME rotated by GMST), solid ahead / fading behind.
 - [x] **4. Your location:** offline GeoNames city search (`cities.json`, CC BY 4.0) or browser geolocation, in memory only; marker on the globe.
 - [x] **5. Visible passes:** worker search over 5 days (sunlit + dark sky + ≥10°), local times, max elevation, directions, "Watch" button.
-- [x] **6. Wrap-up:** logic checked in Node (ISS over San Francisco: 6 visible passes in 5 days, e.g. 82° max on Dec 1). *Not yet confirmed in the browser: fly-in/tracking feel, orbit ring, and the pass list on the card.*
+- [x] **6. Wrap-up:** logic checked in Node (ISS over San Francisco: 6 visible passes in 5 days, e.g. 82° max on Dec 1). Fly-in, tracking and orbit ring confirmed in the browser (2026-11-30). *Not yet confirmed in the browser: the pass list on the card.*
 
 ### Phase 4: Model pipeline (can start alongside Phase 2)
 - Blender script setup: shared helpers (boxes, cylinders, panels, dishes, materials), export to `.glb`, thumbnail render.
@@ -338,7 +354,7 @@ Steps:
 - [x] **4. Starlink v2 Mini** (procedural): 0.02 MB, 31 m span.
 - [x] **5. Hubble** (NASA 3D Resources, scaled to 13.2 m, JPEG textures): 0.30 MB.
 - [x] **6. ISS** (NASA's detailed IGOAL model, 96 MB reduced to 1.65 MB): 109 m truss.
-- [x] **7. Wrap-up:** `variants.csv` rows (ISS and Hubble by catalog number; Starlink v2 Mini by launch date ≥ 2023-02-27, approximate until Phase 5; GPS III ≥ 2018-12; Falcon 9 R/B), `CREDITS.md`, `models/build_all.sh`. *Not yet confirmed in the browser: models' scale and orientation in the dev viewer.*
+- [x] **7. Wrap-up:** `variants.csv` rows (ISS and Hubble by catalog number; Starlink v2 Mini by launch date ≥ 2023-02-27, approximate until Phase 5; GPS III ≥ 2018-12; Falcon 9 R/B), `CREDITS.md`, `models/build_all.sh`. ISS and Starlink v2 Mini seen at correct scale and orientation in the app (2026-11-30). *Not yet checked: the dev viewer.*
 
 ### Phase 5: Realism + catalog
 - Models appear on zoom; scale blending; shadow darkening.
@@ -354,7 +370,7 @@ Steps:
 - [x] **4. Chase view:** Orbit | Chase toggle; camera behind the object along its direction of travel, scroll for distance, glide-in.
 - [x] **5. Version rules from GCAT** (CC BY 4.0, `fetch_gcat.py`): bus and payload names → Starlink v1.0/v1.5/v2 Mini/v2 Mini DTC/V3, GPS I–III, Galileo, GLONASS, BeiDou, Iridium; new `bus_regex` column; new `starlink_v1` model.
 - [x] **6. Spacecraft catalog tab:** cards by category, version chips (oldest first), "All" color legend, search; one-of-a-kind cards select.
-- [x] **7. Wrap-up.** *Known gap: the 52 Starlink V3 satellites have no model yet (too little published detail), so "any member" holds for every other Starlink. Not yet confirmed in the browser.*
+- [x] **7. Wrap-up.** *Known gap: the 52 Starlink V3 satellites have no model yet (too little published detail), so "any member" holds for every other Starlink.* Tracking a Starlink v2 Mini as a model confirmed in the browser (2026-11-30). *Not yet confirmed in the browser: the catalog's "All" legend.*
 
 ### Phase 6: Launches
 - Pipeline step 3 (full history cached).
@@ -383,7 +399,7 @@ Steps:
 - [x] **2. Globe:** pads with upcoming launches; dashed planned-direction arc (~2,000 km). Direction from the same pad's last launch in the same mission series (real satellite inclinations), then ISS / orbit type, the pad's recent launches, Vandenberg's typical SSO; Vandenberg and polar orbits head south. Labeled approximate.
 - [x] **3. Upcoming card:** big countdown, window, weather chance, direction and its basis, webcast links; "Launch time reached: waiting for the outcome" after T-0.
 - [x] **4. Freshness:** `upcoming.json` refreshes every scheduled run (2 h); the existing "newer data" notice covers it (every run regenerates both files).
-- [x] **5. Wrap-up:** countdowns computed from Launch Library's NET (checked against a manual calculation); accurate to within the data's age (≤ 2 h for time changes). *Not yet confirmed in the browser.*
+- [x] **5. Wrap-up:** countdowns computed from Launch Library's NET (checked against a manual calculation); accurate to within the data's age (≤ 2 h for time changes). Confirmed in the browser 2026-11-30 (Kinetica 1 countdown matched a manual calculation; NROL-132 arc 155°).
 
 ### Phase 8: Polish
 - Loading screen, transitions, keyboard shortcuts (Esc, space to play/pause, `/` to search).
@@ -392,12 +408,29 @@ Steps:
 - **Done when:** a first-time visitor can use every feature without explanation, and nothing looks unfinished.
 
 Steps:
-- [x] **1–2. Loading screen and error states:** real download progress, fades out when data and first imagery are ready; fatal errors (no WebGL, offline, data failed) with "Try again"; non-fatal notice for imagery/token problems.
+- [x] **1–2. Loading screen and error states:** real download progress, fades out when data and first imagery are ready; fatal errors (no WebGL, offline, data failed) with "Try again"; non-fatal notice for imagery/token problems (seen working 2026-11-30 when the token failed). *Fatal error screens not yet seen in the browser.*
 - [x] **3–4. Shortcuts, tooltips, first-visit hint:** Space, L, 1/2/3, /, Esc (layered), ? panel; tooltips name the shortcut; hint fades on first interaction (nothing saved).
 - [x] **5. About panel:** what it is, accuracy, privacy, credits; data-updated time.
-- [x] **6. Performance:** user-measured 58–60 fps idle, 53–54 at 1000× (brief dip while tiles load); hidden dots skip per-frame updates. Fixed a crash found while measuring (model `lightColor` must be a `Color`), selected models readable at tracking distance (140 px minimum), FPS meter moved into view. Lazy-loading the Launches/Upcoming code was skipped: it's ~1% of the bundle (Cesium dominates).
+- [x] **6. Performance:** user-measured 58–60 fps idle, 53–54 at 1000× (brief dip while tiles load); hidden dots skip per-frame updates. Fixed a crash found while measuring (model `lightColor` must be a `Color`), selected models readable at tracking distance (140 px minimum), FPS meter moved into view. Lazy-loading the Launches/Upcoming code was skipped: it's ~1% of the bundle (Cesium dominates). Frame time improved further after launch (§9 "After launch").
 - [x] **7. Ready to publish:** title, description, favicon, Open Graph/Twitter tags, Blender-rendered preview image (78 kB); contrast fixed (faint text 5.6:1), reduced-motion support, globe label; production build checked.
 - [x] **8. Wrap-up:** `CREDITS.md` completed (all libraries with versions and licenses); docs updated.
+
+### After launch (2026-11-30)
+Work done after the first public deploy.
+- [x] **Hosting:** GitHub Pages deploy, MIT license; scheduled refresh running (every 2 h, plus on every push).
+- [x] **Generic fallback models:** every object has a 3D model (§6 `generic` rows).
+- [x] **Launch history complete:** 7,689 launches, locally and on the live site.
+- [x] **Cesium token:** the restricted token had become invalid (black globe, HTTP 401); replaced locally and in the `VITE_CESIUM_ION_TOKEN` secret. Note: `! gh secret set NAME` with no input stores an empty secret; pipe the value in instead.
+- [x] **Launches/Upcoming click-through** in Chrome, and the fixes it found:
+  - Search also finds launches (upcoming and past) and pads, ignoring punctuation ("Yaogan 50-04" finds YAOGAN-50 04); picking one opens it in its mode. Every pad is reachable, not only the 24 busiest.
+  - `?launch=<id>` links (URL kept in sync with the open launch card; `replaceState`, so no Back-button spam).
+  - Modeled replays say why (objects not tracked today / older than ~30 days / orbit doesn't fit an ascent).
+  - Upcoming list: countdowns and "NET Dec 2026" on one line; placeholder missions show as "<rocket> launch".
+  - Picking another pad closes the previous launch card; Esc steps back one layer at a time (card, then pad/arc, flying back out).
+  - The page could be scrolled sideways toward off-screen cards; fixed with `overflow: clip` on `.ui`.
+- [x] **Frame time:** tracked ISS 16.3 → 12.1 ms per frame (far view 8.5 ms at 1000×). Dots split into two point collections moved on alternate frames, plus a one-dot update for the resting one (Cesium rewrites a whole point buffer when >10% changes, and rebuilds it after a frame with no change). Measured as render time, since Chrome under automation caps at ~50 fps.
+- [x] **"Model above the orbit line":** not reproduced in Orbit view (ISS, Starlink v2 Mini).
+- [x] **Polish check:** shortcuts (Space, 1/2/3, /, ?, Esc) and About work; their text updated for the new search and generic models.
 
 ---
 
