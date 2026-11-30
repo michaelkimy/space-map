@@ -131,6 +131,9 @@ export function createObjectsLayer(viewer, orbits, table) {
     const sinG = Math.sin(gmst);
 
     for (let i = 0; i < count; i++) {
+      // Hidden by filters (or a replay): skip the work. Once shown again it
+      // gets its position on the next frame.
+      if (!visible[i] && valid[i]) continue;
       const o = i * VALUES_PER_OBJECT;
       const x0 = start[o];
       if (Number.isNaN(x0) || Number.isNaN(end[o])) {
@@ -179,7 +182,7 @@ export function createObjectsLayer(viewer, orbits, table) {
       return;
     }
     if (!next && pendingId === null) request(current.t1); // fetch ahead
-    draw(timeMs);
+    if (points.show) draw(timeMs); // nothing to move while all dots are hidden
   });
 
   // ---- Coloring: selection focus and group highlights ----
