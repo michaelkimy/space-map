@@ -218,5 +218,15 @@
       31.3,
       0.41
     ]
+  },
+  "tiangong": {
+    "file": "tiangong.glb",
+    "bytes": 20508,
+    "triangles": 2400,
+    "size_m": [
+      54.4,
+      39.8,
+      4.26
+    ]
   }
 }

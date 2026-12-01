@@ -21,7 +21,7 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 - [x] **Error screens:** "data failed" screen and Try again checked 2026-12-01 (offline/no-WebGL share it; not simulated).
 - [x] **Browser checks** (2026-12-01): visible-pass list (ISS over San Francisco: Dec 1, max 81°, matching the Node check), Spacecraft catalog "All" legend (5 Starlink versions, colors and counts), dev model viewer (all 18 models at true scale). Fixed: the "Visible passes" heading had no gap above it. Small polish left: the Starlink thumbnail is a thin streak (a very flat model at the shared camera angle).
 - [ ] **Data view borders/coastlines** (Phase 1 step 4 left them for later).
-- [ ] **More models:** 12 specific + 7 generic built (plus replay-only rocket models), toward ~60–80 (see the Built column in §5). Done 2026-12-01: OneWeb (654 in orbit), Amazon Kuiper (428), Iridium NEXT (80) and original Iridium (25), Galileo (33). Next: Tiangong, then GLONASS, BeiDou, Globalstar, Crew/Cargo Dragon, Soyuz/Progress.
+- [ ] **More models:** 13 specific + 7 generic built (plus replay-only rocket models), toward ~60–80 (see the Built column in §5). Done 2026-12-01: OneWeb (654 in orbit), Amazon Kuiper (428), Iridium NEXT (80) and original Iridium (25), Galileo (33), Tiangong. Next: Tianzhou/Shenzhou (visit Tiangong), GLONASS, BeiDou, Globalstar, Crew/Cargo Dragon, Soyuz/Progress.
 - [ ] **Starlink V3 model** (52 satellites; little published detail).
 - [ ] **Phase 9: replay events** (stage separation, booster landing, payload release): planned in §9, waiting for your review of its decisions and steps.
 - [ ] **§10 "Later" list:** stats panel, events feed, guided tours, historical positions, mobile layout, far-out view.
@@ -158,7 +158,7 @@ Built = has a `.glb` in `web/public/models/` (2026-11-30).
 | Category | Spacecraft | Source / ease | Built |
 |---|---|---|---|
 | Crewed & stations | ISS | NASA | ✓ `iss` |
-| | Tiangong (Tianhe, Wentian, Mengtian) | Procedural, M |  |
+| | Tiangong (Tianhe, Wentian, Mengtian) | Procedural, M | ✓ `tiangong` (whole station on all three module objects; drawn once near the camera) |
 | | Shenzhou, Tianzhou | Procedural, E–M |  |
 | | Crew/Cargo Dragon | Community or procedural, E |  |
 | | Soyuz MS, Progress MS | Procedural, E |  |

@@ -7,13 +7,19 @@
 // (layers/spacecraftModel.js). Entities for objects that drift out of range
 // are removed. Cesium caches each .glb by URL, so 12 Starlinks load the
 // Starlink model once.
+//
+// One-of-a-kind spacecraft (uniqueModels: the catalog's single-model cards,
+// e.g. the ISS, Tiangong) are drawn at most once. Tiangong's three modules
+// are separate catalog objects at (almost) the same spot, each using the
+// whole-station model; without this you'd see the station two or three
+// times, slightly apart.
 import { DistanceDisplayCondition, ModelGraphics } from "cesium";
 import { makeSatrec, ommOf } from "../data/orbitMath.js";
 import { modelUrl } from "../data/models.js";
 import { createStateCache, kindOf, spacecraftProperties } from "./spacecraftModel.js";
 import { config } from "../config.js";
 
-export function createNearbyModels(viewer, { orbits, table, objects, getSelected }) {
+export function createNearbyModels(viewer, { orbits, table, objects, getSelected, uniqueModels = new Set() }) {
   const { rangeM, maxModels, refreshMs, minimumPixelSize } = config.nearbyModels;
   // Which objects have a model at all (checked once, not every refresh).
   const hasModel = table.modelIds.map((id) => modelUrl(id) !== null);
@@ -42,9 +48,19 @@ export function createNearbyModels(viewer, { orbits, table, objects, getSelected
 
   function refresh() {
     const selected = getSelected();
-    const wanted = new Set(
-      objects.nearest(viewer.camera.positionWC, rangeM, maxModels, (i) => hasModel[i] && i !== selected),
-    );
+    // Closest first; extra candidates in case some are skipped below.
+    const candidates = objects.nearest(viewer.camera.positionWC, rangeM, maxModels * 2, (i) => hasModel[i] && i !== selected);
+    const usedUnique = new Set(selected !== null && uniqueModels.has(table.modelIds[selected]) ? [table.modelIds[selected]] : []);
+    const wanted = new Set();
+    for (const i of candidates) {
+      if (wanted.size >= maxModels) break;
+      const modelId = table.modelIds[i];
+      if (uniqueModels.has(modelId)) {
+        if (usedUnique.has(modelId)) continue; // already drawn (selected, or a closer copy)
+        usedUnique.add(modelId);
+      }
+      wanted.add(i);
+    }
     for (const [i, entity] of shown) {
       if (!wanted.has(i)) {
         viewer.entities.remove(entity);

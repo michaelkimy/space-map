@@ -1,6 +1,9 @@
 model_id,constellation,version,match_type,match_value,object_type,bus_regex,launch_date_from,launch_date_to,glb_path,thumb_path,color,display_name,category
 iss,,,norad_id,25544,,,,,models/iss.glb,thumbs/iss.png,,International Space Station,crewed
 hubble,,,norad_id,20580,,,,,models/hubble.glb,thumbs/hubble.png,,Hubble Space Telescope,science
+tiangong,,,norad_id,48274,,,,,models/tiangong.glb,thumbs/tiangong.png,,Tiangong space station,crewed
+tiangong,,,norad_id,53239,,,,,models/tiangong.glb,thumbs/tiangong.png,,Tiangong (Wentian module),crewed
+tiangong,,,norad_id,54216,,,,,models/tiangong.glb,thumbs/tiangong.png,,Tiangong (Mengtian module),crewed
 starlink_v1,Starlink,v1.0,name_regex,^Starlink V1\.0,PAYLOAD,,,,models/starlink_v1.glb,thumbs/starlink_v1.png,,Starlink v1.0,constellation
 starlink_v1,Starlink,v1.5,name_regex,^STARLINK,PAYLOAD,^Starlink$,,,models/starlink_v1.glb,thumbs/starlink_v1.png,,Starlink v1.5,constellation
 starlink_v2_mini,Starlink,v2 Mini,name_regex,^STARLINK,PAYLOAD,^Starlink V2MO?$,,,models/starlink_v2_mini.glb,thumbs/starlink_v2_mini.png,,Starlink v2 Mini,constellation

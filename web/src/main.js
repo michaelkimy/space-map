@@ -276,7 +276,14 @@ Promise.all([
     }
 
     // Models for other objects close to the camera.
-    createNearbyModels(viewer, { orbits, table, objects, getSelected: () => selection.getSelected() });
+    createNearbyModels(viewer, {
+      orbits,
+      table,
+      objects,
+      getSelected: () => selection.getSelected(),
+      // One-of-a-kind spacecraft (the catalog's single-model cards) are drawn once.
+      uniqueModels: new Set((catalog.catalog_groups ?? []).filter((g) => g.kind === "model").map((g) => g.id)),
+    });
 
     setupSearch({
       table,
