@@ -153,7 +153,48 @@ def decimate_to(target_triangles, min_object_triangles=300, log=print):
     log(f"decimating {len(objects)} objects to {ratio:.1%} ({current:,} -> ~{target_triangles:,} triangles)")
 
 
+def rotate_model(x=0.0, y=0.0, z=0.0):
+    """Turn the whole imported model about the origin (degrees; applied X,
+    then Y, then Z, about the global axes), e.g. to put a source model's
+    Earth-facing side on -Z (CLAUDE.md axis convention)."""
+    from math import radians
+
+    from mathutils import Euler
+
+    turn = Euler((radians(x), radians(y), radians(z)), "XYZ").to_matrix().to_4x4()
+    for obj in bpy.context.scene.objects:
+        if obj.parent is None:
+            obj.matrix_world = turn @ obj.matrix_world
+    bpy.context.view_layer.update()
+
+
+NASA_BASE = "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/3D%20Models/"
+
+
+def nasa_model(path_in_repo, cache_name, *, length_m=None, axis="y", factor=None, rotate=(0, 0, 0),
+               max_triangles=None, max_texture_px=2048, log=print):
+    """Import a NASA 3D Resources model ("free and without copyright"):
+    download once (models/cache/), scale to real size (length_m along
+    `axis`, or a fixed `factor` for models already in known units), turn
+    it, thin it out to max_triangles, and cap texture sizes."""
+    from urllib.parse import quote
+
+    import_glb(download(NASA_BASE + quote(path_in_repo), cache_name, log=log))
+    if factor is not None:
+        for obj in bpy.context.scene.objects:
+            if obj.parent is None:
+                obj.scale = obj.scale * factor
+                obj.location = obj.location * factor
+        bpy.context.view_layer.update()
+    if length_m is not None:
+        log(f"scaled by {scale_to_length(length_m, axis=axis):.5f} to {length_m} m along {axis}")
+    rotate_model(*rotate)
+    if max_triangles:
+        decimate_to(max_triangles, log=log)
+    limit_textures(max_texture_px, log=log)
+
+
 __all__ = [
     "download", "import_glb", "scale_to_length", "limit_textures", "center_of_bounds",
-    "triangles", "remove_objects", "color_textures_only", "decimate_to", "Vector",
+    "triangles", "remove_objects", "color_textures_only", "decimate_to", "Vector", "rotate_model", "nasa_model",
 ]

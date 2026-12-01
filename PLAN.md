@@ -21,7 +21,7 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 - [x] **Error screens:** "data failed" screen and Try again checked 2026-12-01 (offline/no-WebGL share it; not simulated).
 - [x] **Browser checks** (2026-12-01): visible-pass list (ISS over San Francisco: Dec 1, max 81°, matching the Node check), Spacecraft catalog "All" legend (5 Starlink versions, colors and counts), dev model viewer (all 18 models at true scale). Fixed: the "Visible passes" heading had no gap above it. Small polish left: the Starlink thumbnail is a thin streak (a very flat model at the shared camera angle).
 - [ ] **Data view borders/coastlines** (Phase 1 step 4 left them for later).
-- [ ] **More models:** 25 specific + 7 generic built (plus replay-only rocket models), toward ~60–80 (see the Built column in §5). GLONASS, BeiDou and Globalstar done 2026-12-01 (every navigation satellite now has a specific model, except Galileo's 2 test satellites). Done 2026-12-01: OneWeb (654 in orbit), Amazon Kuiper (428), Iridium NEXT (80) and original Iridium (25), Galileo (33), Tiangong, Shenzhou, Shenzhou orbital module, Tianzhou, Dragon, Soyuz MS, Progress MS. Every crewed-category spacecraft in §5 now has a model. Next: science/weather (Landsat, Terra/Aqua/Aura, GOES, NOAA-20/21, Sentinels), GPS IIR/IIF, Globalstar Gen 3.
+- [ ] **More models:** 32 specific + 7 generic built (plus replay-only rocket models), toward ~60–80 (see the Built column in §5). Weather & Earth observation started 2026-12-01 (7 NASA models, new catalog section). GLONASS, BeiDou and Globalstar done 2026-12-01 (every navigation satellite now has a specific model, except Galileo's 2 test satellites). Done 2026-12-01: OneWeb (654 in orbit), Amazon Kuiper (428), Iridium NEXT (80) and original Iridium (25), Galileo (33), Tiangong, Shenzhou, Shenzhou orbital module, Tianzhou, Dragon, Soyuz MS, Progress MS. Every crewed-category spacecraft in §5 now has a model. Next: GOES-R and Sentinel-1/2/3/5P (procedural), GPS IIR/IIF, Globalstar Gen 3, science (Chandra, Fermi, Swift, TESS).
 - [ ] **Starlink V3 model** (52 satellites; little published detail).
 - [ ] **Phase 9: replay events** (stage separation, booster landing, payload release): planned in §9, waiting for your review of its decisions and steps.
 - [ ] **§10 "Later" list:** stats panel, events feed, guided tours, historical positions, mobile layout, far-out view.
@@ -170,9 +170,9 @@ Built = has a `.glb` in `web/public/models/` (2026-11-30).
 | | Guowang, Qianfan | Generic flat-panel satellite, H | ✓ via `generic_smallsat` |
 | Navigation | GPS IIR / IIF / III | Procedural, E–M | GPS III ✓ `gps_iii`; IIR/IIF not yet |
 | | Galileo, GLONASS-M/K, BeiDou-3 | Procedural, E–M | Galileo ✓ `galileo` (FOC + IOV; GIOVE test satellites generic); GLONASS ✓ `glonass_m` (original + M, 132), `glonass_k` (K1/K2, 9); BeiDou ✓ `beidou3_meo` (31), `beidou_dfh3` (GEO/IGSO, all generations, 33) |
-| Weather & Earth observation | Landsat 8/9, Terra, Aqua, Aura | NASA |  |
-| | GOES-R, NOAA-20/21 | Procedural, E |  |
-| | Sentinel series | Procedural, E |  |
+| Weather & Earth observation | Landsat 8/9, Terra, Aqua, Aura | NASA | ✓ `landsat8` (8 and 9), `landsat7`, `terra`, `aqua`, `aura` (NASA 3D Resources) |
+| | GOES-R, NOAA-20/21 | Procedural, E | NOAA-20/21 ✓ via `suomi_npp` (NASA model, same bus family, approximate); GOES-R not yet |
+| | Sentinel series | Procedural, E | Sentinel-6 A/B ✓ `sentinel6` (NASA model); Sentinel-1/2/3/5P not yet |
 | | Himawari, Meteosat, Fengyun | Procedural, M |  |
 | | WorldView Legion, ICEYE | Procedural, M |  |
 | Science (Earth orbit) | Hubble, Chandra, Fermi, Swift, TESS | NASA | Hubble ✓ `hubble`; others not yet |

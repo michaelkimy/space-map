@@ -25,6 +25,7 @@ const CATEGORY_TITLES = {
   crewed: "Crewed spacecraft & stations",
   constellation: "Constellations",
   navigation: "Navigation",
+  earth: "Weather & Earth observation",
   science: "Science",
   rocket_body: "Rocket bodies",
 };

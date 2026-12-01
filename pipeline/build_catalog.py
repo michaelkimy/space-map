@@ -263,7 +263,7 @@ def to_payload(df: pd.DataFrame, rules: pd.DataFrame) -> dict:
     }
 
 
-CATEGORY_ORDER = ["crewed", "constellation", "navigation", "science", "rocket_body"]
+CATEGORY_ORDER = ["crewed", "constellation", "navigation", "earth", "science", "rocket_body"]
 
 
 def catalog_groups(rules: pd.DataFrame) -> list[dict]:

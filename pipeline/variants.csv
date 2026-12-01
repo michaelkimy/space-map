@@ -1,6 +1,17 @@
 model_id,constellation,version,match_type,match_value,object_type,bus_regex,launch_date_from,launch_date_to,glb_path,thumb_path,color,display_name,category
 iss,,,norad_id,25544,,,,,models/iss.glb,thumbs/iss.png,,International Space Station,crewed
 hubble,,,norad_id,20580,,,,,models/hubble.glb,thumbs/hubble.png,,Hubble Space Telescope,science
+landsat8,,,norad_id,39084,,,,,models/landsat8.glb,thumbs/landsat8.png,,Landsat 8 and 9,earth
+landsat8,,,norad_id,49260,,,,,models/landsat8.glb,thumbs/landsat8.png,,Landsat 9,earth
+landsat7,,,norad_id,25682,,,,,models/landsat7.glb,thumbs/landsat7.png,,Landsat 7,earth
+terra,,,norad_id,25994,,,,,models/terra.glb,thumbs/terra.png,,Terra,earth
+aqua,,,norad_id,27424,,,,,models/aqua.glb,thumbs/aqua.png,,Aqua,earth
+aura,,,norad_id,28376,,,,,models/aura.glb,thumbs/aura.png,,Aura,earth
+suomi_npp,,,norad_id,37849,,,,,models/suomi_npp.glb,thumbs/suomi_npp.png,,Suomi NPP and NOAA-20/21,earth
+suomi_npp,,,norad_id,43013,,,,,models/suomi_npp.glb,thumbs/suomi_npp.png,,NOAA-20,earth
+suomi_npp,,,norad_id,54234,,,,,models/suomi_npp.glb,thumbs/suomi_npp.png,,NOAA-21,earth
+sentinel6,,,norad_id,46984,,,,,models/sentinel6.glb,thumbs/sentinel6.png,,Sentinel-6 (Michael Freilich and B),earth
+sentinel6,,,norad_id,66514,,,,,models/sentinel6.glb,thumbs/sentinel6.png,,Sentinel-6B,earth
 tiangong,,,norad_id,48274,,,,,models/tiangong.glb,thumbs/tiangong.png,,Tiangong space station,crewed
 tiangong,,,norad_id,53239,,,,,models/tiangong.glb,thumbs/tiangong.png,,Tiangong (Wentian module),crewed
 tiangong,,,norad_id,54216,,,,,models/tiangong.glb,thumbs/tiangong.png,,Tiangong (Mengtian module),crewed
