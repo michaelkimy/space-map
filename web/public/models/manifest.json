@@ -149,6 +149,16 @@
       31.87
     ]
   },
+  "oneweb": {
+    "file": "oneweb.glb",
+    "bytes": 14584,
+    "triangles": 440,
+    "size_m": [
+      1.14,
+      5.58,
+      1.6
+    ]
+  },
   "starlink_v1": {
     "file": "starlink_v1.glb",
     "bytes": 9396,

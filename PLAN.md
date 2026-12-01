@@ -21,7 +21,7 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 - [x] **Error screens:** "data failed" screen and Try again checked 2026-12-01 (offline/no-WebGL share it; not simulated).
 - [x] **Browser checks** (2026-12-01): visible-pass list (ISS over San Francisco: Dec 1, max 81°, matching the Node check), Spacecraft catalog "All" legend (5 Starlink versions, colors and counts), dev model viewer (all 18 models at true scale). Fixed: the "Visible passes" heading had no gap above it. Small polish left: the Starlink thumbnail is a thin streak (a very flat model at the shared camera angle).
 - [ ] **Data view borders/coastlines** (Phase 1 step 4 left them for later).
-- [ ] **More models:** 7 specific + 7 generic built, toward ~60–80 (see the Built column in §5). Next by value: OneWeb (654 in orbit), Amazon Kuiper (478), Iridium NEXT, Galileo, Tiangong.
+- [ ] **More models:** 8 specific + 7 generic built (plus replay-only rocket models), toward ~60–80 (see the Built column in §5). OneWeb done 2026-12-01 (654 in orbit). Next by value: Amazon Kuiper (478), Iridium NEXT, Galileo, Tiangong.
 - [ ] **Starlink V3 model** (52 satellites; little published detail).
 - [ ] **Phase 9: replay events** (stage separation, booster landing, payload release): planned in §9, waiting for your review of its decisions and steps.
 - [ ] **§10 "Later" list:** stats panel, events feed, guided tours, historical positions, mobile layout, far-out view.
@@ -163,7 +163,7 @@ Built = has a `.glb` in `web/public/models/` (2026-11-30).
 | | Crew/Cargo Dragon | Community or procedural, E |  |
 | | Soyuz MS, Progress MS | Procedural, E |  |
 | Constellations | Starlink v1.0, v1.5, v2 Mini | Community or procedural, E (highest priority) | ✓ `starlink_v1` (v1.0/v1.5), `starlink_v2_mini` (V3 still missing) |
-| | OneWeb | Procedural, E |  |
+| | OneWeb | Procedural, E | ✓ `oneweb` (Gen 1, approximate) |
 | | Amazon Kuiper (Amazon Leo) | Procedural, M |  |
 | | Iridium NEXT, Globalstar | Procedural, E |  |
 | | Planet Doves, Spire | NASA generic CubeSat, E | ✓ via `generic_cubesat` |
