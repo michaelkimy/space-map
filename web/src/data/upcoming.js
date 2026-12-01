@@ -2,7 +2,7 @@
 // helpers Upcoming mode needs: countdowns, date precision, and an
 // approximate planned launch direction.
 import { loadJson } from "./loadData.js";
-import { launchAzimuth } from "./replay.js";
+import { launchAzimuth, launchesSouth } from "./replay.js";
 import { normalizeSearch } from "./textSearch.js";
 
 let upcomingPromise = null;
@@ -134,10 +134,7 @@ export function plannedInclination(launch, pad, history, inclinationOf) {
   return { degrees: Math.abs(pad.lat), basis: "due east from the pad" };
 }
 
-// Vandenberg only launches south (over the Pacific, not over land).
-const onlyLaunchesSouth = (pad) => /Vandenberg/i.test(pad.location ?? "");
-
-// Launch direction (radians from north) for a planned inclination. Polar
-// orbits (80°+) and south-only pads take the southward direction.
+// Launch direction (radians from north) for a planned inclination; see
+// launchesSouth in data/replay.js for which ones head south.
 export const plannedAzimuth = (inclinationDeg, pad) =>
-  launchAzimuth(inclinationDeg * DEG, pad.lat * DEG, onlyLaunchesSouth(pad) || inclinationDeg >= 80);
+  launchAzimuth(inclinationDeg * DEG, pad.lat * DEG, launchesSouth(pad, inclinationDeg * DEG));

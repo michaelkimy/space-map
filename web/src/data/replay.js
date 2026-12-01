@@ -103,6 +103,12 @@ export function bearingDistance(lat1, lon1, lat2, lon2) {
 // synchronous) and preferSouth (pads that only launch south, like
 // Vandenberg; polar orbits) take the southward direction. Inclinations
 // below the pad's latitude can't be reached directly: due east.
+// Which launches head south rather than north-east: Vandenberg's (it only
+// launches south, over the Pacific rather than over land) and polar orbits
+// (80°+; most launch south). Shared by replays and Upcoming mode.
+export const launchesSouth = (pad, inclination) =>
+  /Vandenberg/i.test(pad.location ?? "") || inclination >= 80 * DEG;
+
 export function launchAzimuth(inclination, latitude, preferSouth = false) {
   const ratio = Math.cos(inclination) / Math.cos(latitude);
   if (Math.abs(ratio) >= 1) return Math.PI / 2;
@@ -132,7 +138,45 @@ export function planReplay(launch, pad, satrec, nowMs = Date.now()) {
   plan.releaseSec = times.release >= plan.tEnd ? times.release : plan.tEnd + RELEASE_AFTER_ORBIT_SEC;
   plan.landingSec = times.landing > plan.separationSec ? times.landing : null;
   plan.realTimes = Object.keys(times).length > 0; // shown on the card
+  plan.boosters = plannedBoosters(launch, plan);
   return plan;
+}
+
+// ---- Boosters ----
+// From Launch Library's landing data (launches since 2015): one entry per
+// booster. landing: null = expended (falls away, as before landing data).
+// Types: "ASDS" droneship, "RTLS" back at the launch site, "PCL"/"Ocean"
+// soft touchdown in the sea (early tests). Modeled times unless the
+// timeline gave the core's landing time.
+const LANDING_DEFAULT_SEC = { ASDS: 510, RTLS: 465 }; // ~8:30, ~7:45 (typical Falcon 9)
+const LANDING_MIN_AFTER_SEPARATION_SEC = 200; // the path needs time to come back down
+
+function plannedBoosters(launch, plan) {
+  const entries = launch.landings?.length ? launch.landings : [{ stage: "Core", attempt: false }];
+  return entries.map((entry) => {
+    const side = /strap|booster/i.test(entry.stage ?? "") && !/core/i.test(entry.stage ?? "");
+    if (!entry.attempt) return { side, landing: null };
+    const type = entry.type ?? "ASDS";
+    const real = !side ? plan.landingSec : null; // the timeline's "Stage 1 Landing" is the core's
+    const sec = Math.max(real ?? LANDING_DEFAULT_SEC[type] ?? 510, plan.separationSec + LANDING_MIN_AFTER_SEPARATION_SEC);
+    return {
+      side,
+      landing: {
+        type,
+        sec,
+        toSite: type === "RTLS",
+        onShip: type === "ASDS",
+        success: entry.success !== false,
+        downrangeKm: entry.downrangeKm || 600, // missing for some: a typical droneship distance
+        location: entry.location,
+      },
+    };
+  });
+}
+
+function landingLabel(landing, side) {
+  const what = side ? "Side boosters land" : landing.onShip ? "Booster lands on droneship" : landing.toSite ? "Booster lands at launch site" : "Booster splashdown";
+  return landing.success ? what : `${what} (failed)`;
 }
 
 function planAscent(launch, pad, satrec, nowMs, orbitSec) {
@@ -174,7 +218,7 @@ function planAscent(launch, pad, satrec, nowMs, orbitSec) {
   const reason = !satrec ? "untracked" : !recent ? "old" : "mismatch";
   return {
     mode: "modeled", reason, t0, padLat, padLon, satrec: null,
-    tEnd: orbitSec ?? NOMINAL_ASCENT_SEC, bearing: launchAzimuth(inclination, padLat),
+    tEnd: orbitSec ?? NOMINAL_ASCENT_SEC, bearing: launchAzimuth(inclination, padLat, launchesSouth(pad, inclination)),
     downrangeKm: TYPICAL_DOWNRANGE_KM, hEnd: nominalAlt,
   };
 }
@@ -233,7 +277,12 @@ export function replayEvents(plan, { hasPayload = true } = {}) {
     { id: "orbit", sec: plan.tEnd, label: "Orbit reached" },
   ];
   if (hasPayload) events.push({ id: "release", sec: plan.releaseSec, label: "Payload released" });
-  return events;
+  // One row for the core's landing, one for the side boosters (they land together).
+  const core = plan.boosters.find((b) => !b.side && b.landing);
+  const side = plan.boosters.find((b) => b.side && b.landing);
+  if (core) events.push({ id: "landing", sec: core.landing.sec, label: landingLabel(core.landing, false) });
+  if (side) events.push({ id: "side-landing", sec: side.landing.sec, label: landingLabel(side.landing, true) });
+  return events.sort((a, b) => a.sec - b.sec);
 }
 
 // Seconds after launch when the replay ends: 15 min, or later if the

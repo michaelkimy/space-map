@@ -1,4 +1,14 @@
 {
+  "droneship": {
+    "file": "droneship.glb",
+    "bytes": 11992,
+    "triangles": 648,
+    "size_m": [
+      91.0,
+      52.0,
+      13.05
+    ]
+  },
   "falcon9": {
     "file": "falcon9.glb",
     "bytes": 36104,
@@ -17,6 +27,16 @@
       4.51,
       4.51,
       45.5
+    ]
+  },
+  "falcon9_s1_landing": {
+    "file": "falcon9_s1_landing.glb",
+    "bytes": 32336,
+    "triangles": 6084,
+    "size_m": [
+      9.76,
+      9.76,
+      46.8
     ]
   },
   "falcon9_s2": {

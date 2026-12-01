@@ -79,7 +79,22 @@ export const config = {
     // Booster after stage separation: flips end over end (starting this
     // long after separation, taking flipSec), and is drawn for visibleSec
     // (by then the second stage has pulled far ahead).
-    booster: { flipStartSec: 5, flipSec: 25, visibleSec: 150 },
+    booster: {
+      flipStartSec: 5,
+      flipSec: 25,
+      visibleSec: 150, // expended boosters: drawn this long after separation
+      // Landing: the last landingBurnSec are a near-vertical landing burn
+      // from landingBurnHeightM, arriving at landingBurnSpeedMs; legs and
+      // grid fins deploy legsSec before touchdown.
+      landingBurnHeightM: 4_000,
+      landingBurnSec: 30,
+      landingBurnSpeedMs: 280,
+      legsSec: 12,
+      landingZoneKm: 2, // return-to-site landings with no distance in the data: this far behind the pad
+      sideSpreadM: 30, // Falcon Heavy side boosters start this far to each side of the core
+      sideLandingSpreadKm: 1.5, // ... and land this far apart
+      cameraRangeM: 5_000, // camera distance when following the booster
+    },
     // Payload release: payloads start stacked just above the second stage's
     // nose and drift off at real-world speeds (tenths of a m/s); the stage
     // backs away. The camera eases in to cameraRangeM so the drift shows.

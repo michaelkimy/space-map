@@ -148,6 +148,12 @@
   color: var(--color-text-faint);
 }
 
+/* "Follow: Second stage | Booster" (same look as the detail card's Camera
+   toggle, .camera-mode), between the readout and the timeline. */
+.replay-follow {
+  margin: var(--space-3) 0 0;
+}
+
 /* Flight events under the live readout: done = faint, current = accent
    marker, next = normal. Each row is a button (jumps the replay there). */
 .replay-timeline {

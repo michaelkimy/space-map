@@ -142,6 +142,7 @@ export function setupLaunchesMode({ viewer, orbits, table, objects, selection, c
     replayLayer.start(plan, { payloadModels });
     // Timeline on the card; clicking an event jumps to a few seconds before
     // it, and the camera is re-aimed at the rocket.
+    card.setReplayFollow(replayLayer.hasLanding(), (target) => replayLayer.setFollow(target));
     replayInfo.events = replayEvents(plan, { hasPayload: payloadModels.length > 0 });
     card.setReplayTimeline(
       replayInfo.events.map((event) => ({

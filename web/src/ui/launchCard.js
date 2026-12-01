@@ -5,6 +5,7 @@ import { launchTitle } from "../data/launches.js";
 import { OBJECT_TYPE_LABELS } from "../data/labels.js";
 import { statusKind } from "./launchesPanel.js";
 import { writeLaunchParam } from "./launchUrl.js";
+import { setupSegmented } from "./controls.js";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -40,6 +41,7 @@ export function setupLaunchCard({ onClose, onObjectClick, onReplay }) {
   // Inside it: the live readout (rebuilt 4x a second) and the event timeline
   // (built once per replay, so its buttons aren't replaced mid-click).
   let replayLive = null;
+  let replayFollow = null;
   let replayTimeline = null;
 
   return {
@@ -87,9 +89,11 @@ export function setupLaunchCard({ onClose, onObjectClick, onReplay }) {
       replayButton.addEventListener("click", () => onReplay(launch));
       replayStatus = el("div", "replay-status");
       replayLive = el("div", "replay-status__live");
+      replayFollow = el("div", "camera-mode replay-follow");
+      replayFollow.hidden = true;
       replayTimeline = el("ol", "replay-timeline");
       replayTimeline.setAttribute("aria-label", "Flight events");
-      replayStatus.append(replayLive, replayTimeline);
+      replayStatus.append(replayLive, replayFollow, replayTimeline);
       replayStatus.hidden = true;
 
       body.replaceChildren(badge, replayButton, replayStatus, details, objectsTitle, list);
@@ -101,6 +105,7 @@ export function setupLaunchCard({ onClose, onObjectClick, onReplay }) {
       replayStatus.hidden = !status;
       if (!status) {
         replayTimeline.replaceChildren();
+        replayFollow.hidden = true;
         return;
       }
       replayLive.replaceChildren(
@@ -125,6 +130,24 @@ export function setupLaunchCard({ onClose, onObjectClick, onReplay }) {
           return item;
         }),
       );
+    },
+    // "Follow: Second stage | Booster" (only when a booster lands). Built
+    // once per replay, like the timeline. onChange("stage" | "booster").
+    setReplayFollow(enabled, onChange) {
+      if (!replayFollow) return;
+      replayFollow.hidden = !enabled;
+      if (!enabled) return;
+      const group = el("div", "segmented");
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-label", "Camera follows");
+      for (const [value, label] of [["stage", "Second stage"], ["booster", "Booster"]]) {
+        const option = el("button", "segmented__option", label);
+        option.dataset.value = value;
+        option.setAttribute("aria-pressed", String(value === "stage"));
+        group.append(option);
+      }
+      replayFollow.replaceChildren(el("span", "camera-mode__label", "Follow"), group);
+      setupSegmented(group, onChange);
     },
     // Highlight event `current` (index): earlier ones "done", later "next".
     markReplayEvent(current) {

@@ -3,7 +3,8 @@
 //
 // - Full Falcon 9 until stage separation, then the second stage (models
 //   swap via their `show` property, evaluated every frame), and the
-//   booster as its own entity, falling away on a ballistic path.
+//   booster(s) as their own entities (layers/boosters.js): landing on a
+//   droneship or back at the launch site, or falling away.
 // - The camera follows an invisible "anchor" entity at the same position,
 //   so switching models doesn't make the camera jump.
 // - Payload release (modeled time, just after reaching orbit): the payloads
@@ -23,14 +24,13 @@ import {
 import { positionAt, phaseAt } from "../data/replay.js";
 import { modelUrl } from "../data/models.js";
 import { attitude, noseAlong } from "./modelAxes.js";
+import { createBoosters } from "./boosters.js";
 import { config } from "../config.js";
 
 function readColor(token) {
   const css = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
   return Color.fromCssColorString(css) ?? Color.WHITE;
 }
-
-const GM = 3.986004418e14; // Earth's gravitational parameter, m^3/s^2
 
 const toCartesian = (p, result) => Cartesian3.fromRadians(p.lonRad, p.latRad, p.hKm * 1000, undefined, result);
 
@@ -76,61 +76,10 @@ export function createReplayLayer(viewer) {
   }, false);
   const stageSeparated = (time) => plan && (JulianDate.toDate(time).getTime() - plan.t0) / 1000 >= plan.separationSec;
 
-  // ---- Booster after separation ----
-  // Ballistic: it keeps the stack's position and velocity at separation,
-  // and from then on only gravity acts on it (no engines, no air: at ~85 km
-  // there's almost none). p(t) = p0 + v0 t + ½ g t², with g fixed at its
-  // value at separation, which is close enough for a couple of minutes.
-  // (Earth-fixed frame, ignoring Earth's rotation effects: a few hundred
-  // meters over this time, invisible at replay scale.) Meanwhile the second
-  // stage keeps accelerating on the modeled ascent, so the two drift apart.
-  let booster = null; // { sepMs, p0, v0, g, side }
-  const boosterConfig = config.replay.booster;
-
-  function startBooster() {
-    const sepMs = plan.t0 + plan.separationSec * 1000;
-    const state = stateAt(JulianDate.fromDate(new Date(sepMs)));
-    if (!state) return;
-    const p0 = state.position;
-    const r = Cartesian3.magnitude(p0);
-    const g = Cartesian3.multiplyByScalar(p0, -GM / (r * r * r), new Cartesian3()); // toward Earth's center
-    // Axis for the flip: horizontal, perpendicular to the flight direction.
-    const side = Cartesian3.normalize(Cartesian3.cross(state.velocity, p0, new Cartesian3()), new Cartesian3());
-    booster = { sepMs, p0, v0: state.velocity, g, side };
-  }
-
-  function boosterSecondsAt(time) {
-    if (!booster) return null;
-    const dt = (JulianDate.toDate(time).getTime() - booster.sepMs) / 1000;
-    return dt >= 0 && dt <= boosterConfig.visibleSec ? dt : null;
-  }
-
-  const scratchV = new Cartesian3();
-  const boosterPosition = new CallbackPositionProperty((time, result) => {
-    const dt = boosterSecondsAt(time);
-    if (dt === null) return undefined; // not separated yet, or long gone: not drawn
-    result = Cartesian3.clone(booster.p0, result);
-    Cartesian3.add(result, Cartesian3.multiplyByScalar(booster.v0, dt, scratchV), result);
-    return Cartesian3.add(result, Cartesian3.multiplyByScalar(booster.g, 0.5 * dt * dt, scratchV), result);
-  }, false, ReferenceFrame.FIXED);
-
-  // Nose along the separation velocity, then a 180° flip (engines first)
-  // about the side axis: direction = v cos θ + (side × v) sin θ.
-  const scratchDir = new Cartesian3();
-  const scratchPerp = new Cartesian3();
+  // Boosters after separation: layers/boosters.js (landings, or a fall).
+  let boosters = null;
+  let follow = "stage"; // camera target: "stage" (then the payloads) or "booster"
   const scratchHere = new Cartesian3();
-  const boosterOrientation = new CallbackProperty((time, result) => {
-    const dt = boosterSecondsAt(time);
-    if (dt === null) return undefined;
-    const progress = Math.min(Math.max((dt - boosterConfig.flipStartSec) / boosterConfig.flipSec, 0), 1);
-    const theta = Math.PI * (0.5 - 0.5 * Math.cos(Math.PI * progress)); // eases in and out
-    const v = Cartesian3.normalize(booster.v0, scratchDir);
-    const perp = Cartesian3.cross(booster.side, v, scratchPerp);
-    Cartesian3.multiplyByScalar(v, Math.cos(theta), v);
-    Cartesian3.add(v, Cartesian3.multiplyByScalar(perp, Math.sin(theta), perp), v);
-    const here = boosterPosition.getValue(time, scratchHere);
-    return noseAlong(here, v, result ?? new Quaternion());
-  }, false);
 
   // ---- Payload release ----
   // Offsets are kept in the stage's local frame (forward = direction of
@@ -193,8 +142,13 @@ export function createReplayLayer(viewer) {
     return offsetFromStage(state, -rc.stageBackMs * dt, 0, 0, result);
   }, false, ReferenceFrame.FIXED);
 
-  // Camera anchor: the stage until release, then the first payload.
+  // Camera anchor: the booster when following it (once separated);
+  // otherwise the stage until release, then the first payload.
   const anchorPosition = new CallbackPositionProperty((time, result) => {
+    if (follow === "booster" && boosters?.hasLanding) {
+      const here = boosters.followPosition(time, result);
+      if (here) return here;
+    }
     if (secondsSinceRelease(time) !== null && release.payloads.length) return payloadPositionAt(0, time, result);
     const state = stateAt(time);
     return state ? Cartesian3.clone(state.position, result) : undefined;
@@ -205,7 +159,7 @@ export function createReplayLayer(viewer) {
   let eased = false;
   let cameraMove = 0; // bumped by each new camera move; a running ease-in stops when it changes
   viewer.scene.preRender.addEventListener(() => {
-    if (!release || !anchor || viewer.trackedEntity !== anchor) return;
+    if (!release || !anchor || viewer.trackedEntity !== anchor || follow !== "stage") return;
     if (secondsSinceRelease(viewer.clock.currentTime) === null) {
       eased = false;
       return;
@@ -226,7 +180,8 @@ export function createReplayLayer(viewer) {
     if (!here) return;
     const released = secondsSinceRelease(viewer.clock.currentTime) !== null;
     const offset = new Cartesian3(...config.replay.cameraOffsetM);
-    if (released) Cartesian3.multiplyByScalar(Cartesian3.normalize(offset, offset), rc.cameraRangeM, offset);
+    const range = follow === "booster" ? config.replay.booster.cameraRangeM : released ? rc.cameraRangeM : null;
+    if (range) Cartesian3.multiplyByScalar(Cartesian3.normalize(offset, offset), range, offset);
     viewer.camera.lookAt(here, offset);
     eased = released; // already close: no ease-in needed
   }
@@ -267,7 +222,8 @@ export function createReplayLayer(viewer) {
     for (const entity of entities) viewer.entities.remove(entity);
     entities.length = 0;
     plan = null;
-    booster = null;
+    boosters = null;
+    follow = "stage";
     release = null;
     anchor = null;
     cached = { ms: NaN, state: null };
@@ -276,6 +232,12 @@ export function createReplayLayer(viewer) {
   return {
     stateAt,
     aimCamera,
+    hasLanding: () => Boolean(boosters?.hasLanding),
+    // Camera target: "stage" or "booster" (from the card's Follow toggle).
+    setFollow(target) {
+      follow = target;
+      aimCamera();
+    },
     // payloadModels: model ids released at the end (empty: nothing released).
     start(newPlan, { payloadModels = [] } = {}) {
       clear();
@@ -289,12 +251,11 @@ export function createReplayLayer(viewer) {
       });
       entities.push(viewer.entities.add({ position, orientation, model: model("falcon9", false) }));
       entities.push(viewer.entities.add({ position: stagePosition, orientation, model: model("falcon9_s2", true) }));
-      startBooster();
-      entities.push(viewer.entities.add({
-        position: boosterPosition,
-        orientation: boosterOrientation,
-        model: { uri: modelUrl("falcon9_s1"), minimumPixelSize: config.replay.minimumPixelSize, maximumScale: config.models.maximumScale },
-      }));
+      const separation = stateAt(JulianDate.fromDate(new Date(plan.t0 + plan.separationSec * 1000)));
+      if (separation) {
+        boosters = createBoosters(plan, separation);
+        for (const entity of boosters.entities) entities.push(viewer.entities.add(entity));
+      }
 
       // Flight path: ascent plus a few minutes of orbit, sampled every 5 s.
       const positions = [];
