@@ -292,13 +292,19 @@ def catalog_groups(rules: pd.DataFrame) -> list[dict]:
                 for r in versions.itertuples(index=False)
             ],
         })
-    for r in modeled[modeled["constellation"] == ""].drop_duplicates("model_id").itertuples(index=False):
+    singles = modeled[modeled["constellation"] == ""]
+    for r in singles.drop_duplicates("model_id").itertuples(index=False):
+        rows = singles[singles["model_id"] == r.model_id]
         groups.append({
             "kind": "model",
             "id": r.model_id,
             "name": r.display_name,
             "category": r.category,
             "thumb": r.thumb_path or None,
+            # One-of-a-kind (matched only by exact catalog numbers, e.g. the
+            # ISS, Tiangong's modules): the site draws it at most once near
+            # the camera. Not for e.g. Shenzhou (two can be docked at once).
+            "unique": bool((rows["match_type"] == "norad_id").all()),
         })
     rank = {c: i for i, c in enumerate(CATEGORY_ORDER)}
     return sorted(groups, key=lambda g: rank.get(g["category"], len(rank)))

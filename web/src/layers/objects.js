@@ -321,6 +321,11 @@ export function createObjectsLayer(viewer, orbits, table) {
         pointList[i].show = mask[i] === 1 && valid[i] === 1;
       }
     },
+    // Current Earth-fixed position (meters) of object i, or null if it has
+    // none yet. (Its dot's position: updated every frame or two.)
+    positionOf(i) {
+      return valid[i] ? pointList[i].position : null;
+    },
     // Current latitude, longitude (degrees) and altitude (km) of one object.
     where(noradId) {
       const i = indexById.get(noradId);

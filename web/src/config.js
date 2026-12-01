@@ -59,6 +59,7 @@ export const config = {
     rangeM: 300_000, // within 300 km of the camera
     maxModels: 12,
     refreshMs: 500, // re-check which objects are nearby twice a second
+    dockedM: 1_000, // closer than this to a station object = docked to it (see nearbyModels.js)
     minimumPixelSize: 24,
   },
 

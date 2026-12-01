@@ -281,8 +281,8 @@ Promise.all([
       table,
       objects,
       getSelected: () => selection.getSelected(),
-      // One-of-a-kind spacecraft (the catalog's single-model cards) are drawn once.
-      uniqueModels: new Set((catalog.catalog_groups ?? []).filter((g) => g.kind === "model").map((g) => g.id)),
+      // One-of-a-kind spacecraft (matched by catalog number, e.g. ISS, Tiangong) are drawn once.
+      uniqueModels: new Set((catalog.catalog_groups ?? []).filter((g) => g.unique).map((g) => g.id)),
     });
 
     setupSearch({

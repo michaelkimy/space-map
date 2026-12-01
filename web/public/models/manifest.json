@@ -199,6 +199,26 @@
       1.6
     ]
   },
+  "shenzhou": {
+    "file": "shenzhou.glb",
+    "bytes": 25268,
+    "triangles": 3336,
+    "size_m": [
+      8.57,
+      18.24,
+      2.9
+    ]
+  },
+  "shenzhou_om": {
+    "file": "shenzhou_om.glb",
+    "bytes": 3784,
+    "triangles": 572,
+    "size_m": [
+      3.14,
+      2.25,
+      2.25
+    ]
+  },
   "starlink_v1": {
     "file": "starlink_v1.glb",
     "bytes": 9396,
@@ -227,6 +247,16 @@
       54.4,
       39.8,
       4.26
+    ]
+  },
+  "tianzhou": {
+    "file": "tianzhou.glb",
+    "bytes": 20852,
+    "triangles": 2540,
+    "size_m": [
+      11.02,
+      15.96,
+      3.35
     ]
   }
 }
