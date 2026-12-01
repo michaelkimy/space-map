@@ -10,15 +10,21 @@ Launch Library 2 allows 15 requests per hour per IP without a key
   a few pages per run, resuming where the last run stopped
   (pipeline/out/cache/ll2_state.json). After that, only recent results
   (daily) and upcoming launches (hourly) are fetched.
+- Flight details (booster landings and the event timeline, for launch
+  replays) only come in mode=detailed. A second resumable pass fetches
+  them for launches since DETAILS_SINCE (landings began in late 2015;
+  timelines exist mostly for recent flights). Recent results and upcoming
+  launches are fetched in detailed mode, so new launches arrive with them.
 
     .venv/bin/python fetch_launches.py              # one scheduled run
-    .venv/bin/python fetch_launches.py --backfill   # keep going (waits for quota) until the history is complete
+    .venv/bin/python fetch_launches.py --backfill   # keep going (waits for quota) until history and details are complete
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 from datetime import timedelta
@@ -40,7 +46,8 @@ LAUNCHES_OUT = common.WEB_DATA_DIR / "launches.json"
 UPCOMING_OUT = common.WEB_DATA_DIR / "upcoming.json"
 
 RESERVE_CALLS = 1  # always leave this many calls unused
-HISTORY_PAGES_PER_RUN = 8  # backfill pace for scheduled runs
+HISTORY_PAGES_PER_RUN = 8  # backfill pace for scheduled runs (history and details pages together)
+DETAILS_SINCE = "2015-01-01T00:00:00Z"  # flight details are fetched for launches from here on
 UPCOMING_EVERY = timedelta(hours=1)
 RECENT_EVERY = timedelta(hours=24)
 RECENT_WINDOW = timedelta(days=14)  # re-fetch results this far back (outcomes get updated)
@@ -116,10 +123,71 @@ def pick(obj, *path):
 # launch instead of ~7 kB (the cache is saved every scheduled run).
 
 
+# ISO 8601 durations as Launch Library writes them: "P0D", "PT8M20S",
+# "PT1H1M59S", "-PT38M" (before liftoff).
+DURATION = re.compile(r"^(-)?P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$")
+
+
+def duration_seconds(text):
+    """Seconds for an ISO 8601 duration, or None if it can't be read."""
+    match = DURATION.match(text or "")
+    if not match or text in ("P", "-P", "PT", "-PT"):
+        return None
+    sign, days, hours, minutes, seconds = match.groups()
+    total = int(days or 0) * 86400 + int(hours or 0) * 3600 + int(minutes or 0) * 60 + float(seconds or 0)
+    return -total if sign else total
+
+
+def slim_flight(launch):
+    """Booster landings and in-flight timeline events from a detailed record.
+
+    Returns None when the record has no details (mode=normal), so callers
+    can tell "not fetched yet" from "fetched, nothing there" ({..: []}).
+    Already-slim records (from the cache) keep theirs."""
+    if "flight" in launch:
+        return launch["flight"]
+    stages = pick(launch, "rocket", "launcher_stage")
+    timeline = launch.get("timeline")
+    if stages is None and timeline is None:
+        return None
+    landings = []
+    for stage in stages or []:
+        landing = stage.get("landing")
+        if not landing:
+            continue
+        location = landing.get("landing_location") or {}
+        landings.append({
+            "stage": stage.get("type"),  # "Core", "Strap-on Booster", ...
+            "attempt": landing.get("attempt"),
+            "success": landing.get("success"),
+            "type": pick(landing, "type", "abbrev"),  # "ASDS" (droneship), "RTLS", "Ocean", "EXP" (expended), ...
+            "downrange_km": landing.get("downrange_distance"),
+            "location": location.get("abbrev") or location.get("name"),
+        })
+    events = []
+    for event in timeline or []:
+        seconds = duration_seconds(event.get("relative_time"))
+        name = pick(event, "type", "abbrev")
+        if seconds is not None and seconds >= 0 and name:  # in flight only (not the countdown)
+            events.append([round(seconds), name])
+    events.sort(key=lambda e: e[0])
+    return {"landings": landings, "timeline": events}
+
+
+def remember(history, launch):
+    """Store a launch in the history, without losing flight details an
+    earlier detailed fetch found (a later normal-mode copy has none)."""
+    record = slim(launch)
+    old = history.get(record["id"])
+    if record.get("flight") is None and old and old.get("flight") is not None:
+        record["flight"] = old["flight"]
+    history[record["id"]] = record
+
+
 def slim(launch):
     pad = launch.get("pad") or {}
     mission = launch.get("mission") or {}
-    return {
+    record = {
         "id": launch["id"],
         "name": launch.get("name"),
         "net": launch.get("net"),
@@ -141,6 +209,10 @@ def slim(launch):
         },
         "launch_designator": launch.get("launch_designator"),
     }
+    flight = slim_flight(launch)
+    if flight is not None:
+        record["flight"] = flight
+    return record
 
 
 # ---- Fetch steps ----
@@ -156,7 +228,7 @@ def backfill_history(client, state, history, max_pages):
             {"mode": "normal", "limit": PAGE_SIZE, "ordering": "net", "offset": offset},
         )
         for launch in data["results"]:
-            history[launch["id"]] = slim(launch)
+            remember(history, launch)
         state["history_offset"] = offset + len(data["results"])
         state["history_total"] = data["count"]
         pages += 1
@@ -164,6 +236,29 @@ def backfill_history(client, state, history, max_pages):
         if not data.get("next"):
             state["history_complete"] = True
             log.info("history: complete (%d launches)", len(history))
+
+
+def backfill_details(client, state, history, max_pages):
+    """Fetch flight details (mode=detailed) for launches since DETAILS_SINCE,
+    oldest first, resuming at state['details_offset']. Returns pages used."""
+    pages = 0
+    while not state.get("details_complete") and pages < max_pages:
+        offset = state.get("details_offset", 0)
+        data = client.get(
+            f"{API}/launches/previous/",
+            {"mode": "detailed", "limit": PAGE_SIZE, "ordering": "net", "net__gte": DETAILS_SINCE, "offset": offset},
+        )
+        for launch in data["results"]:
+            remember(history, launch)
+        state["details_offset"] = offset + len(data["results"])
+        state["details_total"] = data["count"]
+        pages += 1
+        log.info("details: page at offset %d -> %d/%d launches", offset, state["details_offset"], data["count"])
+        if not data.get("next"):
+            state["details_complete"] = True
+            with_flight = sum(1 for launch in history.values() if launch.get("flight") and launch["flight"]["timeline"])
+            log.info("details: complete (%d launches have a timeline)", with_flight)
+    return pages
 
 
 def due(state, key, every):
@@ -176,9 +271,10 @@ def fetch_recent(client, state, history):
     if not due(state, "recent_fetched_at", RECENT_EVERY):
         return
     since = (common.utc_now() - RECENT_WINDOW).strftime("%Y-%m-%dT%H:%M:%SZ")
-    data = client.get(f"{API}/launches/previous/", {"mode": "normal", "limit": PAGE_SIZE, "net__gte": since, "ordering": "-net"})
+    # Detailed, so new launches arrive with their landings and timeline.
+    data = client.get(f"{API}/launches/previous/", {"mode": "detailed", "limit": PAGE_SIZE, "net__gte": since, "ordering": "-net"})
     for launch in data["results"]:
-        history[launch["id"]] = slim(launch)
+        remember(history, launch)
     state["recent_fetched_at"] = common.utc_now().isoformat()
     log.info("recent: %d launches since %s", len(data["results"]), since)
 
@@ -208,7 +304,7 @@ def fetch_upcoming(client, state):
 
 LAUNCH_FIELDS = [
     "id", "name", "net", "status", "status_name", "provider", "rocket", "mission",
-    "mission_type", "orbit", "orbit_name", "pad_id", "designator",
+    "mission_type", "orbit", "orbit_name", "pad_id", "designator", "flight",
 ]
 
 
@@ -227,7 +323,19 @@ def launch_row(launch):
         pick(launch, "mission", "orbit", "name"),
         pick(launch, "pad", "id"),
         launch.get("launch_designator"),  # COSPAR launch ID, e.g. "2024-047"
+        flight_row(launch.get("flight")),
     ]
+
+
+def flight_row(flight):
+    """Compact flight details for the site, or None if not fetched:
+    [landings, timeline], landings = [[stage, attempt, success, type,
+    downrange_km, location], ...], timeline = [[seconds, event], ...]."""
+    if flight is None:
+        return None
+    landings = [[l["stage"], l["attempt"], l["success"], l["type"], l["downrange_km"], l["location"]]
+                for l in flight["landings"]]
+    return [landings, flight["timeline"]]
 
 
 def pads_of(launches):
@@ -291,6 +399,8 @@ def run_once(state, history):
             save_json(UPCOMING_CACHE, upcoming)
         fetch_recent(client, state, history)
         backfill_history(client, state, history, max_pages=HISTORY_PAGES_PER_RUN)
+        used = client.calls  # pages left for details: the same per-run budget
+        backfill_details(client, state, history, max_pages=max(0, HISTORY_PAGES_PER_RUN + 2 - used))
     except OutOfQuota as reason:
         log.info("stopping for now: %s", reason)
     except requests.RequestException as error:
@@ -298,8 +408,10 @@ def run_once(state, history):
     finally:
         save_json(HISTORY_CACHE, history)
         save_json(STATE, state)
-    log.info("used %d Launch Library calls; history %d/%s launches%s", client.calls, len(history),
-             state.get("history_total", "?"), " (complete)" if state.get("history_complete") else "")
+    log.info("used %d Launch Library calls; history %d/%s launches%s; details %s/%s%s", client.calls, len(history),
+             state.get("history_total", "?"), " (complete)" if state.get("history_complete") else "",
+             state.get("details_offset", 0), state.get("details_total", "?"),
+             " (complete)" if state.get("details_complete") else "")
     return upcoming
 
 
@@ -314,7 +426,7 @@ def main(argv=None) -> int:
 
     # Local backfill: wait for quota and keep going, re-checking every few
     # minutes (the quota frees up as calls from an hour ago age out).
-    while args.backfill and not state.get("history_complete"):
+    while args.backfill and not (state.get("history_complete") and state.get("details_complete")):
         if history or upcoming:
             write_outputs(history, upcoming if upcoming is not None else load_json(UPCOMING_CACHE, None))
         log.info("backfill: waiting %d min for more quota", QUOTA_POLL.seconds // 60)

@@ -17,6 +17,21 @@ export function loadLaunches() {
   return launchesPromise;
 }
 
+// launches.json "flight" column: [landings, timeline] or null.
+//   landings: [[stage, attempt, success, type, downrangeKm, location], ...]
+//     type: "ASDS" (droneship), "RTLS" (back at the launch site), "Ocean", ...
+//   timeline: [[seconds after liftoff, event name], ...], e.g. [500, "Stage 1 Landing"]
+function flightOf(flight) {
+  if (!flight) return { landings: null, timeline: null };
+  const [landings, timeline] = flight;
+  return {
+    landings: landings.map(([stage, attempt, success, type, downrangeKm, location]) => ({
+      stage, attempt, success, type, downrangeKm, location,
+    })),
+    timeline: timeline.map(([sec, name]) => ({ sec, name })),
+  };
+}
+
 // launchesJson: launches.json; table: data/objectTable.js.
 export function buildLaunchIndex(launchesJson, table) {
   const f = Object.fromEntries(launchesJson.fields.map((name, i) => [name, i]));
@@ -34,6 +49,9 @@ export function buildLaunchIndex(launchesJson, table) {
     orbitName: r[f.orbit_name],
     padId: r[f.pad_id] === null ? null : String(r[f.pad_id]),
     designator: r[f.designator],
+    // Flight details (launches since 2015, from Launch Library's detailed
+    // data; null if not fetched): booster landings and the event timeline.
+    ...flightOf(f.flight === undefined ? null : r[f.flight]),
     // "Long March 6A | Yaogan 50-04" already holds rocket and mission.
     searchName: normalizeSearch(`${r[f.name]} ${r[f.designator] ?? ""}`),
   }));

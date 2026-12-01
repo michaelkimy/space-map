@@ -115,3 +115,102 @@ def test_slim_keeps_everything_the_outputs_need():
     assert fl.launch_row(small) == fl.launch_row(SAMPLE)
     assert fl.pads_of([small]) == fl.pads_of([SAMPLE])
     assert "image" not in small
+
+
+# ---- Flight details (Phase 9: landings and timeline, mode=detailed) ----
+
+DETAILED = dict(
+    SAMPLE,
+    id="det",
+    rocket={
+        "configuration": {"full_name": "Falcon 9 Block 5"},
+        "launcher_stage": [{
+            "type": "Core",
+            "launcher": {"serial_number": "B1093", "image": {"url": "x" * 500}},
+            "landing": {
+                "attempt": True, "success": True, "downrange_distance": 574.0,
+                "landing_location": {"name": "Of Course I Still Love You", "abbrev": "OCISLY", "latitude": None},
+                "type": {"name": "Autonomous Spaceport Drone Ship", "abbrev": "ASDS"},
+            },
+        }],
+    },
+    timeline=[
+        {"type": {"abbrev": "Stage 1 Landing"}, "relative_time": "PT8M20S"},
+        {"type": {"abbrev": "GO for Prop Load"}, "relative_time": "-PT38M"},  # countdown: dropped
+        {"type": {"abbrev": "Liftoff"}, "relative_time": "P0D"},
+        {"type": {"abbrev": "Starlink Deployment"}, "relative_time": "PT1H1M59S"},
+        {"type": {"abbrev": "Broken"}, "relative_time": "soon"},  # unreadable: dropped
+    ],
+)
+
+
+def test_duration_seconds():
+    assert fl.duration_seconds("P0D") == 0
+    assert fl.duration_seconds("PT8M20S") == 500
+    assert fl.duration_seconds("PT1H1M59S") == 3719
+    assert fl.duration_seconds("-PT38M") == -2280
+    assert fl.duration_seconds("PT2M29.5S") == 149.5
+    assert fl.duration_seconds("soon") is None
+    assert fl.duration_seconds("PT") is None
+    assert fl.duration_seconds(None) is None
+
+
+def test_slim_keeps_landings_and_in_flight_timeline():
+    flight = fl.slim(DETAILED)["flight"]
+    assert flight["landings"] == [{"stage": "Core", "attempt": True, "success": True, "type": "ASDS",
+                                   "downrange_km": 574.0, "location": "OCISLY"}]
+    assert flight["timeline"] == [[0, "Liftoff"], [500, "Stage 1 Landing"], [3719, "Starlink Deployment"]]
+    assert "launcher_stage" not in str(fl.slim(DETAILED))  # the bulky raw stage data is gone
+
+
+def test_normal_mode_record_has_no_flight_and_does_not_erase_one():
+    assert "flight" not in fl.slim(SAMPLE)
+    history = {}
+    fl.remember(history, DETAILED)
+    fl.remember(history, dict(SAMPLE, id="det"))  # later normal-mode copy of the same launch
+    assert history["det"]["flight"]["timeline"][0] == [0, "Liftoff"]
+
+
+def test_cached_slim_record_keeps_its_flight():
+    cached = fl.slim(DETAILED)
+    assert fl.slim(cached)["flight"] == cached["flight"]
+
+
+def test_detailed_record_without_details_is_marked_fetched():
+    flight = fl.slim(dict(SAMPLE, rocket={"configuration": {}, "launcher_stage": []}, timeline=[]))["flight"]
+    assert flight == {"landings": [], "timeline": []}
+
+
+def test_flight_column():
+    row = dict(zip(fl.LAUNCH_FIELDS, fl.launch_row(fl.slim(DETAILED))))
+    landings, timeline = row["flight"]
+    assert landings == [["Core", True, True, "ASDS", 574.0, "OCISLY"]]
+    assert timeline[-1] == [3719, "Starlink Deployment"]
+    assert dict(zip(fl.LAUNCH_FIELDS, fl.launch_row(SAMPLE)))["flight"] is None
+
+
+class RecordingSession(FakeSession):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.params = []
+
+    def get(self, url, params=None, timeout=None):
+        if url != fl.THROTTLE_URL:
+            self.params.append(params)
+        return super().get(url, params, timeout)
+
+
+def test_details_pass_resumes_uses_detailed_mode_and_completes():
+    pages = [
+        {"count": 2, "next": "more", "results": [DETAILED]},
+        {"count": 2, "next": None, "results": [dict(DETAILED, id="det2")]},
+    ]
+    state = {}
+    history = {"det": fl.slim(SAMPLE)}  # known from the normal-mode history, no flight yet
+    session = RecordingSession(left=10, pages=pages)
+    used = fl.backfill_details(client_with(session, state), state, history, max_pages=5)
+    assert used == 2
+    assert state["details_offset"] == 2 and state["details_complete"] is True
+    assert session.params[0]["mode"] == "detailed" and session.params[0]["net__gte"] == fl.DETAILS_SINCE
+    assert session.params[1]["offset"] == 1
+    assert history["det"]["flight"]["landings"][0]["type"] == "ASDS"
