@@ -139,6 +139,26 @@
       13.2
     ]
   },
+  "iridium_block1": {
+    "file": "iridium_block1.glb",
+    "bytes": 8484,
+    "triangles": 136,
+    "size_m": [
+      1.25,
+      8.1,
+      4.05
+    ]
+  },
+  "iridium_next": {
+    "file": "iridium_next.glb",
+    "bytes": 14352,
+    "triangles": 388,
+    "size_m": [
+      3.22,
+      9.5,
+      1.81
+    ]
+  },
   "iss": {
     "file": "iss.glb",
     "bytes": 1651680,

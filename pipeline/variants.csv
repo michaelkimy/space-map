@@ -9,8 +9,8 @@ generic_payload,Starlink,V3,name_regex,^STARLINK,PAYLOAD,^Starlink V3$,,,,,,Star
 generic_payload,Starlink,,name_regex,^STARLINK,PAYLOAD,,,,,,,Starlink,constellation
 oneweb,OneWeb,,name_regex,^ONEWEB,PAYLOAD,,,,models/oneweb.glb,thumbs/oneweb.png,,OneWeb,constellation
 kuiper,Kuiper,,name_regex,^(KUIPER|AMAZON LEO),PAYLOAD,,,,models/kuiper.glb,thumbs/kuiper.png,,Amazon Kuiper,constellation
-generic_payload,Iridium,NEXT,name_regex,^IRIDIUM,PAYLOAD,^EliteBus$,,,,,,Iridium NEXT,constellation
-generic_payload,Iridium,Block 1,name_regex,^IRIDIUM,PAYLOAD,^LM700$,,,,,,Iridium (original),constellation
+iridium_next,Iridium,NEXT,name_regex,^IRIDIUM,PAYLOAD,^EliteBus$,,,models/iridium_next.glb,thumbs/iridium_next.png,,Iridium NEXT,constellation
+iridium_block1,Iridium,Block 1,name_regex,^IRIDIUM,PAYLOAD,^LM700$,,,models/iridium_block1.glb,thumbs/iridium_block1.png,,Iridium (original),constellation
 generic_payload,Iridium,,name_regex,^IRIDIUM,PAYLOAD,,,,,,,Iridium,constellation
 generic_payload,Globalstar,,name_regex,^GLOBALSTAR,PAYLOAD,,,,,,,Globalstar,constellation
 generic_payload,Planet,,name_regex,^(FLOCK|SKYSAT|PELICAN|TANAGER),PAYLOAD,,,,,,,Planet,constellation
