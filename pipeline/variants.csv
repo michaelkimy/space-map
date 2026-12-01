@@ -8,7 +8,7 @@ starlink_v2_mini,Starlink,v2 Mini DTC,name_regex,^STARLINK,PAYLOAD,^Starlink V2M
 generic_payload,Starlink,V3,name_regex,^STARLINK,PAYLOAD,^Starlink V3$,,,,,,Starlink V3,constellation
 generic_payload,Starlink,,name_regex,^STARLINK,PAYLOAD,,,,,,,Starlink,constellation
 oneweb,OneWeb,,name_regex,^ONEWEB,PAYLOAD,,,,models/oneweb.glb,thumbs/oneweb.png,,OneWeb,constellation
-generic_payload,Kuiper,,name_regex,^(KUIPER|AMAZON LEO),PAYLOAD,,,,,,,Amazon Kuiper,constellation
+kuiper,Kuiper,,name_regex,^(KUIPER|AMAZON LEO),PAYLOAD,,,,models/kuiper.glb,thumbs/kuiper.png,,Amazon Kuiper,constellation
 generic_payload,Iridium,NEXT,name_regex,^IRIDIUM,PAYLOAD,^EliteBus$,,,,,,Iridium NEXT,constellation
 generic_payload,Iridium,Block 1,name_regex,^IRIDIUM,PAYLOAD,^LM700$,,,,,,Iridium (original),constellation
 generic_payload,Iridium,,name_regex,^IRIDIUM,PAYLOAD,,,,,,,Iridium,constellation

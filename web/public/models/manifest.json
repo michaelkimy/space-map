@@ -149,6 +149,16 @@
       31.87
     ]
   },
+  "kuiper": {
+    "file": "kuiper.glb",
+    "bytes": 17244,
+    "triangles": 544,
+    "size_m": [
+      2.06,
+      11.8,
+      1.53
+    ]
+  },
   "oneweb": {
     "file": "oneweb.glb",
     "bytes": 14584,

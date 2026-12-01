@@ -201,7 +201,8 @@ def test_catalog_groups_from_real_variants():
     assert [v["version"] for v in by_id["Starlink"]["versions"]][:3] == ["v1.0", "v1.5", "v2 Mini"]
     assert by_id["iss"]["kind"] == "model" and by_id["iss"]["category"] == "crewed"
     assert by_id["OneWeb"]["kind"] == "constellation"  # has a model since 2026-12-01
-    assert "Kuiper" not in by_id  # no model yet: no catalog card
+    assert by_id["Kuiper"]["kind"] == "constellation"
+    assert "Qianfan" not in by_id  # no model yet: no catalog card
     assert groups[0]["category"] == "crewed"  # sorted by category
 
 
