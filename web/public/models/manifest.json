@@ -49,6 +49,16 @@
       12.6
     ]
   },
+  "galileo": {
+    "file": "galileo.glb",
+    "bytes": 14040,
+    "triangles": 368,
+    "size_m": [
+      2.5,
+      14.7,
+      1.5
+    ]
+  },
   "generic_comsat": {
     "file": "generic_comsat.glb",
     "bytes": 14512,
