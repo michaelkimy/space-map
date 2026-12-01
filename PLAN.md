@@ -19,7 +19,7 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 
 **Can be done now**
 - [x] **Error screens:** "data failed" screen and Try again checked 2026-12-01 (offline/no-WebGL share it; not simulated).
-- [ ] **Browser checks still open:** visible-pass list on the detail card (Phase 3), Spacecraft catalog "All" legend (Phase 5), models in the dev viewer (Phase 4).
+- [x] **Browser checks** (2026-12-01): visible-pass list (ISS over San Francisco: Dec 1, max 81°, matching the Node check), Spacecraft catalog "All" legend (5 Starlink versions, colors and counts), dev model viewer (all 18 models at true scale). Fixed: the "Visible passes" heading had no gap above it. Small polish left: the Starlink thumbnail is a thin streak (a very flat model at the shared camera angle).
 - [ ] **Data view borders/coastlines** (Phase 1 step 4 left them for later).
 - [ ] **More models:** 7 specific + 7 generic built, toward ~60–80 (see the Built column in §5). Next by value: OneWeb (654 in orbit), Amazon Kuiper (478), Iridium NEXT, Galileo, Tiangong.
 - [ ] **Starlink V3 model** (52 satellites; little published detail).
@@ -340,7 +340,7 @@ Steps:
 - [x] **3. Tracking camera + orbit path:** per-frame position on the main thread, fly-in then `trackedEntity` (Orbit view), orbit ring (TEME rotated by GMST), solid ahead / fading behind.
 - [x] **4. Your location:** offline GeoNames city search (`cities.json`, CC BY 4.0) or browser geolocation, in memory only; marker on the globe.
 - [x] **5. Visible passes:** worker search over 5 days (sunlit + dark sky + ≥10°), local times, max elevation, directions, "Watch" button.
-- [x] **6. Wrap-up:** logic checked in Node (ISS over San Francisco: 6 visible passes in 5 days, e.g. 82° max on Dec 1). Fly-in, tracking and orbit ring confirmed in the browser (2026-11-30). *Not yet confirmed in the browser: the pass list on the card.*
+- [x] **6. Wrap-up:** logic checked in Node (ISS over San Francisco: 6 visible passes in 5 days, e.g. 82° max on Dec 1). Fly-in, tracking and orbit ring confirmed in the browser (2026-11-30); pass list confirmed 2026-12-01.
 
 ### Phase 4: Model pipeline (can start alongside Phase 2)
 - Blender script setup: shared helpers (boxes, cylinders, panels, dishes, materials), export to `.glb`, thumbnail render.
@@ -355,7 +355,7 @@ Steps:
 - [x] **4. Starlink v2 Mini** (procedural): 0.02 MB, 31 m span.
 - [x] **5. Hubble** (NASA 3D Resources, scaled to 13.2 m, JPEG textures): 0.30 MB.
 - [x] **6. ISS** (NASA's detailed IGOAL model, 96 MB reduced to 1.65 MB): 109 m truss.
-- [x] **7. Wrap-up:** `variants.csv` rows (ISS and Hubble by catalog number; Starlink v2 Mini by launch date ≥ 2023-02-27, approximate until Phase 5; GPS III ≥ 2018-12; Falcon 9 R/B), `CREDITS.md`, `models/build_all.sh`. ISS and Starlink v2 Mini seen at correct scale and orientation in the app (2026-11-30). *Not yet checked: the dev viewer.*
+- [x] **7. Wrap-up:** `variants.csv` rows (ISS and Hubble by catalog number; Starlink v2 Mini by launch date ≥ 2023-02-27, approximate until Phase 5; GPS III ≥ 2018-12; Falcon 9 R/B), `CREDITS.md`, `models/build_all.sh`. ISS and Starlink v2 Mini seen at correct scale and orientation in the app (2026-11-30); dev viewer checked 2026-12-01.
 
 ### Phase 5: Realism + catalog
 - Models appear on zoom; scale blending; shadow darkening.
@@ -371,7 +371,7 @@ Steps:
 - [x] **4. Chase view:** Orbit | Chase toggle; camera behind the object along its direction of travel, scroll for distance, glide-in.
 - [x] **5. Version rules from GCAT** (CC BY 4.0, `fetch_gcat.py`): bus and payload names → Starlink v1.0/v1.5/v2 Mini/v2 Mini DTC/V3, GPS I–III, Galileo, GLONASS, BeiDou, Iridium; new `bus_regex` column; new `starlink_v1` model.
 - [x] **6. Spacecraft catalog tab:** cards by category, version chips (oldest first), "All" color legend, search; one-of-a-kind cards select.
-- [x] **7. Wrap-up.** *Known gap: the 52 Starlink V3 satellites have no model yet (too little published detail), so "any member" holds for every other Starlink.* Tracking a Starlink v2 Mini as a model confirmed in the browser (2026-11-30). *Not yet confirmed in the browser: the catalog's "All" legend.*
+- [x] **7. Wrap-up.** *Known gap: the 52 Starlink V3 satellites have no model yet (too little published detail), so "any member" holds for every other Starlink.* Tracking a Starlink v2 Mini as a model confirmed in the browser (2026-11-30). Catalog "All" legend confirmed 2026-12-01.
 
 ### Phase 6: Launches
 - Pipeline step 3 (full history cached).

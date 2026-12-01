@@ -61,6 +61,12 @@
 }
 
 /* ---- Visible passes: location picker ---- */
+/* The passes section's heading is its first child, so .section-title's
+   "no top margin when first" rule applies; the section adds the gap back. */
+.passes {
+  margin-top: var(--space-5);
+}
+
 .location-current {
   display: flex;
   align-items: baseline;
