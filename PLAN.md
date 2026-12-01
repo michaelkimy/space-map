@@ -18,7 +18,7 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 - [ ] **Phase 6 done check:** replay a Vandenberg Falcon 9 into its real orbit. Every Vandenberg launch in the last 30 days is classified; the next public one is Starlink Group 15-21 (NET Dec 2026). The hand-off itself works (Progress MS-36, 2026-11-30).
 
 **Can be done now**
-- [ ] **Error screens** in the browser (data failed, offline). The only Phase 8 item not yet seen working.
+- [x] **Error screens:** "data failed" screen and Try again checked 2026-12-01 (offline/no-WebGL share it; not simulated).
 - [ ] **Browser checks still open:** visible-pass list on the detail card (Phase 3), Spacecraft catalog "All" legend (Phase 5), models in the dev viewer (Phase 4).
 - [ ] **Data view borders/coastlines** (Phase 1 step 4 left them for later).
 - [ ] **More models:** 7 specific + 7 generic built, toward ~60–80 (see the Built column in §5). Next by value: OneWeb (654 in orbit), Amazon Kuiper (478), Iridium NEXT, Galileo, Tiangong.
@@ -409,7 +409,7 @@ Steps:
 - **Done when:** a first-time visitor can use every feature without explanation, and nothing looks unfinished.
 
 Steps:
-- [x] **1–2. Loading screen and error states:** real download progress, fades out when data and first imagery are ready; fatal errors (no WebGL, offline, data failed) with "Try again"; non-fatal notice for imagery/token problems (seen working 2026-11-30 when the token failed). *Fatal error screens not yet seen in the browser.*
+- [x] **1–2. Loading screen and error states:** real download progress, fades out when data and first imagery are ready; fatal errors (no WebGL, offline, data failed) with "Try again"; non-fatal notice for imagery/token problems (seen working 2026-11-30 when the token failed). "Data failed" screen and its Try again checked in the browser 2026-12-01 (orbit data moved aside, then restored: Try again reloads and recovers). Offline and no-WebGL use the same screen with different text; not simulated.
 - [x] **3–4. Shortcuts, tooltips, first-visit hint:** Space, L, 1/2/3, /, Esc (layered), ? panel; tooltips name the shortcut; hint fades on first interaction (nothing saved).
 - [x] **5. About panel:** what it is, accuracy, privacy, credits; data-updated time.
 - [x] **6. Performance:** user-measured 58–60 fps idle, 53–54 at 1000× (brief dip while tiles load); hidden dots skip per-frame updates. Fixed a crash found while measuring (model `lightColor` must be a `Color`), selected models readable at tracking distance (140 px minimum), FPS meter moved into view. Lazy-loading the Launches/Upcoming code was skipped: it's ~1% of the bundle (Cesium dominates). Frame time improved further after launch (§9 "After launch").
