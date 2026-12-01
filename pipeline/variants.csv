@@ -21,6 +21,9 @@ kuiper,Kuiper,,name_regex,^(KUIPER|AMAZON LEO),PAYLOAD,,,,models/kuiper.glb,thum
 iridium_next,Iridium,NEXT,name_regex,^IRIDIUM,PAYLOAD,^EliteBus$,,,models/iridium_next.glb,thumbs/iridium_next.png,,Iridium NEXT,constellation
 iridium_block1,Iridium,Block 1,name_regex,^IRIDIUM,PAYLOAD,^LM700$,,,models/iridium_block1.glb,thumbs/iridium_block1.png,,Iridium (original),constellation
 generic_payload,Iridium,,name_regex,^IRIDIUM,PAYLOAD,,,,,,,Iridium,constellation
+globalstar_gen1,Globalstar,Gen 1,name_regex,^GLOBALSTAR,PAYLOAD,^LS-400$,,,models/globalstar_gen1.glb,thumbs/globalstar_gen1.png,,Globalstar (first generation),constellation
+globalstar_gen2,Globalstar,Gen 2,name_regex,^GLOBALSTAR,PAYLOAD,^Prisma,,,models/globalstar_gen2.glb,thumbs/globalstar_gen2.png,,Globalstar (second generation),constellation
+generic_payload,Globalstar,Gen 3,name_regex,^GLOBALSTAR,PAYLOAD,^C-3$,,,,,,Globalstar (third generation),constellation
 generic_payload,Globalstar,,name_regex,^GLOBALSTAR,PAYLOAD,,,,,,,Globalstar,constellation
 generic_payload,Planet,,name_regex,^(FLOCK|SKYSAT|PELICAN|TANAGER),PAYLOAD,,,,,,,Planet,constellation
 generic_payload,Spire,,name_regex,^LEMUR,PAYLOAD,,,,,,,Spire,constellation

@@ -159,6 +159,26 @@
       8.9
     ]
   },
+  "globalstar_gen1": {
+    "file": "globalstar_gen1.glb",
+    "bytes": 7468,
+    "triangles": 160,
+    "size_m": [
+      2.83,
+      7.3,
+      1.73
+    ]
+  },
+  "globalstar_gen2": {
+    "file": "globalstar_gen2.glb",
+    "bytes": 9788,
+    "triangles": 196,
+    "size_m": [
+      1.6,
+      8.86,
+      1.48
+    ]
+  },
   "glonass_k": {
     "file": "glonass_k.glb",
     "bytes": 16528,
