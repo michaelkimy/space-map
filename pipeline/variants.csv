@@ -41,11 +41,15 @@ generic_payload,Galileo,Test (GIOVE),name_regex,^Galileo IOV Experiment,PAYLOAD,
 galileo,Galileo,IOV,name_regex,^Galileo IOV,PAYLOAD,,,,models/galileo.glb,thumbs/galileo.png,,Galileo IOV,navigation
 galileo,Galileo,FOC,name_regex,^Galileo FOC,PAYLOAD,,,,models/galileo.glb,thumbs/galileo.png,,Galileo FOC,navigation
 generic_payload,Galileo,,name_regex,^(GSAT0|GALILEO),PAYLOAD,,,,,,,Galileo,navigation
-generic_payload,GLONASS,K2,name_regex,GLONASS|^Uragan,PAYLOAD,^KAUR-4N$,,,,,,GLONASS-K2,navigation
-generic_payload,GLONASS,K1,name_regex,GLONASS|^Uragan,PAYLOAD,^Ekspress-1000$,,,,,,GLONASS-K1,navigation
-generic_payload,GLONASS,M,name_regex,GLONASS|^Uragan,PAYLOAD,^Uragan$,2003-12-01,,,,,GLONASS-M,navigation
-generic_payload,GLONASS,Original,name_regex,GLONASS|^Uragan,PAYLOAD,^Uragan$,,2003-11-30,,,,GLONASS (first generation),navigation
+glonass_k,GLONASS,K2,name_regex,GLONASS|^Uragan,PAYLOAD,^KAUR-4N$,,,models/glonass_k.glb,thumbs/glonass_k.png,,GLONASS-K2,navigation
+glonass_k,GLONASS,K1,name_regex,GLONASS|^Uragan,PAYLOAD,^Ekspress-1000$,,,models/glonass_k.glb,thumbs/glonass_k.png,,GLONASS-K1,navigation
+glonass_m,GLONASS,M,name_regex,GLONASS|^Uragan,PAYLOAD,^Uragan$,2003-12-01,,models/glonass_m.glb,thumbs/glonass_m.png,,GLONASS-M,navigation
+glonass_m,GLONASS,Original,name_regex,GLONASS|^Uragan,PAYLOAD,^Uragan$,,2003-11-30,models/glonass_m.glb,thumbs/glonass_m.png,,GLONASS (first generation),navigation
 generic_payload,GLONASS,,name_regex,GLONASS|^Uragan,PAYLOAD,,,,,,,GLONASS,navigation
+beidou3_meo,BeiDou,BeiDou-3,name_regex,^Beidou-3,PAYLOAD,^BD-3M,,,models/beidou3_meo.glb,thumbs/beidou3_meo.png,,BeiDou-3,navigation
+beidou_dfh3,BeiDou,BeiDou-3,name_regex,^Beidou-3,PAYLOAD,^(DFH-3B|BD-3I)$,,,models/beidou_dfh3.glb,thumbs/beidou_dfh3.png,,BeiDou-3,navigation
+beidou_dfh3,BeiDou,BeiDou-2,name_regex,^Beidou-2,PAYLOAD,^DFH-3,,,models/beidou_dfh3.glb,thumbs/beidou_dfh3.png,,BeiDou-2,navigation
+beidou_dfh3,BeiDou,BeiDou-1,name_regex,^Beidou-1,PAYLOAD,^DFH-3,,,models/beidou_dfh3.glb,thumbs/beidou_dfh3.png,,BeiDou-1,navigation
 generic_payload,BeiDou,BeiDou-3,name_regex,^Beidou-3,PAYLOAD,,,,,,,BeiDou-3,navigation
 generic_payload,BeiDou,BeiDou-2,name_regex,^Beidou-2,PAYLOAD,,,,,,,BeiDou-2,navigation
 generic_payload,BeiDou,BeiDou-1,name_regex,^Beidou-1,PAYLOAD,,,,,,,BeiDou-1,navigation

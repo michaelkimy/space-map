@@ -1,4 +1,24 @@
 {
+  "beidou3_meo": {
+    "file": "beidou3_meo.glb",
+    "bytes": 10692,
+    "triangles": 256,
+    "size_m": [
+      1.8,
+      9.86,
+      1.63
+    ]
+  },
+  "beidou_dfh3": {
+    "file": "beidou_dfh3.glb",
+    "bytes": 11968,
+    "triangles": 316,
+    "size_m": [
+      2.4,
+      17.32,
+      2.83
+    ]
+  },
   "dragon": {
     "file": "dragon.glb",
     "bytes": 21240,
@@ -137,6 +157,26 @@
       3.02,
       3.02,
       8.9
+    ]
+  },
+  "glonass_k": {
+    "file": "glonass_k.glb",
+    "bytes": 16528,
+    "triangles": 508,
+    "size_m": [
+      1.64,
+      8.46,
+      2.97
+    ]
+  },
+  "glonass_m": {
+    "file": "glonass_m.glb",
+    "bytes": 20376,
+    "triangles": 1168,
+    "size_m": [
+      2.35,
+      7.91,
+      4.16
     ]
   },
   "gps_iii": {
