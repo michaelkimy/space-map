@@ -37,6 +37,10 @@ export function setupLaunchCard({ onClose, onObjectClick, onReplay }) {
   document.getElementById("launch-card-close").addEventListener("click", onClose);
   setOpen(false);
   let replayStatus = null; // element, recreated per launch
+  // Inside it: the live readout (rebuilt 4x a second) and the event timeline
+  // (built once per replay, so its buttons aren't replaced mid-click).
+  let replayLive = null;
+  let replayTimeline = null;
 
   return {
     // launch: from data/launches.js; pad: its pad; objects: object indices.
@@ -82,6 +86,10 @@ export function setupLaunchCard({ onClose, onObjectClick, onReplay }) {
       const replayButton = el("button", "text-button replay-button", "Replay launch");
       replayButton.addEventListener("click", () => onReplay(launch));
       replayStatus = el("div", "replay-status");
+      replayLive = el("div", "replay-status__live");
+      replayTimeline = el("ol", "replay-timeline");
+      replayTimeline.setAttribute("aria-label", "Flight events");
+      replayStatus.append(replayLive, replayTimeline);
       replayStatus.hidden = true;
 
       body.replaceChildren(badge, replayButton, replayStatus, details, objectsTitle, list);
@@ -91,13 +99,41 @@ export function setupLaunchCard({ onClose, onObjectClick, onReplay }) {
     setReplayStatus(status) {
       if (!replayStatus) return;
       replayStatus.hidden = !status;
-      if (!status) return;
-      replayStatus.replaceChildren(
+      if (!status) {
+        replayTimeline.replaceChildren();
+        return;
+      }
+      replayLive.replaceChildren(
         el("span", "replay-status__clock", status.clock),
         el("span", "replay-status__phase", status.phase),
         el("span", "replay-status__numbers", status.numbers),
         el("span", "replay-status__note", status.note),
       );
+    },
+    // events: [{ clock: "T+02:40", label: "Stage separation", onClick }].
+    // Each row is a button: clicking jumps the replay to just before it.
+    setReplayTimeline(events) {
+      if (!replayTimeline) return;
+      replayTimeline.replaceChildren(
+        ...events.map(({ clock, label, onClick }) => {
+          const item = el("li", "replay-timeline__item");
+          const button = el("button", "replay-timeline__button");
+          button.append(el("span", "replay-timeline__clock", clock), el("span", "replay-timeline__label", label));
+          button.title = "Jump to this moment";
+          button.addEventListener("click", onClick);
+          item.append(button);
+          return item;
+        }),
+      );
+    },
+    // Highlight event `current` (index): earlier ones "done", later "next".
+    markReplayEvent(current) {
+      if (!replayTimeline) return;
+      [...replayTimeline.children].forEach((item, i) => {
+        item.dataset.state = i < current ? "done" : i === current ? "current" : "next";
+        if (i === current) item.setAttribute("aria-current", "step");
+        else item.removeAttribute("aria-current");
+      });
     },
     // Upcoming launch: big countdown (returned so Upcoming mode can tick it),
     // window, weather, planned direction, and webcast links.

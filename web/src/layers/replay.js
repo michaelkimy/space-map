@@ -201,8 +201,9 @@ export function createReplayLayer(viewer) {
   }, false, ReferenceFrame.FIXED);
 
   // At release, ease the camera in (from ~20 km to cameraRangeM) so the
-  // slow drift is visible. Runs again if you scrub back before the release.
+  // slow drift is visible. Runs again if you go back before the release.
   let eased = false;
+  let cameraMove = 0; // bumped by each new camera move; a running ease-in stops when it changes
   viewer.scene.preRender.addEventListener(() => {
     if (!release || !anchor || viewer.trackedEntity !== anchor) return;
     if (secondsSinceRelease(viewer.clock.currentTime) === null) {
@@ -213,6 +214,22 @@ export function createReplayLayer(viewer) {
     eased = true;
     easeCameraIn();
   });
+
+  // Put the camera at its usual offset from the anchor: the follow-camera
+  // offset (~20 km) before release, close in (cameraRangeM) after. Called
+  // after time jumps (timeline clicks, scrubbing): Cesium's tracking keeps
+  // the camera's old offset, which can leave it aimed away from the rocket.
+  function aimCamera() {
+    if (!anchor || viewer.trackedEntity !== anchor) return;
+    cameraMove++; // stops an ease-in that's still running
+    const here = anchor.position.getValue(viewer.clock.currentTime);
+    if (!here) return;
+    const released = secondsSinceRelease(viewer.clock.currentTime) !== null;
+    const offset = new Cartesian3(...config.replay.cameraOffsetM);
+    if (released) Cartesian3.multiplyByScalar(Cartesian3.normalize(offset, offset), rc.cameraRangeM, offset);
+    viewer.camera.lookAt(here, offset);
+    eased = released; // already close: no ease-in needed
+  }
 
   // Glide the camera from wherever it is to cameraRangeM from the payloads,
   // in the same direction as the follow camera's usual offset (behind, to
@@ -232,9 +249,10 @@ export function createReplayLayer(viewer) {
     const durationMs = reduceMotion ? 0 : rc.cameraEaseSec * 1000;
     const startedAt = performance.now();
     const offset = new Cartesian3();
+    const move = ++cameraMove;
     // requestAnimationFrame: run step() before each screen refresh until done.
     function step(now) {
-      if (viewer.trackedEntity !== anchor) return; // replay ended or camera changed
+      if (viewer.trackedEntity !== anchor || move !== cameraMove) return; // replay ended, or a newer camera move
       const p = durationMs ? Math.min((now - startedAt) / durationMs, 1) : 1;
       const t = 0.5 - 0.5 * Math.cos(Math.PI * p); // smooth start and stop
       Cartesian3.lerp(from, to, t, offset);
@@ -257,6 +275,7 @@ export function createReplayLayer(viewer) {
 
   return {
     stateAt,
+    aimCamera,
     // payloadModels: model ids released at the end (empty: nothing released).
     start(newPlan, { payloadModels = [] } = {}) {
       clear();
@@ -305,6 +324,9 @@ export function createReplayLayer(viewer) {
       anchor.viewFrom = new Cartesian3(...config.replay.cameraOffsetM);
       entities.push(anchor);
       viewer.trackedEntity = anchor;
+      // Tracking alone can keep the camera where it was (e.g. 2,500 km up
+      // after flying to the pad) instead of anchor.viewFrom, so place it.
+      aimCamera();
     },
     stop() {
       if (viewer.trackedEntity && entities.includes(viewer.trackedEntity)) viewer.trackedEntity = undefined;

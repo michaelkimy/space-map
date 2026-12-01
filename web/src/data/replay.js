@@ -188,6 +188,18 @@ export function phaseAt(plan, timeMs) {
   return "released";
 }
 
+// The flight's events, in order, in seconds after launch (all modeled).
+// hasPayload: false for a failed launch (nothing released).
+export function replayEvents(plan, { hasPayload = true } = {}) {
+  const events = [
+    { id: "liftoff", sec: 0, label: "Liftoff" },
+    { id: "separation", sec: STAGE_SEPARATION_SEC, label: "Stage separation" },
+    { id: "orbit", sec: plan.tEnd, label: "Orbit reached" },
+  ];
+  if (hasPayload) events.push({ id: "release", sec: plan.releaseSec, label: "Payload released" });
+  return events;
+}
+
 // Seconds after launch when the replay ends: 15 min, or later if the
 // payload is released late (so the release is always shown).
 export function replayEndSec(plan) {

@@ -4,7 +4,7 @@
 import { Cartesian3, Credit, JulianDate } from "cesium";
 import { buildLaunchIndex, launchTitle, loadLaunches } from "../data/launches.js";
 import { makeSatrec, ommOf } from "../data/orbitMath.js";
-import { planReplay, replayEndSec, replayTiming } from "../data/replay.js";
+import { planReplay, replayEndSec, replayEvents, replayTiming } from "../data/replay.js";
 import { formatDistance, formatSpeed } from "../data/units.js";
 import { modelUrl } from "../data/models.js";
 import { searchItems } from "../data/textSearch.js";
@@ -30,6 +30,9 @@ const MODELED_NOTES = {
   old: "Modeled ascent and orbit: today's orbit data only reaches back about 30 days.",
   mismatch: "Modeled ascent and orbit: the tracked orbit doesn't fit a typical ascent from this pad.",
 };
+
+// Timeline clicks land this many seconds before the event, so you see it.
+const JUMP_LEAD_SEC = 8;
 
 // T-00:42 / T+08:30
 function missionClock(seconds) {
@@ -130,11 +133,26 @@ export function setupLaunchesMode({ viewer, orbits, table, objects, selection, c
     const t0 = plan.t0;
     timeBar.enterReplay(new Date(t0 - replayTiming.beforeSec * 1000), new Date(t0 + replayEndSec(plan) * 1000), {
       onExit: stopReplay,
+      onJump: () => replayLayer.aimCamera(), // scrubbing can leave the camera aimed elsewhere
     });
     // Today's orbits only describe the sky around a recent launch.
     objects.setAllShown(plan.mode === "handoff");
     pads.show(false);
-    replayLayer.start(plan, { payloadModels: payloadModelsOf(launch, delivered) });
+    const payloadModels = payloadModelsOf(launch, delivered);
+    replayLayer.start(plan, { payloadModels });
+    // Timeline on the card; clicking an event jumps to a few seconds before
+    // it, and the camera is re-aimed at the rocket.
+    replayInfo.events = replayEvents(plan, { hasPayload: payloadModels.length > 0 });
+    card.setReplayTimeline(
+      replayInfo.events.map((event) => ({
+        clock: missionClock(event.sec),
+        label: event.label,
+        onClick: () => {
+          viewer.clock.currentTime = JulianDate.fromDate(new Date(plan.t0 + (event.sec - JUMP_LEAD_SEC) * 1000));
+          replayLayer.aimCamera();
+        },
+      })),
+    );
     clearInterval(replayTimer);
     replayTimer = setInterval(updateReplayStatus, 250);
     updateReplayStatus();
@@ -158,6 +176,9 @@ export function setupLaunchesMode({ viewer, orbits, table, objects, selection, c
       replayInfo.plan.mode === "handoff"
         ? `Modeled ascent, then the real orbit of ${replayInfo.objectName}.`
         : MODELED_NOTES[replayInfo.plan.reason];
+    // Current event: the last one whose time has come (-1 before liftoff).
+    const current = replayInfo.events.findLastIndex((event) => seconds >= event.sec);
+    card.markReplayEvent(current);
     card.setReplayStatus({
       clock: missionClock(seconds),
       phase: state.phase === "orbit" && replayInfo.plan.mode === "handoff" ? `In orbit: ${replayInfo.objectName}` : PHASE_LABELS[state.phase],

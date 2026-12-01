@@ -59,6 +59,7 @@ export function setupTimeBar(viewer) {
       Number(scrubber.value),
       new JulianDate(),
     );
+    replay?.onJump(); // "?." = only if a replay is running
   });
 
   let lastShownSecond = null; // the second the clock readout last showed
@@ -66,11 +67,12 @@ export function setupTimeBar(viewer) {
   // ---- Replay window (launch replays) ----
   // While replaying, the clock runs inside the launch's own time window
   // instead of now ± 7 days. "Back to live" ends the replay.
-  let replay = null; // { onExit } while replaying
+  let replay = null; // { onExit, onJump } while replaying
   const timeBar = document.querySelector(".time-bar");
 
-  function enterReplay(start, stop, { onExit = () => {}, multiplier = "10" } = {}) {
-    replay = { onExit };
+  // onJump: called when you drag the scrubber (time jumps) during the replay.
+  function enterReplay(start, stop, { onExit = () => {}, onJump = () => {}, multiplier = "10" } = {}) {
+    replay = { onExit, onJump };
     clock.startTime = JulianDate.fromDate(start);
     clock.stopTime = JulianDate.fromDate(stop);
     clock.clockRange = ClockRange.CLAMPED;
