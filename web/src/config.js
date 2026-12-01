@@ -80,6 +80,20 @@ export const config = {
     // long after separation, taking flipSec), and is drawn for visibleSec
     // (by then the second stage has pulled far ahead).
     booster: { flipStartSec: 5, flipSec: 25, visibleSec: 150 },
+    // Payload release: payloads start stacked just above the second stage's
+    // nose and drift off at real-world speeds (tenths of a m/s); the stage
+    // backs away. The camera eases in to cameraRangeM so the drift shows.
+    release: {
+      maxPayloads: 30,
+      noseOffsetM: 8, // stack starts this far ahead of the stage's center
+      spacingM: 0.5, // between stacked satellites
+      driftMs: 0.3, // forward drift speed of the first payload, m/s
+      spreadMs: 0.12, // sideways spread speed, m/s
+      stageBackMs: 0.3, // stage backs away at this speed, m/s
+      cameraRangeM: 600,
+      minimumPixelSize: 16, // payloads stay findable before the camera eases in
+      cameraEaseSec: 2.5, // wall-clock seconds for the camera to ease in
+    },
   },
 
   // Upcoming launches: planned direction arc from the pad.

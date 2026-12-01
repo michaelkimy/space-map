@@ -4,8 +4,9 @@
 import { Cartesian3, Credit, JulianDate } from "cesium";
 import { buildLaunchIndex, launchTitle, loadLaunches } from "../data/launches.js";
 import { makeSatrec, ommOf } from "../data/orbitMath.js";
-import { planReplay, replayTiming } from "../data/replay.js";
+import { planReplay, replayEndSec, replayTiming } from "../data/replay.js";
 import { formatDistance, formatSpeed } from "../data/units.js";
+import { modelUrl } from "../data/models.js";
 import { searchItems } from "../data/textSearch.js";
 import { createPadsLayer } from "../layers/pads.js";
 import { createReplayLayer } from "../layers/replay.js";
@@ -19,6 +20,7 @@ const PHASE_LABELS = {
   first_stage: "First stage",
   second_stage: "Second stage",
   orbit: "In orbit",
+  released: "Payload released",
 };
 
 // Why a replay is modeled instead of handing off to a real orbit
@@ -126,16 +128,26 @@ export function setupLaunchesMode({ viewer, orbits, table, objects, selection, c
 
     selection.clear();
     const t0 = plan.t0;
-    timeBar.enterReplay(new Date(t0 - replayTiming.beforeSec * 1000), new Date(t0 + replayTiming.afterSec * 1000), {
+    timeBar.enterReplay(new Date(t0 - replayTiming.beforeSec * 1000), new Date(t0 + replayEndSec(plan) * 1000), {
       onExit: stopReplay,
     });
     // Today's orbits only describe the sky around a recent launch.
     objects.setAllShown(plan.mode === "handoff");
     pads.show(false);
-    replayLayer.start(plan);
+    replayLayer.start(plan, { payloadModels: payloadModelsOf(launch, delivered) });
     clearInterval(replayTimer);
     replayTimer = setInterval(updateReplayStatus, 250);
     updateReplayStatus();
+  }
+
+  // Models for the payload release: the delivered payloads still in orbit
+  // (their own models; a Starlink launch gives a stack of Starlinks), up to
+  // a cap. None known (decayed, classified, or not cataloged yet): one
+  // generic satellite. A failed launch releases nothing.
+  function payloadModelsOf(launch, delivered) {
+    if (launch.status === "Failure") return [];
+    const ids = delivered.filter((i) => table.types[i] === "PAYLOAD").map((i) => table.modelIds[i]).filter((id) => modelUrl(id));
+    return ids.length ? ids.slice(0, config.replay.release.maxPayloads) : ["generic_smallsat"];
   }
 
   function updateReplayStatus() {

@@ -34,6 +34,11 @@ export const TYPICAL_DOWNRANGE_KM = 1_800; // ground distance from pad to orbit 
 const NOMINAL_ASCENT_SEC = 540; // ~9 min (Falcon 9 second-stage cutoff)
 const STAGE_SEPARATION_SEC = 160;
 const RECENT_DAYS = 30; // object orbit data is trusted this far from launch
+// Payload release, modeled: this long after reaching orbit. Real release
+// times vary from minutes to hours; Launch Library timelines may give real
+// ones later (PLAN.md Phase 9 step 4).
+const RELEASE_AFTER_ORBIT_SEC = 60;
+const AFTER_RELEASE_SEC = 180; // replay keeps running this long after release
 
 // Nominal orbit when nothing better is known: [inclination (deg) or null
 // for "due east from the pad", insertion altitude km].
@@ -91,6 +96,12 @@ function geodeticOf(satrec, timeMs) {
 // launch: { net, orbit }; pad: { lat, lon } in degrees;
 // satrec: a delivered object's SGP4 model, or null.
 export function planReplay(launch, pad, satrec, nowMs = Date.now()) {
+  const plan = planAscent(launch, pad, satrec, nowMs);
+  plan.releaseSec = plan.tEnd + RELEASE_AFTER_ORBIT_SEC;
+  return plan;
+}
+
+function planAscent(launch, pad, satrec, nowMs) {
   const t0 = Date.parse(launch.net);
   const padLat = pad.lat * DEG;
   const padLon = pad.lon * DEG;
@@ -173,7 +184,14 @@ export function phaseAt(plan, timeMs) {
   if (t < 0) return "countdown";
   if (t < STAGE_SEPARATION_SEC) return "first_stage";
   if (t < plan.tEnd) return "second_stage";
-  return "orbit";
+  if (t < plan.releaseSec) return "orbit";
+  return "released";
+}
+
+// Seconds after launch when the replay ends: 15 min, or later if the
+// payload is released late (so the release is always shown).
+export function replayEndSec(plan) {
+  return Math.max(replayTiming.afterSec, plan.releaseSec + AFTER_RELEASE_SEC);
 }
 
 export const replayTiming = { stageSeparationSec: STAGE_SEPARATION_SEC, beforeSec: 60, afterSec: 15 * 60 };
