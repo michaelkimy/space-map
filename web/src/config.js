@@ -76,6 +76,10 @@ export const config = {
     minimumPixelSize: 48, // rocket stays visible from the follow camera
     pathOrbitSec: 600, // path line continues this long after orbit insertion
     cameraOffsetM: [-8_000, -18_000, 6_000], // east, north, up from the rocket
+    // Booster after stage separation: flips end over end (starting this
+    // long after separation, taking flipSec), and is drawn for visibleSec
+    // (by then the second stage has pulled far ahead).
+    booster: { flipStartSec: 5, flipSec: 25, visibleSec: 150 },
   },
 
   // Upcoming launches: planned direction arc from the pad.

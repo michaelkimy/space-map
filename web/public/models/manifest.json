@@ -9,6 +9,16 @@
       67.6
     ]
   },
+  "falcon9_s1": {
+    "file": "falcon9_s1.glb",
+    "bytes": 28728,
+    "triangles": 6036,
+    "size_m": [
+      4.51,
+      4.51,
+      45.5
+    ]
+  },
   "falcon9_s2": {
     "file": "falcon9_s2.glb",
     "bytes": 18420,
