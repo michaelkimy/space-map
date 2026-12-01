@@ -7,6 +7,9 @@ tiangong,,,norad_id,54216,,,,,models/tiangong.glb,thumbs/tiangong.png,,Tiangong 
 shenzhou,,,name_regex,^SZ-,PAYLOAD,^Shenzhou$,,,models/shenzhou.glb,thumbs/shenzhou.png,,Shenzhou crew spacecraft,crewed
 shenzhou_om,,,name_regex,^SZ-,PAYLOAD,^Shenzhou OM$,,,models/shenzhou_om.glb,thumbs/shenzhou_om.png,,Shenzhou orbital module,crewed
 tianzhou,,,name_regex,^TIANZHOU,PAYLOAD,^Tianzhou$,,,models/tianzhou.glb,thumbs/tianzhou.png,,Tianzhou cargo spacecraft,crewed
+dragon,,,name_regex,^(CREW )?DRAGON,PAYLOAD,,,,models/dragon.glb,thumbs/dragon.png,,Dragon,crewed
+soyuz,,,name_regex,^SOYUZ MS-,PAYLOAD,,,,models/soyuz.glb,thumbs/soyuz.png,,Soyuz MS crew spacecraft,crewed
+progress,,,name_regex,^PROGRESS MS-,PAYLOAD,,,,models/progress.glb,thumbs/progress.png,,Progress MS cargo spacecraft,crewed
 starlink_v1,Starlink,v1.0,name_regex,^Starlink V1\.0,PAYLOAD,,,,models/starlink_v1.glb,thumbs/starlink_v1.png,,Starlink v1.0,constellation
 starlink_v1,Starlink,v1.5,name_regex,^STARLINK,PAYLOAD,^Starlink$,,,models/starlink_v1.glb,thumbs/starlink_v1.png,,Starlink v1.5,constellation
 starlink_v2_mini,Starlink,v2 Mini,name_regex,^STARLINK,PAYLOAD,^Starlink V2MO?$,,,models/starlink_v2_mini.glb,thumbs/starlink_v2_mini.png,,Starlink v2 Mini,constellation

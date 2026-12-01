@@ -1,4 +1,14 @@
 {
+  "dragon": {
+    "file": "dragon.glb",
+    "bytes": 21240,
+    "triangles": 1492,
+    "size_m": [
+      8.16,
+      3.94,
+      4.11
+    ]
+  },
   "droneship": {
     "file": "droneship.glb",
     "bytes": 11992,
@@ -199,6 +209,16 @@
       1.6
     ]
   },
+  "progress": {
+    "file": "progress.glb",
+    "bytes": 17828,
+    "triangles": 1908,
+    "size_m": [
+      8.25,
+      10.68,
+      2.72
+    ]
+  },
   "shenzhou": {
     "file": "shenzhou.glb",
     "bytes": 25268,
@@ -217,6 +237,16 @@
       3.14,
       2.25,
       2.25
+    ]
+  },
+  "soyuz": {
+    "file": "soyuz.glb",
+    "bytes": 18148,
+    "triangles": 2100,
+    "size_m": [
+      8.45,
+      10.68,
+      2.72
     ]
   },
   "starlink_v1": {
