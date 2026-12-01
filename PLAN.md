@@ -23,6 +23,7 @@ A full-screen 3D Earth showing everything in orbit right now, past rocket launch
 - [ ] **Data view borders/coastlines** (Phase 1 step 4 left them for later).
 - [ ] **More models:** 7 specific + 7 generic built, toward ~60–80 (see the Built column in §5). Next by value: OneWeb (654 in orbit), Amazon Kuiper (478), Iridium NEXT, Galileo, Tiangong.
 - [ ] **Starlink V3 model** (52 satellites; little published detail).
+- [ ] **Phase 9: replay events** (stage separation, booster landing, payload release): planned in §9, waiting for your review of its decisions and steps.
 - [ ] **§10 "Later" list:** stats panel, events feed, guided tours, historical positions, mobile layout, far-out view.
 
 ---
@@ -431,6 +432,26 @@ Work done after the first public deploy.
 - [x] **Frame time:** tracked ISS 16.3 → 12.1 ms per frame (far view 8.5 ms at 1000×). Dots split into two point collections moved on alternate frames, plus a one-dot update for the resting one (Cesium rewrites a whole point buffer when >10% changes, and rebuilds it after a frame with no change). Measured as render time, since Chrome under automation caps at ~50 fps.
 - [x] **"Model above the orbit line":** not reproduced in Orbit view (ISS, Starlink v2 Mini).
 - [x] **Polish check:** shortcuts (Space, 1/2/3, /, ?, Esc) and About work; their text updated for the new search and generic models.
+
+### Phase 9: Replay events (planned 2026-11-30, not started)
+Launch replays show the real sequence of a flight: the booster separating and (for reusable boosters) landing, the second stage reaching orbit, and the payload being released. Like the ascent, every event is **modeled**: right in order and roughly right in time and place, labeled as such on the card.
+
+- **Done when:** replaying a recent Falcon 9 Starlink launch shows the booster separating and landing on its droneship, the second stage reaching orbit and releasing the stack, and the satellites then following their real orbits.
+
+Today (for comparison): at T+2:40 the full Falcon 9 model is swapped for the second stage (the booster just disappears); nothing lands; nothing is released. Every rocket is drawn as a Falcon 9.
+
+Decisions to make before building (proposed answers in brackets):
+- **Camera during the landing**, which happens at about the same time as the second stage reaching orbit. [Stay on the second stage; a "Follow: second stage | booster" toggle on the card.]
+- **Replay length** when the payload is released after T+15 min. [Extend the window to the release time plus 2 min, up to T+90 min; the existing speed buttons cover the wait.]
+- **Event times:** Launch Library 2 may have mission timelines (event name + time after launch). [Use them where present, after checking coverage in step 4; otherwise per-rocket defaults.]
+
+Steps (each ends with a small commit and a "how to check it" note):
+- [ ] **1. Visible stage separation (no new data).** Booster-only model `falcon9_s1` (split out of the existing Falcon 9 script). At separation the booster becomes its own entity: it coasts briefly, then falls away behind the second stage (a simple ballistic arc), and is removed a couple of minutes later. Other rockets get the same with `generic_upper_stage` until they have models.
+- [ ] **2. Payload release (no new data).** At the release time the payload separates from the second stage with a slow drift; the stage then drifts off and fades. Payload model: the delivered objects' own models (from `catalog.json`); a Starlink launch shows its stack fanning out (one model per delivered satellite, up to a cap). For recent launches (real-orbit hand-off) the payloads become the real tracked satellites. Release time: Starlink about T+15–16 min; others shortly after reaching orbit until step 4 gives real times.
+- [ ] **3. Card timeline.** The replay readout lists the events (liftoff, separation, landing, orbit, release) with times; the current one highlighted. Phase labels added for "Stage separation", "Booster landing", "Payload released".
+- [ ] **4. Landing data in the pipeline.** Keep each launch's booster landing in the slim cache and in `launches.json`: attempt, type (droneship / return to launch site / ocean / none), location (name, coordinates), outcome; plus mission timeline events if Launch Library provides them. First check which fields `mode=normal` includes (detailed mode may be needed, and may use smaller pages), and how many launches have them. Tests for the new fields. Then refill the history: ~5–6 h locally with `--backfill`, ~20 h on the scheduled runs (resumable; the current history keeps working meanwhile).
+- [ ] **5. Booster landing (needs step 4).** Modeled return path by landing type: **droneship** (flip, entry burn, landing burn onto the ship at the coordinates from step 4, or ~600 km downrange if missing); **return to launch site** (flip, boostback toward the pad, entry and landing near the pad); **expended / ocean** (falls into the sea). Landing at about T+8 min. "Follow: second stage | booster" toggle on the card. Landing outcome from the data (a failed landing ends at the sea surface). Falcon Heavy: two side boosters returning to the pad, plus the center core.
+- [ ] **6. Wrap-up.** Other reusable rockets (e.g. New Glenn) when they have models; `CREDITS.md` if any outside model is used; docs; the done check above.
 
 ---
 
