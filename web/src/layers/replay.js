@@ -20,7 +20,7 @@ import {
   Quaternion,
   ReferenceFrame,
 } from "cesium";
-import { positionAt, phaseAt, replayTiming } from "../data/replay.js";
+import { positionAt, phaseAt } from "../data/replay.js";
 import { modelUrl } from "../data/models.js";
 import { attitude, noseAlong } from "./modelAxes.js";
 import { config } from "../config.js";
@@ -74,7 +74,7 @@ export function createReplayLayer(viewer) {
     const direction = Cartesian3.magnitude(state.velocity) > 1 ? state.velocity : state.position;
     return noseAlong(state.position, direction, result ?? new Quaternion());
   }, false);
-  const stageSeparated = (time) => plan && (JulianDate.toDate(time).getTime() - plan.t0) / 1000 >= replayTiming.stageSeparationSec;
+  const stageSeparated = (time) => plan && (JulianDate.toDate(time).getTime() - plan.t0) / 1000 >= plan.separationSec;
 
   // ---- Booster after separation ----
   // Ballistic: it keeps the stack's position and velocity at separation,
@@ -88,7 +88,7 @@ export function createReplayLayer(viewer) {
   const boosterConfig = config.replay.booster;
 
   function startBooster() {
-    const sepMs = plan.t0 + replayTiming.stageSeparationSec * 1000;
+    const sepMs = plan.t0 + plan.separationSec * 1000;
     const state = stateAt(JulianDate.fromDate(new Date(sepMs)));
     if (!state) return;
     const p0 = state.position;

@@ -176,6 +176,8 @@ export function setupLaunchesMode({ viewer, orbits, table, objects, selection, c
       replayInfo.plan.mode === "handoff"
         ? `Modeled ascent, then the real orbit of ${replayInfo.objectName}.`
         : MODELED_NOTES[replayInfo.plan.reason];
+    // Recent launches: event times are real (the path is still modeled).
+    const timesNote = replayInfo.plan.realTimes ? " Event times from Launch Library." : "";
     // Current event: the last one whose time has come (-1 before liftoff).
     const current = replayInfo.events.findLastIndex((event) => seconds >= event.sec);
     card.markReplayEvent(current);
@@ -183,7 +185,7 @@ export function setupLaunchesMode({ viewer, orbits, table, objects, selection, c
       clock: missionClock(seconds),
       phase: state.phase === "orbit" && replayInfo.plan.mode === "handoff" ? `In orbit: ${replayInfo.objectName}` : PHASE_LABELS[state.phase],
       numbers: `Altitude ${formatDistance(state.altitudeKm)} · Speed ${formatSpeed(state.speedKms)}`,
-      note,
+      note: note + timesNote,
     });
   }
 

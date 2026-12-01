@@ -39,6 +39,33 @@ const RECENT_DAYS = 30; // object orbit data is trusted this far from launch
 // ones later (PLAN.md Phase 9 step 4).
 const RELEASE_AFTER_ORBIT_SEC = 60;
 const AFTER_RELEASE_SEC = 180; // replay keeps running this long after release
+const MAX_REPLAY_SEC = 2 * 3600; // some rideshares release payloads for hours
+
+// Real event times, from the launch's Launch Library timeline (recent
+// launches only; older ones have none). Event names as Launch Library
+// writes them; the first name found wins.
+const TIMELINE_EVENTS = {
+  separation: ["Stage 2 Separation", "Stage Separation"],
+  orbit: ["SECO-1", "SECO"],
+  landing: ["Stage 1 Landing"],
+  release: ["Starlink Deployment", "Payload Deployment", "Payload Separation", "Payload Deployment Sequence Start", "Spacecraft Separation"],
+};
+
+// { separation, orbit, landing, release } in seconds after liftoff, each
+// only if the timeline has it.
+export function timelineTimes(launch) {
+  const times = {};
+  for (const [key, names] of Object.entries(TIMELINE_EVENTS)) {
+    for (const name of names) {
+      const event = launch.timeline?.find((e) => e.name === name);
+      if (event) {
+        times[key] = event.sec;
+        break;
+      }
+    }
+  }
+  return times;
+}
 
 // Nominal orbit when nothing better is known: [inclination (deg) or null
 // for "due east from the pad", insertion altitude km].
@@ -96,12 +123,19 @@ function geodeticOf(satrec, timeMs) {
 // launch: { net, orbit }; pad: { lat, lon } in degrees;
 // satrec: a delivered object's SGP4 model, or null.
 export function planReplay(launch, pad, satrec, nowMs = Date.now()) {
-  const plan = planAscent(launch, pad, satrec, nowMs);
-  plan.releaseSec = plan.tEnd + RELEASE_AFTER_ORBIT_SEC;
+  const times = timelineTimes(launch);
+  // Real orbit insertion time, if known and sensible (5-20 min).
+  const orbitSec = times.orbit >= 300 && times.orbit <= 1200 ? times.orbit : null;
+  const plan = planAscent(launch, pad, satrec, nowMs, orbitSec);
+  // Real times where the timeline has them (and they fit in order), else modeled.
+  plan.separationSec = times.separation > 60 && times.separation < plan.tEnd ? times.separation : STAGE_SEPARATION_SEC;
+  plan.releaseSec = times.release >= plan.tEnd ? times.release : plan.tEnd + RELEASE_AFTER_ORBIT_SEC;
+  plan.landingSec = times.landing > plan.separationSec ? times.landing : null;
+  plan.realTimes = Object.keys(times).length > 0; // shown on the card
   return plan;
 }
 
-function planAscent(launch, pad, satrec, nowMs) {
+function planAscent(launch, pad, satrec, nowMs, orbitSec) {
   const t0 = Date.parse(launch.net);
   const padLat = pad.lat * DEG;
   const padLon = pad.lon * DEG;
@@ -111,7 +145,9 @@ function planAscent(launch, pad, satrec, nowMs) {
   // distance downrange.
   if (satrec && recent) {
     let best = null;
-    for (let t = 420; t <= 900; t += 10) {
+    // Search near the real insertion time if we know it, else 7-15 min.
+    const [from, to] = orbitSec ? [orbitSec - 60, orbitSec + 60] : [420, 900];
+    for (let t = from; t <= to; t += 10) {
       const geo = geodeticOf(satrec, t0 + t * 1000);
       if (!geo || geo.hKm < 120) continue;
       const { bearing, distanceKm } = bearingDistance(padLat, padLon, geo.latRad, geo.lonRad);
@@ -138,7 +174,7 @@ function planAscent(launch, pad, satrec, nowMs) {
   const reason = !satrec ? "untracked" : !recent ? "old" : "mismatch";
   return {
     mode: "modeled", reason, t0, padLat, padLon, satrec: null,
-    tEnd: NOMINAL_ASCENT_SEC, bearing: launchAzimuth(inclination, padLat),
+    tEnd: orbitSec ?? NOMINAL_ASCENT_SEC, bearing: launchAzimuth(inclination, padLat),
     downrangeKm: TYPICAL_DOWNRANGE_KM, hEnd: nominalAlt,
   };
 }
@@ -182,7 +218,7 @@ export function positionAt(plan, timeMs) {
 export function phaseAt(plan, timeMs) {
   const t = (timeMs - plan.t0) / 1000;
   if (t < 0) return "countdown";
-  if (t < STAGE_SEPARATION_SEC) return "first_stage";
+  if (t < plan.separationSec) return "first_stage";
   if (t < plan.tEnd) return "second_stage";
   if (t < plan.releaseSec) return "orbit";
   return "released";
@@ -193,7 +229,7 @@ export function phaseAt(plan, timeMs) {
 export function replayEvents(plan, { hasPayload = true } = {}) {
   const events = [
     { id: "liftoff", sec: 0, label: "Liftoff" },
-    { id: "separation", sec: STAGE_SEPARATION_SEC, label: "Stage separation" },
+    { id: "separation", sec: plan.separationSec, label: "Stage separation" },
     { id: "orbit", sec: plan.tEnd, label: "Orbit reached" },
   ];
   if (hasPayload) events.push({ id: "release", sec: plan.releaseSec, label: "Payload released" });
@@ -203,7 +239,7 @@ export function replayEvents(plan, { hasPayload = true } = {}) {
 // Seconds after launch when the replay ends: 15 min, or later if the
 // payload is released late (so the release is always shown).
 export function replayEndSec(plan) {
-  return Math.max(replayTiming.afterSec, plan.releaseSec + AFTER_RELEASE_SEC);
+  return Math.min(Math.max(replayTiming.afterSec, plan.releaseSec + AFTER_RELEASE_SEC), MAX_REPLAY_SEC);
 }
 
-export const replayTiming = { stageSeparationSec: STAGE_SEPARATION_SEC, beforeSec: 60, afterSec: 15 * 60 };
+export const replayTiming = { beforeSec: 60, afterSec: 15 * 60 };
