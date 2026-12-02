@@ -19,6 +19,24 @@ import { stateAt } from "../data/orbitMath.js";
 import { attitude, tumble } from "./modelAxes.js";
 import { config } from "../config.js";
 
+// A model's minimum on-screen size that grows as the camera gets closer, so
+// zooming in makes the model bigger (a fixed minimum kept it the same size
+// on screen while only the Earth and orbit grew).
+//
+// size = basePx x sqrt(refDistanceM / distance), between basePx and maxPx.
+// The cap keeps an enlarged model no wider than ~half the camera's
+// distance, so it can't swallow the camera. Closer still, the model's real
+// size takes over (Cesium draws whichever is bigger) and it keeps growing.
+export function zoomedPixelSize(viewer, position, { basePx, refDistanceM, maxPx }) {
+  const scratch = new Cartesian3();
+  return new CallbackProperty((time) => {
+    const here = position.getValue(time, scratch);
+    if (!here) return basePx;
+    const distance = Math.max(1, Cartesian3.distance(viewer.camera.positionWC, here));
+    return Math.min(maxPx, Math.max(basePx, basePx * Math.sqrt(refDistanceM / distance)));
+  }, false);
+}
+
 // Returns stateFor(time): SGP4 state for the current satrec, cached per time.
 // getSatrec() is read each time, so the object can change (selection).
 export function createStateCache(getSatrec) {

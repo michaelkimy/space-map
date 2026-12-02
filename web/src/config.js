@@ -47,8 +47,10 @@ export const config = {
     showWithinM: 5_000_000, // model within 5,000 km of the camera, dot beyond
     minimumPixelSize: 64, // never smaller than this on screen (enlarged when far)
     // The selected object gets a bigger minimum so its shape is readable at
-    // the tracking distance (1,500 km); up close it still reaches true size.
-    selectedMinimumPixelSize: 140,
+    // the tracking distance (1,500 km), growing as you zoom in (up to
+    // zoomedMaxPixelSize, ~45% of the view); up close it reaches true size.
+    selectedMinimumPixelSize: 180,
+    zoomedMaxPixelSize: 450,
     maximumScale: 20_000, // cap on that enlargement
     sunIntensity: 2.0, // matches Cesium's default sunlight strength
     eclipseFloor: 0.06, // brightness left in Earth's shadow (earthshine)
@@ -60,7 +62,8 @@ export const config = {
     maxModels: 12,
     refreshMs: 500, // re-check which objects are nearby twice a second
     dockedM: 1_000, // closer than this to a station object = docked to it (see nearbyModels.js)
-    minimumPixelSize: 24,
+    minimumPixelSize: 40, // at the edge of the range; grows as the camera gets closer...
+    maxPixelSize: 220, // ...up to this
   },
 
   // Launch pads (Launches mode): point size grows with the square root of
@@ -137,7 +140,8 @@ export const config = {
 
   // Selected object's orbit path: one revolution, solid ahead, fading behind.
   orbitPath: {
-    samples: 180, // points along one orbit
+    samples: 180, // points along one orbit (away from the object)
+    fineStepsPerOrbit: 6000, // point spacing near the object: 1/6000 orbit (~1 s for the ISS)
     widthPx: 1.5,
     aheadAlpha: 0.85,
     rebuildsPerOrbit: 120, // recompute as the object moves (~every 45 s for the ISS)

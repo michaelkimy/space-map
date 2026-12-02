@@ -430,7 +430,8 @@ Work done after the first public deploy.
   - Picking another pad closes the previous launch card; Esc steps back one layer at a time (card, then pad/arc, flying back out).
   - The page could be scrolled sideways toward off-screen cards; fixed with `overflow: clip` on `.ui`.
 - [x] **Frame time:** tracked ISS 16.3 → 12.1 ms per frame (far view 8.5 ms at 1000×). Dots split into two point collections moved on alternate frames, plus a one-dot update for the resting one (Cesium rewrites a whole point buffer when >10% changes, and rebuilds it after a frame with no change). Measured as render time, since Chrome under automation caps at ~50 fps.
-- [x] **"Model above the orbit line":** not reproduced in Orbit view (ISS, Starlink v2 Mini).
+- [x] **"Model above the orbit line"** (fixed 2026-12-02): the orbit line was 180 straight segments (2° each), and a straight segment cuts inside the curve: up to ~1 km below a low-orbit satellite between corners, visible only when zoomed in close. Points are now packed every 1/6000 orbit (~1 s for the ISS, ~1 m gap) around the object, over a window covering the time to the next rebuild. Checked at 300 m and 1 km, including 25 s after a rebuild, and in Chase view.
+- [x] **Models bigger, growing as you zoom in** (2026-12-02): a fixed minimum on-screen size kept models the same size while only the Earth and orbit grew. The minimum now grows with closeness: selected model 180 px at the 1,500 km tracking distance (was 140), up to 450 px (~45% of the view, capped so an enlarged model can't swallow the camera); nearby models 40 px (was 24) up to 220 px. Closer still, true size takes over.
 - [x] **Polish check:** shortcuts (Space, 1/2/3, /, ?, Esc) and About work; their text updated for the new search and generic models.
 
 ### Phase 9: Replay events (planned 2026-11-30, not started)

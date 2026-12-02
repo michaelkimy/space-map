@@ -23,7 +23,7 @@
 import { Cartesian3, DistanceDisplayCondition, ModelGraphics } from "cesium";
 import { makeSatrec, ommOf } from "../data/orbitMath.js";
 import { modelUrl } from "../data/models.js";
-import { createStateCache, kindOf, spacecraftProperties } from "./spacecraftModel.js";
+import { createStateCache, kindOf, spacecraftProperties, zoomedPixelSize } from "./spacecraftModel.js";
 import { config } from "../config.js";
 
 export function createNearbyModels(viewer, { orbits, table, objects, getSelected, uniqueModels = new Set() }) {
@@ -55,7 +55,12 @@ export function createNearbyModels(viewer, { orbits, table, objects, getSelected
       orientation: properties.orientation,
       model: new ModelGraphics({
         uri: modelUrl(table.modelIds[i]),
-        minimumPixelSize,
+        // Grows as the camera gets closer (from the edge of the range in).
+        minimumPixelSize: zoomedPixelSize(viewer, properties.position, {
+          basePx: minimumPixelSize,
+          refDistanceM: rangeM,
+          maxPx: config.nearbyModels.maxPixelSize,
+        }),
         maximumScale: config.models.maximumScale,
         distanceDisplayCondition: range,
         lightColor: properties.lightColor,

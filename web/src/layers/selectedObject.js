@@ -17,6 +17,13 @@
 // reflected off Earth keeps eclipsed objects faintly visible).
 //
 // Orbit path: one full revolution, half behind and half ahead of "now".
+// It's drawn as straight segments, and a straight segment cuts inside the
+// curved orbit (like a chord across a circle): with 2° segments the line
+// sags ~1 km below a low-orbit satellite between two corners, which shows
+// as "the model floats above the line" when zoomed in close. So the points
+// are packed densely around "now" (~0.06° apart: a gap of about a meter)
+// over a window wide enough to cover the time until the next rebuild, and
+// spread out over the rest of the orbit.
 // The points are computed in the TEME frame (fixed to the stars), where an
 // orbit is a closed ellipse. Each frame, a single rotation matrix (Earth's
 // current angle, GMST) turns the whole line into Earth-fixed coordinates.
@@ -37,7 +44,7 @@ import {
   Primitive,
 } from "cesium";
 import { gstime, propagate } from "satellite.js";
-import { createStateCache, spacecraftProperties } from "./spacecraftModel.js";
+import { createStateCache, spacecraftProperties, zoomedPixelSize } from "./spacecraftModel.js";
 import { config } from "../config.js";
 
 function readColor(token) {
@@ -75,6 +82,11 @@ export function createSelectedObjectLayer(viewer) {
   });
 
   const modelRange = new DistanceDisplayCondition(0, config.models.showWithinM);
+  const selectedPixelSize = zoomedPixelSize(viewer, properties.position, {
+    basePx: config.models.selectedMinimumPixelSize,
+    refDistanceM: config.camera.track.rangeM, // base size at the tracking distance
+    maxPx: config.models.zoomedMaxPixelSize,
+  });
   const pointRange = new DistanceDisplayCondition(config.models.showWithinM, Number.MAX_VALUE);
 
   // ---- Orbit path ----
@@ -83,12 +95,22 @@ export function createSelectedObjectLayer(viewer) {
     path = null;
     pathBuiltAt = nowMs;
 
-    const samples = config.orbitPath.samples;
+    // Fractions of an orbit (-0.5 = half an orbit ago, 0 = now, 0.5 = half
+    // ahead): coarse over the whole orbit, fine near now.
+    const { samples, fineStepsPerOrbit, rebuildsPerOrbit } = config.orbitPath;
+    const fineHalfWidth = 1.2 / rebuildsPerOrbit; // covers the time until the next rebuild, plus margin
+    const fractions = [];
+    for (let k = 0; k <= samples; k++) {
+      const f = k / samples - 0.5;
+      if (Math.abs(f) > fineHalfWidth) fractions.push(f);
+    }
+    const fineCount = Math.ceil(fineHalfWidth * fineStepsPerOrbit);
+    for (let k = -fineCount; k <= fineCount; k++) fractions.push((k / fineCount) * fineHalfWidth);
+    fractions.sort((a, b) => a - b);
+
     const positions = [];
     const colors = [];
-    for (let k = 0; k <= samples; k++) {
-      // From half an orbit ago (k = 0) to half an orbit ahead (k = samples).
-      const fraction = k / samples - 0.5;
+    for (const fraction of fractions) {
       const result = propagate(satrec, new Date(nowMs + fraction * periodMs));
       if (!result?.position) continue;
       const p = result.position; // TEME, km
@@ -143,7 +165,7 @@ export function createSelectedObjectLayer(viewer) {
       entity.model = modelUri
         ? new ModelGraphics({
             uri: modelUri,
-            minimumPixelSize: config.models.selectedMinimumPixelSize,
+            minimumPixelSize: selectedPixelSize, // grows as you zoom in
             maximumScale: config.models.maximumScale,
             distanceDisplayCondition: modelRange,
             lightColor: properties.lightColor,
