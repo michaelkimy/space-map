@@ -63,9 +63,10 @@ const toCartesian = (latRad, lonRad, heightM) => Cartesian3.fromRadians(lonRad, 
 const ease = (p) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(Math.max(p, 0), 1)); // smooth 0 -> 1
 
 // plan: from data/replay.js; separation: the stack's { position, velocity }
-// at plan.separationSec. Returns the entities to add and what the camera
-// needs to follow the booster.
-export function createBoosters(plan, separation) {
+// at plan.separationSec; pixelSize(position): the models' minimum on-screen
+// size (grows as the camera gets closer, see layers/replay.js). Returns the
+// entities to add and what the camera needs to follow the booster.
+export function createBoosters(plan, separation, { pixelSize = () => config.replay.minimumPixelSize } = {}) {
   const up0 = Cartesian3.normalize(separation.position, new Cartesian3());
   // Horizontal axis perpendicular to the flight direction (for the flip, and
   // to spread Falcon Heavy's side boosters apart).
@@ -139,8 +140,8 @@ export function createBoosters(plan, separation) {
     // Legs and grid fins out for the last seconds (and once landed).
     const legsOut = (time) => secondsAfterSeparation(time) >= landAfterSep - bc.legsSec;
     const entities = [
-      { position, orientation, model: boosterModel("falcon9_s1", (time) => !legsOut(time)) },
-      { position, orientation, model: boosterModel("falcon9_s1_landing", legsOut) },
+      { position, orientation, model: boosterModel("falcon9_s1", (time) => !legsOut(time), position) },
+      { position, orientation, model: boosterModel("falcon9_s1_landing", legsOut, position) },
     ];
     if (landing.onShip) entities.push(droneship(surface, plan.bearing));
 
@@ -196,13 +197,13 @@ export function createBoosters(plan, separation) {
       const nose = slerpDirection(v0Unit, backwards, ease((t - bc.flipStartSec) / bc.flipSec), sideAxis, new Cartesian3());
       return noseAlong(at(t, scratchPos), nose, result ?? new Quaternion());
     }, false);
-    return { entities: [{ position, orientation, model: boosterModel("falcon9_s1", () => true) }], follow: null, side: false };
+    return { entities: [{ position, orientation, model: boosterModel("falcon9_s1", () => true, position) }], follow: null, side: false };
   }
 
-  function boosterModel(id, show) {
+  function boosterModel(id, show, position) {
     return {
       uri: modelUrl(id),
-      minimumPixelSize: config.replay.minimumPixelSize,
+      minimumPixelSize: pixelSize(position),
       maximumScale: config.models.maximumScale,
       show: new CallbackProperty(show, false),
     };

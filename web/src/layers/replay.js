@@ -25,6 +25,7 @@ import { positionAt, phaseAt } from "../data/replay.js";
 import { modelUrl } from "../data/models.js";
 import { attitude, noseAlong } from "./modelAxes.js";
 import { createBoosters } from "./boosters.js";
+import { zoomedPixelSize } from "./spacecraftModel.js";
 import { config } from "../config.js";
 
 function readColor(token) {
@@ -175,6 +176,10 @@ export function createReplayLayer(viewer) {
   // the camera's old offset, which can leave it aimed away from the rocket.
   function aimCamera() {
     if (!anchor || viewer.trackedEntity !== anchor) return;
+    // A camera flight still running (e.g. the fly-to when a pad or launch
+    // was picked a moment ago) would finish after this and leave the camera
+    // parked far away, so stop it first.
+    viewer.camera.cancelFlight();
     cameraMove++; // stops an ease-in that's still running
     const here = anchor.position.getValue(viewer.clock.currentTime);
     if (!here) return;
@@ -243,9 +248,17 @@ export function createReplayLayer(viewer) {
       clear();
       plan = newPlan;
       setUpRelease(payloadModels);
+      // Rockets: big on screen at the follow distance (~20 km), and bigger
+      // still as you scroll in (layers/spacecraftModel.js zoomedPixelSize).
+      const followDistanceM = Cartesian3.magnitude(new Cartesian3(...config.replay.cameraOffsetM));
+      const rocketSize = (where) => zoomedPixelSize(viewer, where, {
+        basePx: config.replay.minimumPixelSize,
+        refDistanceM: followDistanceM,
+        maxPx: config.replay.maxPixelSize,
+      });
       const model = (id, visibleAfterSeparation) => ({
         uri: modelUrl(id),
-        minimumPixelSize: config.replay.minimumPixelSize,
+        minimumPixelSize: rocketSize(visibleAfterSeparation ? stagePosition : position),
         maximumScale: config.models.maximumScale,
         show: new CallbackProperty((time) => stageSeparated(time) === visibleAfterSeparation, false),
       });
@@ -253,7 +266,7 @@ export function createReplayLayer(viewer) {
       entities.push(viewer.entities.add({ position: stagePosition, orientation, model: model("falcon9_s2", true) }));
       const separation = stateAt(JulianDate.fromDate(new Date(plan.t0 + plan.separationSec * 1000)));
       if (separation) {
-        boosters = createBoosters(plan, separation);
+        boosters = createBoosters(plan, separation, { pixelSize: rocketSize });
         for (const entity of boosters.entities) entities.push(viewer.entities.add(entity));
       }
 

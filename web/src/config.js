@@ -77,7 +77,8 @@ export const config = {
 
   // Launch replays.
   replay: {
-    minimumPixelSize: 48, // rocket stays visible from the follow camera
+    minimumPixelSize: 200, // rocket size on screen at the follow distance...
+    maxPixelSize: 450, // ...growing up to this as you scroll in
     pathOrbitSec: 600, // path line continues this long after orbit insertion
     cameraOffsetM: [-8_000, -18_000, 6_000], // east, north, up from the rocket
     // Booster after stage separation: flips end over end (starting this
@@ -110,7 +111,7 @@ export const config = {
       spreadMs: 0.12, // sideways spread speed, m/s
       stageBackMs: 0.3, // stage backs away at this speed, m/s
       cameraRangeM: 600,
-      minimumPixelSize: 16, // payloads stay findable before the camera eases in
+      minimumPixelSize: 40, // payloads stay findable before the camera eases in
       cameraEaseSec: 2.5, // wall-clock seconds for the camera to ease in
     },
   },
